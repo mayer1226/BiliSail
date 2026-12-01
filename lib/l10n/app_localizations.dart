@@ -17007,8 +17007,134 @@ abstract class AppLocalizations {
   /// No description provided for @translateContentDescription.
   ///
   /// In en, this message translates to:
-  /// **'Translates Chinese video titles into the app language as they appear on screen. The text is sent to Google Translate, results are cached for this session, and failures keep the original title. Off by default.'**
+  /// **'Translates Chinese video titles into the app language as they appear on screen. The text is sent to the selected translation service, results are cached for this session, and failures keep the original title. Off by default.'**
   String get translateContentDescription;
+
+  /// No description provided for @translateProviderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation service'**
+  String get translateProviderTitle;
+
+  /// No description provided for @translateProviderGoogleFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Translate (no key)'**
+  String get translateProviderGoogleFree;
+
+  /// No description provided for @translateProviderGoogleCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Cloud Translation (API key)'**
+  String get translateProviderGoogleCloud;
+
+  /// No description provided for @translateProviderDeepl.
+  ///
+  /// In en, this message translates to:
+  /// **'DeepL (API key)'**
+  String get translateProviderDeepl;
+
+  /// No description provided for @translateProviderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The free Google option uses an unofficial endpoint and may be limited or stop working. Google Cloud and DeepL are more reliable but need your own API key, which is kept in the system secure storage.'**
+  String get translateProviderHint;
+
+  /// No description provided for @translateKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get translateKeyLabel;
+
+  /// No description provided for @translateKeySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save key'**
+  String get translateKeySave;
+
+  /// No description provided for @translateKeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get translateKeyRemove;
+
+  /// No description provided for @translateKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'API key saved'**
+  String get translateKeySaved;
+
+  /// No description provided for @translateKeyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'API key removed'**
+  String get translateKeyRemoved;
+
+  /// No description provided for @translateKeySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the API key'**
+  String get translateKeySaveFailed;
+
+  /// No description provided for @translateKeyStored.
+  ///
+  /// In en, this message translates to:
+  /// **'A key is saved. Enter a new one to replace it.'**
+  String get translateKeyStored;
+
+  /// No description provided for @translateKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key to use this service.'**
+  String get translateKeyMissing;
+
+  /// No description provided for @translateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get translateAction;
+
+  /// No description provided for @translateShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original'**
+  String get translateShowOriginal;
+
+  /// No description provided for @translateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get translateLoading;
+
+  /// No description provided for @translateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t translate. Tap to retry'**
+  String get translateFailed;
+
+  /// No description provided for @translateMachineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine translated'**
+  String get translateMachineBadge;
+
+  /// No description provided for @translateConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send text for translation?'**
+  String get translateConsentTitle;
+
+  /// No description provided for @translateConsentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The text you choose to translate is sent to {provider}. Nothing is sent until you tap Translate.'**
+  String translateConsentMessage(String provider);
+
+  /// No description provided for @translateConsentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get translateConsentConfirm;
 }
 
 class _AppLocalizationsDelegate

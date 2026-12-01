@@ -174,6 +174,12 @@ class SqliteSettingsRepository implements SettingsRepository {
               .firstOrNull ??
           AppLanguagePreference.system,
       translateContent: boolean('translateContent', false),
+      translationConsented: boolean('translationConsented', false),
+      translationProvider:
+          TranslationProvider.values
+              .where((item) => item.name == decoded['translationProvider'])
+              .firstOrNull ??
+          TranslationProvider.googleFree,
       orientation:
           AppOrientationPreference.values
               .where((item) => item.name == decoded['orientation'])
@@ -444,6 +450,8 @@ class SqliteSettingsRepository implements SettingsRepository {
         'theme': value.theme.name,
         'language': value.language.name,
         'translateContent': value.translateContent,
+        'translationProvider': value.translationProvider.name,
+        'translationConsented': value.translationConsented,
         'orientation': value.orientation.name,
         'font': value.font.name,
         'interfaceScalePercent': value.interfaceScale.percent,

@@ -1,3 +1,4 @@
+import '../../translation/presentation/translatable_text.dart';
 import '../../../core/presentation/motion_preferences.dart';
 
 import '../../translation/presentation/translated_text_builder.dart';
@@ -863,13 +864,16 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  SelectionArea(
-                    child: Text(
-                      video.description.isEmpty
-                          ? context.l10n.videoNoDescription
-                          : video.description,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(height: _descriptionLineHeight),
+                  TranslatableText(
+                    text: video.description,
+                    builder: (context, description) => SelectionArea(
+                      child: Text(
+                        description.isEmpty
+                            ? context.l10n.videoNoDescription
+                            : description,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(height: _descriptionLineHeight),
+                      ),
                     ),
                   ),
                   VideoTagsPanel(id: widget.id, onSearch: widget.onSearchTag),

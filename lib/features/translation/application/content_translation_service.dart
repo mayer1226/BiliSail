@@ -38,14 +38,15 @@ final class ContentTranslationService {
     return value;
   }
 
-  Future<String?> translate(String text, String target) {
+  /// [force] is for explicit user retries, which skip the failure backoff.
+  Future<String?> translate(String text, String target, {bool force = false}) {
     final trimmed = text.trim();
     if (_closed || !needsTranslation(trimmed)) return Future.value();
     final key = _key(trimmed, target);
     final hit = cached(trimmed, target);
     if (hit != null) return Future.value(hit);
     final failedUntil = _failedUntil[key];
-    if (failedUntil != null && _now().isBefore(failedUntil)) {
+    if (!force && failedUntil != null && _now().isBefore(failedUntil)) {
       return Future.value();
     }
     return _inFlight[key] ??= _run(trimmed, target, key);
@@ -69,7 +70,9 @@ final class ContentTranslationService {
         _release();
       }
     } finally {
-      unawaited(Future.microtask(() => _inFlight.remove(key)));
+      // _run always yields at its first await, so the caller has stored this
+      // future in _inFlight by the time we get here.
+      _inFlight.remove(key);
     }
   }
 

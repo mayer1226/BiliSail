@@ -9736,5 +9736,73 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get translateContentDescription =>
-      'Dịch tiêu đề video tiếng Trung sang ngôn ngữ của ứng dụng khi chúng hiện trên màn hình. Văn bản được gửi đến Google Dịch, kết quả được lưu tạm trong phiên này và nếu dịch lỗi thì giữ nguyên tiêu đề gốc. Mặc định tắt.';
+      'Dịch tiêu đề video tiếng Trung sang ngôn ngữ của ứng dụng khi chúng hiện trên màn hình. Văn bản được gửi đến dịch vụ dịch đã chọn, kết quả được lưu tạm trong phiên này và nếu dịch lỗi thì giữ nguyên tiêu đề gốc. Mặc định tắt.';
+
+  @override
+  String get translateProviderTitle => 'Dịch vụ dịch';
+
+  @override
+  String get translateProviderGoogleFree => 'Google Dịch (không cần khóa)';
+
+  @override
+  String get translateProviderGoogleCloud =>
+      'Google Cloud Translation (khóa API)';
+
+  @override
+  String get translateProviderDeepl => 'DeepL (khóa API)';
+
+  @override
+  String get translateProviderHint =>
+      'Tùy chọn Google miễn phí dùng endpoint không chính thức, có thể bị giới hạn hoặc ngừng hoạt động. Google Cloud và DeepL ổn định hơn nhưng cần khóa API của riêng bạn, khóa được lưu trong kho bảo mật của hệ thống.';
+
+  @override
+  String get translateKeyLabel => 'Khóa API';
+
+  @override
+  String get translateKeySave => 'Lưu khóa';
+
+  @override
+  String get translateKeyRemove => 'Xóa khóa';
+
+  @override
+  String get translateKeySaved => 'Đã lưu khóa API';
+
+  @override
+  String get translateKeyRemoved => 'Đã xóa khóa API';
+
+  @override
+  String get translateKeySaveFailed => 'Không thể lưu khóa API';
+
+  @override
+  String get translateKeyStored =>
+      'Đã lưu một khóa. Nhập khóa mới để thay thế.';
+
+  @override
+  String get translateKeyMissing => 'Hãy thêm khóa API để dùng dịch vụ này.';
+
+  @override
+  String get translateAction => 'Dịch';
+
+  @override
+  String get translateShowOriginal => 'Xem bản gốc';
+
+  @override
+  String get translateLoading => 'Đang dịch…';
+
+  @override
+  String get translateFailed => 'Không dịch được. Chạm để thử lại';
+
+  @override
+  String get translateMachineBadge => 'Dịch tự động';
+
+  @override
+  String get translateConsentTitle => 'Gửi văn bản để dịch?';
+
+  @override
+  String translateConsentMessage(String provider) {
+    return 'Văn bản bạn chọn dịch sẽ được gửi đến $provider. Sẽ không có gì được gửi cho đến khi bạn bấm Dịch.';
+  }
+
+  @override
+  String get translateConsentConfirm => 'Dịch';
 }

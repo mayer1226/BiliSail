@@ -92,6 +92,15 @@ void main() {
     expect(translator.calls, hasLength(2));
   });
 
+  test('an explicit retry right after a failure sends a new request', () async {
+    final translator = _Translator()..answer = (_) => null;
+    final service = ContentTranslationService(translator);
+    expect(await service.translate('失败', 'en', force: true), isNull);
+    translator.answer = (_) => 'ok';
+    expect(await service.translate('失败', 'en', force: true), 'ok');
+    expect(translator.calls, hasLength(2));
+  });
+
   test('evicts the least recently used result', () async {
     final translator = _Translator()..answer = (text) => 'T$text';
     final service = ContentTranslationService(translator, cacheCapacity: 2);

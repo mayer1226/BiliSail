@@ -9085,5 +9085,71 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get translateContentDescription =>
-      '在标题显示到屏幕上时，将中文视频标题翻译为应用语言。文本会发送到 Google 翻译，结果仅在本次运行内缓存，失败时保留原标题。默认关闭。';
+      '在标题显示到屏幕上时，将中文视频标题翻译为应用语言。文本会发送到所选翻译服务，结果仅在本次运行内缓存，失败时保留原标题。默认关闭。';
+
+  @override
+  String get translateProviderTitle => '翻译服务';
+
+  @override
+  String get translateProviderGoogleFree => 'Google 翻译（无需密钥）';
+
+  @override
+  String get translateProviderGoogleCloud => 'Google Cloud Translation（API 密钥）';
+
+  @override
+  String get translateProviderDeepl => 'DeepL（API 密钥）';
+
+  @override
+  String get translateProviderHint =>
+      '免费的 Google 选项使用非官方接口，可能被限制或失效。Google Cloud 和 DeepL 更稳定，但需要自己的 API 密钥，密钥保存在系统安全存储中。';
+
+  @override
+  String get translateKeyLabel => 'API 密钥';
+
+  @override
+  String get translateKeySave => '保存密钥';
+
+  @override
+  String get translateKeyRemove => '删除密钥';
+
+  @override
+  String get translateKeySaved => '已保存 API 密钥';
+
+  @override
+  String get translateKeyRemoved => '已删除 API 密钥';
+
+  @override
+  String get translateKeySaveFailed => '无法保存 API 密钥';
+
+  @override
+  String get translateKeyStored => '已保存密钥。输入新密钥可替换。';
+
+  @override
+  String get translateKeyMissing => '请先添加 API 密钥以使用此服务。';
+
+  @override
+  String get translateAction => '翻译';
+
+  @override
+  String get translateShowOriginal => '显示原文';
+
+  @override
+  String get translateLoading => '正在翻译…';
+
+  @override
+  String get translateFailed => '翻译失败，点按重试';
+
+  @override
+  String get translateMachineBadge => '机器翻译';
+
+  @override
+  String get translateConsentTitle => '发送文本进行翻译？';
+
+  @override
+  String translateConsentMessage(String provider) {
+    return '你选择翻译的文本会发送到 $provider。点按“翻译”之前不会发送任何内容。';
+  }
+
+  @override
+  String get translateConsentConfirm => '翻译';
 }

@@ -23,6 +23,7 @@ import '../domain/app_settings.dart';
 import '../domain/settings_category.dart';
 import 'shortcut_settings_section.dart';
 import 'settings_category_label.dart';
+import '../../translation/presentation/translation_provider_settings.dart';
 import '../../../l10n/l10n.dart';
 import 'app_icon_settings.dart';
 import 'recommendation_settings_section.dart';
@@ -354,12 +355,6 @@ final class _SettingsCategoryPageState
                           Text(
                             context.l10n.languageHint,
                             style: const TextStyle(fontSize: 12),
-                          ),
-                          _toggle(
-                            context.l10n.translateContentTitle,
-                            s.translateContent,
-                            controller.setTranslateContent,
-                            context.l10n.translateContentDescription,
                           ),
                           _choices(
                             context.l10n.orientationTitle,
@@ -735,6 +730,15 @@ final class _SettingsCategoryPageState
                               child: Text(context.l10n.wheelDampingReset),
                             ),
                           ],
+                          _toggle(
+                            context.l10n.translateContentTitle,
+                            s.translateContent,
+                            controller.setTranslateContent,
+                            context.l10n.translateContentDescription,
+                          ),
+                          TranslationProviderSettings(
+                            provider: s.translationProvider,
+                          ),
                         ]),
                       if (widget.category == SettingsCategory.shortcuts)
                         _section(context.l10n.settingsCategoryShortcuts, [

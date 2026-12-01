@@ -1,3 +1,5 @@
+import '../../translation/presentation/translatable_text.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -817,13 +819,16 @@ final class _PgcDescription extends StatelessWidget {
       children: [
         const SizedBox(height: 8),
         SelectionArea(
-          child: Text(
-            text,
-            maxLines: expanded ? null : 2,
-            overflow: expanded ? null : TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              height: 1.4,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+          child: TranslatableText(
+            text: text,
+            builder: (context, shown) => Text(
+              shown,
+              maxLines: expanded ? null : 2,
+              overflow: expanded ? null : TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                height: 1.4,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),

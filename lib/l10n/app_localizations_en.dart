@@ -9693,5 +9693,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translateContentDescription =>
-      'Translates Chinese video titles into the app language as they appear on screen. The text is sent to Google Translate, results are cached for this session, and failures keep the original title. Off by default.';
+      'Translates Chinese video titles into the app language as they appear on screen. The text is sent to the selected translation service, results are cached for this session, and failures keep the original title. Off by default.';
+
+  @override
+  String get translateProviderTitle => 'Translation service';
+
+  @override
+  String get translateProviderGoogleFree => 'Google Translate (no key)';
+
+  @override
+  String get translateProviderGoogleCloud =>
+      'Google Cloud Translation (API key)';
+
+  @override
+  String get translateProviderDeepl => 'DeepL (API key)';
+
+  @override
+  String get translateProviderHint =>
+      'The free Google option uses an unofficial endpoint and may be limited or stop working. Google Cloud and DeepL are more reliable but need your own API key, which is kept in the system secure storage.';
+
+  @override
+  String get translateKeyLabel => 'API key';
+
+  @override
+  String get translateKeySave => 'Save key';
+
+  @override
+  String get translateKeyRemove => 'Remove key';
+
+  @override
+  String get translateKeySaved => 'API key saved';
+
+  @override
+  String get translateKeyRemoved => 'API key removed';
+
+  @override
+  String get translateKeySaveFailed => 'Couldn\'t save the API key';
+
+  @override
+  String get translateKeyStored =>
+      'A key is saved. Enter a new one to replace it.';
+
+  @override
+  String get translateKeyMissing => 'Add an API key to use this service.';
+
+  @override
+  String get translateAction => 'Translate';
+
+  @override
+  String get translateShowOriginal => 'Show original';
+
+  @override
+  String get translateLoading => 'Translating…';
+
+  @override
+  String get translateFailed => 'Couldn\'t translate. Tap to retry';
+
+  @override
+  String get translateMachineBadge => 'Machine translated';
+
+  @override
+  String get translateConsentTitle => 'Send text for translation?';
+
+  @override
+  String translateConsentMessage(String provider) {
+    return 'The text you choose to translate is sent to $provider. Nothing is sent until you tap Translate.';
+  }
+
+  @override
+  String get translateConsentConfirm => 'Translate';
 }

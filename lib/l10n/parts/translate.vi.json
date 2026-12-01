@@ -1,4 +1,25 @@
 {
   "translateContentTitle": "Dịch tiêu đề video",
-  "translateContentDescription": "Dịch tiêu đề video tiếng Trung sang ngôn ngữ của ứng dụng khi chúng hiện trên màn hình. Văn bản được gửi đến Google Dịch, kết quả được lưu tạm trong phiên này và nếu dịch lỗi thì giữ nguyên tiêu đề gốc. Mặc định tắt."
+  "translateContentDescription": "Dịch tiêu đề video tiếng Trung sang ngôn ngữ của ứng dụng khi chúng hiện trên màn hình. Văn bản được gửi đến dịch vụ dịch đã chọn, kết quả được lưu tạm trong phiên này và nếu dịch lỗi thì giữ nguyên tiêu đề gốc. Mặc định tắt.",
+  "translateProviderTitle": "Dịch vụ dịch",
+  "translateProviderGoogleFree": "Google Dịch (không cần khóa)",
+  "translateProviderGoogleCloud": "Google Cloud Translation (khóa API)",
+  "translateProviderDeepl": "DeepL (khóa API)",
+  "translateProviderHint": "Tùy chọn Google miễn phí dùng endpoint không chính thức, có thể bị giới hạn hoặc ngừng hoạt động. Google Cloud và DeepL ổn định hơn nhưng cần khóa API của riêng bạn, khóa được lưu trong kho bảo mật của hệ thống.",
+  "translateKeyLabel": "Khóa API",
+  "translateKeySave": "Lưu khóa",
+  "translateKeyRemove": "Xóa khóa",
+  "translateKeySaved": "Đã lưu khóa API",
+  "translateKeyRemoved": "Đã xóa khóa API",
+  "translateKeySaveFailed": "Không thể lưu khóa API",
+  "translateKeyStored": "Đã lưu một khóa. Nhập khóa mới để thay thế.",
+  "translateKeyMissing": "Hãy thêm khóa API để dùng dịch vụ này.",
+  "translateAction": "Dịch",
+  "translateShowOriginal": "Xem bản gốc",
+  "translateLoading": "Đang dịch…",
+  "translateFailed": "Không dịch được. Chạm để thử lại",
+  "translateMachineBadge": "Dịch tự động",
+  "translateConsentTitle": "Gửi văn bản để dịch?",
+  "translateConsentMessage": "Văn bản bạn chọn dịch sẽ được gửi đến {provider}. Sẽ không có gì được gửi cho đến khi bạn bấm Dịch.",
+  "translateConsentConfirm": "Dịch"
 }

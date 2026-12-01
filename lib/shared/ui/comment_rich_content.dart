@@ -40,9 +40,14 @@ class CommentRichContent extends StatefulWidget {
     this.onSeek,
     this.onOpenUser,
     this.layoutOnly = false,
+    this.translatedPlain,
   });
   final CommentEntry comment;
   final bool compact;
+
+  /// Replacement text for the plain segments, in order. Everything else is
+  /// untouched, so emotes, mentions, links and timecodes keep working.
+  final List<String>? translatedPlain;
   // Detached list measurement uses the same text and fixed-size media boxes.
   final bool layoutOnly;
   final ValueChanged<Uri>? onOpenLink;
@@ -117,8 +122,17 @@ class _CommentRichContentState extends State<CommentRichContent> {
     final comment = widget.comment;
     final styles = CommentTextStyles(Theme.of(context));
     final spans = <InlineSpan>[if (widget.compact) ..._previewAuthor(styles)];
+    final translated = widget.translatedPlain;
+    var plainIndex = 0;
     for (var i = 0; i < _parts.length; i++) {
       final part = _parts[i];
+      var displayText = part.text;
+      if (part.kind == CommentTextKind.plain) {
+        if (translated != null && plainIndex < translated.length) {
+          displayText = translated[plainIndex];
+        }
+        plainIndex++;
+      }
       if (part.kind != CommentTextKind.emote) {
         final url = part.url, position = part.position;
         final open = widget.onOpenLink, seek = widget.onSeek;
@@ -159,7 +173,7 @@ class _CommentRichContentState extends State<CommentRichContent> {
         }
         spans.add(
           TextSpan(
-            text: part.linkTitle ?? part.text,
+            text: part.linkTitle ?? displayText,
             semanticsLabel: video
                 ? context.l10n.sharedCommentVideoLink(
                     part.linkTitle ?? part.text,

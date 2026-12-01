@@ -35,6 +35,8 @@ import '../../features/comments/domain/comment_composer.dart';
 import '../../features/comments/application/comments_controller.dart';
 import '../../features/comments/application/comment_link_resolver.dart';
 import '../../features/comments/domain/comments_repository.dart';
+import '../../features/translation/application/comment_translation_controller.dart';
+import '../../features/translation/presentation/translate_button.dart';
 
 class CommentsPanel extends ConsumerStatefulWidget {
   const CommentsPanel({
@@ -1091,6 +1093,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
             comments[index].id: index,
         };
       }
+      final translations = ref.watch(commentTranslationControllerProvider);
       Widget footer(BuildContext context) {
         if (loading) {
           return const Padding(
@@ -1179,11 +1182,15 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         identities: [
           if (root != null) ...[
-            if (focused != null) ...[(focused, false), ('original',)],
-            (root, false),
+            if (focused != null) ...[
+              (focused, false, translations[focused.id]?.shown),
+              ('original',),
+            ],
+            (root, false, translations[root.id]?.shown),
             ('replies', root.replyCount),
           ],
-          for (final comment in comments) (comment, root == null),
+          for (final comment in comments)
+            (comment, root == null, translations[comment.id]?.shown),
           (
             'footer',
             loading,
@@ -1359,6 +1366,7 @@ class _CommentTile extends ConsumerStatefulWidget {
 
 class _CommentTileState extends ConsumerState<_CommentTile> {
   Widget? _content;
+  CommentTranslationEntry? _translation;
 
   @override
   void didUpdateWidget(covariant _CommentTile oldWidget) {
@@ -1407,7 +1415,47 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
       unawaited(ref.read(widget.provider.notifier).openReplies(widget.comment));
 
   @override
-  Widget build(BuildContext context) => _content ??= _buildContent(context);
+  Widget build(BuildContext context) {
+    // Measurement trees must not subscribe; they read the current state and
+    // are rebuilt through the list identity when a translation changes.
+    final entry = widget.layoutOnly
+        ? ref.read(commentTranslationControllerProvider)[widget.comment.id]
+        : ref.watch(
+            commentTranslationControllerProvider.select(
+              (state) => state[widget.comment.id],
+            ),
+          );
+    if (!identical(entry, _translation)) {
+      _translation = entry;
+      _content = null;
+    }
+    return _content ??= _buildContent(context);
+  }
+
+  Future<void> _translate() async {
+    final showing = _translation?.status == CommentTranslationStatus.translated;
+    if (!showing &&
+        !await ensureTranslationConsent(
+          context,
+          ProviderScope.containerOf(context, listen: false),
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    await ref
+        .read(commentTranslationControllerProvider.notifier)
+        .toggle(widget.comment, Localizations.localeOf(context).languageCode);
+  }
+
+  Widget _translateButton(BuildContext context) => TranslateButton(
+    state: switch (_translation?.status) {
+      null => TranslateButtonState.idle,
+      CommentTranslationStatus.loading => TranslateButtonState.loading,
+      CommentTranslationStatus.translated => TranslateButtonState.translated,
+      CommentTranslationStatus.failed => TranslateButtonState.failed,
+    },
+    onPressed: widget.layoutOnly ? null : _translate,
+  );
 
   Widget _preview({
     required Widget Function(BuildContext, WidgetRef, Widget?) builder,
@@ -1448,7 +1496,10 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
                   onOpenLink: onOpenLink,
                   onSeek: onSeek,
                   layoutOnly: widget.layoutOnly,
+                  translatedPlain: _translation?.shown,
                 ),
+                if (commentOffersTranslation(context, c))
+                  _translateButton(context),
                 if (c.visibility == CommentVisibility.restricted)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),

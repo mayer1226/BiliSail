@@ -86,6 +86,12 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   Future<void> setTranslateContent(bool value) =>
       update((current) => current.copyWith(translateContent: value));
+
+  Future<void> setTranslationProvider(TranslationProvider value) =>
+      update((current) => current.copyWith(translationProvider: value));
+
+  Future<void> setTranslationConsented(bool value) =>
+      update((current) => current.copyWith(translationConsented: value));
   Future<void> setOrientation(AppOrientationPreference value) =>
       update((current) => current.copyWith(orientation: value));
   Future<void> setAppIcon(AppIconPreference value) async {

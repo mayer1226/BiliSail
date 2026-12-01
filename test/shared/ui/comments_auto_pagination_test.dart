@@ -227,7 +227,7 @@ void main() {
       final repo = _Comments();
       await _mount(tester, repo);
       expect(repo.pages, [1]);
-      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.physicalSize = const Size(900, 8000);
       await tester.pumpAndSettle();
       expect(repo.pages, [1, 2]);
       expect(tester.takeException(), isNull);

@@ -34,6 +34,10 @@ enum AppThemePreference { system, light, dark }
 /// Interface language choice; [system] keeps following the OS language.
 enum AppLanguagePreference { system, english, vietnamese }
 
+/// Where on-demand translation requests are sent. The keyed services use an
+/// API key stored in the system credential store, never in these settings.
+enum TranslationProvider { googleFree, googleCloud, deepl }
+
 enum WorkspaceNavigationMode { singlePage, multipleTabs, dualTabs }
 
 enum NavigationBarMode { automatic, bottom, sidebar }
@@ -130,6 +134,8 @@ final class AppSettings {
     this.theme = AppThemePreference.system,
     this.language = AppLanguagePreference.system,
     this.translateContent = false,
+    this.translationProvider = TranslationProvider.googleFree,
+    this.translationConsented = false,
     this.orientation = AppOrientationPreference.automatic,
     this.appIcon = AppIconPreference.bilisail,
     this.navigationMode = WorkspaceNavigationMode.dualTabs,
@@ -265,6 +271,8 @@ final class AppSettings {
   }) : theme = AppThemePreference.system,
        language = AppLanguagePreference.system,
        translateContent = false,
+       translationProvider = TranslationProvider.googleFree,
+       translationConsented = false,
        appIcon = AppIconPreference.bilisail,
        font = defaultFont,
        interfaceScale = InterfaceScalePreference.automatic,
@@ -343,6 +351,10 @@ final class AppSettings {
   /// Translates server-provided Chinese titles on demand. Off by default
   /// because the text is sent to a third-party translation service.
   final bool translateContent;
+  final TranslationProvider translationProvider;
+
+  /// The user accepted that text they translate is sent to the provider.
+  final bool translationConsented;
   final AppOrientationPreference orientation;
   final AppIconPreference appIcon;
   final WorkspaceNavigationMode navigationMode;
@@ -473,6 +485,8 @@ final class AppSettings {
     AppThemePreference? theme,
     AppLanguagePreference? language,
     bool? translateContent,
+    TranslationProvider? translationProvider,
+    bool? translationConsented,
     AppOrientationPreference? orientation,
     AppIconPreference? appIcon,
     WorkspaceNavigationMode? navigationMode,
@@ -571,6 +585,8 @@ final class AppSettings {
     theme: theme ?? this.theme,
     language: language ?? this.language,
     translateContent: translateContent ?? this.translateContent,
+    translationProvider: translationProvider ?? this.translationProvider,
+    translationConsented: translationConsented ?? this.translationConsented,
     orientation: orientation ?? this.orientation,
     appIcon: appIcon ?? this.appIcon,
     navigationMode: navigationMode ?? this.navigationMode,

@@ -4836,5 +4836,33 @@
   "sharedWatchLaterRemoveFailed": "Failed to remove. Please try again later",
   "sharedWatchLaterAddFailed": "Failed to add. Please try again later",
   "translateContentTitle": "Translate video titles",
-  "translateContentDescription": "Translates Chinese video titles into the app language as they appear on screen. The text is sent to Google Translate, results are cached for this session, and failures keep the original title. Off by default."
+  "translateContentDescription": "Translates Chinese video titles into the app language as they appear on screen. The text is sent to the selected translation service, results are cached for this session, and failures keep the original title. Off by default.",
+  "translateProviderTitle": "Translation service",
+  "translateProviderGoogleFree": "Google Translate (no key)",
+  "translateProviderGoogleCloud": "Google Cloud Translation (API key)",
+  "translateProviderDeepl": "DeepL (API key)",
+  "translateProviderHint": "The free Google option uses an unofficial endpoint and may be limited or stop working. Google Cloud and DeepL are more reliable but need your own API key, which is kept in the system secure storage.",
+  "translateKeyLabel": "API key",
+  "translateKeySave": "Save key",
+  "translateKeyRemove": "Remove key",
+  "translateKeySaved": "API key saved",
+  "translateKeyRemoved": "API key removed",
+  "translateKeySaveFailed": "Couldn't save the API key",
+  "translateKeyStored": "A key is saved. Enter a new one to replace it.",
+  "translateKeyMissing": "Add an API key to use this service.",
+  "translateAction": "Translate",
+  "translateShowOriginal": "Show original",
+  "translateLoading": "Translating…",
+  "translateFailed": "Couldn't translate. Tap to retry",
+  "translateMachineBadge": "Machine translated",
+  "translateConsentTitle": "Send text for translation?",
+  "translateConsentMessage": "The text you choose to translate is sent to {provider}. Nothing is sent until you tap Translate.",
+  "@translateConsentMessage": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "translateConsentConfirm": "Translate"
 }
