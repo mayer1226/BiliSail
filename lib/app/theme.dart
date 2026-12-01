@@ -16,6 +16,41 @@ abstract final class BiliTheme {
     String systemFontFamily = '',
   }) => _build(Brightness.dark, font, systemFontFamily);
 
+  static const vietnameseFont = 'Be Vietnam Pro';
+
+  /// The bundled CJK fonts lack Vietnamese stacked diacritics, so Vietnamese
+  /// uses a complete Latin face and keeps the CJK font for Chinese content.
+  /// User-installed system fonts are left untouched.
+  static ThemeData localized(
+    ThemeData theme,
+    Locale locale,
+    AppFontPreference font,
+  ) {
+    final bundled =
+        font == AppFontPreference.douyinSans ||
+        font == AppFontPreference.harmonyOsSans;
+    if (locale.languageCode != 'vi' || !bundled) return theme;
+    final cached = _localizedCache;
+    if (cached != null && identical(cached.source, theme)) return cached.result;
+    const fallback = ['HarmonyOS Sans'];
+    final result = theme.copyWith(
+      textTheme: theme.textTheme.apply(
+        fontFamily: vietnameseFont,
+        fontFamilyFallback: fallback,
+      ),
+      primaryTextTheme: theme.primaryTextTheme.apply(
+        fontFamily: vietnameseFont,
+        fontFamilyFallback: fallback,
+      ),
+    );
+    _localizedCache = (source: theme, result: result);
+    return result;
+  }
+
+  // Keeps ThemeData identity stable so unrelated rebuilds don't invalidate
+  // every theme dependent.
+  static ({ThemeData source, ThemeData result})? _localizedCache;
+
   static ThemeData _build(
     Brightness brightness,
     AppFontPreference font,

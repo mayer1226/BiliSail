@@ -71,6 +71,9 @@ Future<void> main(List<String> arguments) async {
     yield LicenseEntryWithLineBreaks([
       'Douyin Sans',
     ], await rootBundle.loadString('assets/fonts/douyin_sans/OFL.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Be Vietnam Pro',
+    ], await rootBundle.loadString('assets/fonts/be_vietnam_pro/OFL.txt'));
     final license = await rootBundle.loadString(
       'assets/fonts/harmonyos_sans/LICENSE.txt',
     );

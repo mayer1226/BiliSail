@@ -32,33 +32,99 @@
   "tabBrowse": "Duyệt",
   "tabSearch": "Tìm kiếm",
   "tabSearchQuery": "Tìm kiếm: {query}",
-  "@tabSearchQuery": {"placeholders": {"query": {"type": "String"}}},
+  "@tabSearchQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "tabMessages": "Tin nhắn của tôi",
   "tabOffline": "Phát ngoại tuyến",
   "tabCourse": "Khóa học · {id}",
-  "@tabCourse": {"placeholders": {"id": {"type": "String"}}},
+  "@tabCourse": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabPgc": "Phim & series · {id}",
-  "@tabPgc": {"placeholders": {"id": {"type": "String"}}},
+  "@tabPgc": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabLiveRoom": "Trực tiếp · {id}",
-  "@tabLiveRoom": {"placeholders": {"id": {"type": "String"}}},
+  "@tabLiveRoom": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabProfile": "Trang người dùng · {id}",
-  "@tabProfile": {"placeholders": {"id": {"type": "String"}}},
+  "@tabProfile": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabTopic": "Chủ đề · {id}",
-  "@tabTopic": {"placeholders": {"id": {"type": "String"}}},
+  "@tabTopic": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabArticle": "Bài viết · {id}",
-  "@tabArticle": {"placeholders": {"id": {"type": "String"}}},
+  "@tabArticle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabArticleCollection": "Tuyển tập bài viết · {id}",
-  "@tabArticleCollection": {"placeholders": {"id": {"type": "String"}}},
+  "@tabArticleCollection": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabDynamicDetail": "Chi tiết bài đăng",
   "tabBrowsePrefixed": "Duyệt · {title}",
-  "@tabBrowsePrefixed": {"placeholders": {"title": {"type": "String"}}},
+  "@tabBrowsePrefixed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "tabClose": "Đóng {title}",
-  "@tabClose": {"placeholders": {"title": {"type": "String"}}},
+  "@tabClose": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "tabMute": "Tắt tiếng thẻ",
   "tabUnmute": "Bật tiếng thẻ",
   "tabNew": "Thẻ mới",
   "tabLimitReached": "Bạn chỉ có thể mở tối đa {count} thẻ. Hãy đóng bớt thẻ không dùng trước.",
-  "@tabLimitReached": {"placeholders": {"count": {"type": "int"}}},
+  "@tabLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exitTitle": "Thoát BiliSail?",
   "exitMessage": "Bạn có chắc muốn thoát ứng dụng không?",
   "playbackWindowFailed": "Không thể mở cửa sổ phát riêng. Trang phát hiện tại vẫn được giữ lại. Hãy thử lại hoặc đổi chế độ điều hướng.",

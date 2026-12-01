@@ -1,0 +1,233 @@
+{
+  "appName": "BiliSail",
+  "@appName": {
+    "description": "Product name shown in the app shell."
+  },
+  "playbackWindowTitle": "BiliSail · Playback",
+  "actionCancel": "Cancel",
+  "actionExit": "Exit",
+  "optionAutomatic": "Automatic",
+  "navHome": "Home",
+  "navFeatured": "Featured",
+  "navDynamic": "Feed",
+  "navLive": "Live",
+  "navMine": "Mine",
+  "navMessages": "Messages",
+  "navDownloads": "Downloads",
+  "navSettings": "Settings",
+  "watchHistory": "Watch History",
+  "channelRecommended": "Recommended",
+  "channelPopular": "Popular",
+  "channelDynamic": "Feed",
+  "channelVideoDynamic": "Video Feed",
+  "channelLive": "Live",
+  "channelBangumi": "Anime",
+  "channelGuochuang": "Chinese Animation",
+  "channelCinema": "Cinema",
+  "channelCategories": "Categories",
+  "channelRanking": "Rankings",
+  "channelWatchLater": "Watch Later",
+  "channelFavorites": "My Favorites",
+  "liveSectionRecommended": "Recommended Live",
+  "liveSectionFollowing": "Following",
+  "liveSectionHistory": "Watch History",
+  "tabBrowse": "Browse",
+  "tabSearch": "Search",
+  "tabSearchQuery": "Search: {query}",
+  "@tabSearchQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "tabMessages": "My Messages",
+  "tabOffline": "Offline Playback",
+  "tabCourse": "Course · {id}",
+  "@tabCourse": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tabPgc": "Movies & Series · {id}",
+  "@tabPgc": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tabLiveRoom": "Live · {id}",
+  "@tabLiveRoom": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tabProfile": "User Profile · {id}",
+  "@tabProfile": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tabTopic": "Topic · {id}",
+  "@tabTopic": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tabArticle": "Article · {id}",
+  "@tabArticle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tabArticleCollection": "Article Collection · {id}",
+  "@tabArticleCollection": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "tabDynamicDetail": "Post Details",
+  "tabBrowsePrefixed": "Browse · {title}",
+  "@tabBrowsePrefixed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tabClose": "Close {title}",
+  "@tabClose": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tabMute": "Mute tab",
+  "tabUnmute": "Unmute tab",
+  "tabNew": "New tab",
+  "tabLimitReached": "You can open up to {count} tabs. Close an unused tab first.",
+  "@tabLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exitTitle": "Exit BiliSail?",
+  "exitMessage": "Are you sure you want to exit the app?",
+  "playbackWindowFailed": "Couldn't open the separate playback window. The current playback page was kept. Try again or switch the navigation mode.",
+  "backToPlayback": "Back to playback",
+  "backToPreviousVideo": "Back to previous video",
+  "closePlayback": "Close playback",
+  "goToPlayerPage": "Go to player page",
+  "backToPreviousPage": "Back to previous page",
+  "goToHome": "Go to home",
+  "sidebarExpand": "Expand sidebar",
+  "sidebarCollapse": "Collapse sidebar",
+  "settingsTitle": "Settings",
+  "settingsResetDefaults": "Restore Defaults",
+  "settingsResetMessage": "All app settings, including shortcuts, will be restored to this platform's defaults and saved immediately. Your account, watch history and downloads are not affected.",
+  "settingsResetConfirm": "Restore",
+  "settingsResetDone": "Restored this platform's default settings",
+  "settingsResetFailed": "Couldn't restore default settings. Please try again.",
+  "settingsSaveFailed": "Couldn't save settings. Please try again.",
+  "settingsLoadFailed": "Couldn't load settings",
+  "settingsCategoryAppearance": "Appearance",
+  "settingsCategoryCache": "Cache",
+  "settingsCategoryRecommendation": "Recommendations",
+  "settingsCategoryShortcuts": "Shortcuts",
+  "settingsCategoryPlayback": "Playback",
+  "settingsCategoryDanmaku": "Danmaku",
+  "settingsCategorySubtitles": "Subtitles",
+  "settingsCategorySponsorBlock": "SponsorBlock",
+  "settingsCategoryAbout": "About",
+  "languageTitle": "Language",
+  "languageSystem": "System Default",
+  "languageEnglish": "English",
+  "languageVietnamese": "Tiếng Việt",
+  "languageHint": "System Default follows your device language. English is used when the device language isn't supported.",
+  "appearanceSection": "Appearance",
+  "orientationTitle": "App Orientation",
+  "orientationPortrait": "Portrait",
+  "orientationLandscape": "Landscape",
+  "orientationHint": "Automatic keeps portrait for browsing on narrow mobile devices and adapts to the system orientation or window size elsewhere. Portrait or Landscape locks ordinary pages. Fullscreen playback always follows the video orientation.",
+  "navModeTitle": "Page Navigation Mode",
+  "navModeSingle": "Single tab",
+  "navModeDual": "Dual tabs",
+  "navModeMultiple": "Multiple tabs",
+  "predictiveBackTitle": "Predictive Back Animation",
+  "predictiveBackDescription": "Preview the previous page during the back gesture. Only applies to the bottom bar layout; back navigation still works when turned off.",
+  "closeTabTitle": "Close Tabs (multi-select)",
+  "closeTabMiddleClick": "Middle click",
+  "closeTabRightClick": "Right click",
+  "closeTabDoubleClick": "Double click",
+  "closeTabHint": "Click a tab at the top with the selected method to close it. Pinned tabs can't be closed.",
+  "navModeHint": "Android and iOS default to a single tab; other platforms default to dual tabs. A single tab goes back in visit order and keeps its state when returning to the player. On Windows and macOS, dual tabs use a separate playback window; on Android and iOS they switch between browsing and playback inside the app. Multiple tabs can keep several pages open. Switching modes keeps open pages. On macOS, restart the app after switching to dual tabs.",
+  "navBarModeTitle": "Navigation Bar Mode",
+  "navBarModeBottom": "Bottom bar",
+  "navBarModeSidebar": "Sidebar",
+  "navBarModeHint": "Automatic switches between the bottom bar and the sidebar based on window width. You can also pin either one.",
+  "featuredEntryTitle": "Show Featured Entry",
+  "featuredEntryDescription": "Show the Featured entry in the bottom bar and the sidebar.",
+  "sidebarStyleTitle": "Sidebar Style",
+  "sidebarStyleAuto": "Follow window width",
+  "sidebarStyleExpanded": "Full sidebar",
+  "sidebarStyleCompact": "Icon above label",
+  "sidebarStyleHint": "Following the window width expands the sidebar at the thresholds below. Use the top-left button to collapse or expand it. On landscape mobile screens the expand button only appears while the sidebar is collapsed.",
+  "coverRatioHomeTitle": "Home Card Cover Ratio",
+  "coverRatioHomeDescription": "Applies to video and live cards in the home tabs, live and search results.",
+  "coverRatioDynamicTitle": "Feed Card Cover Ratio",
+  "coverRatioDynamicDescription": "Applies to the video card grid in Video Feed.",
+  "coverRatioMineTitle": "Mine Card Cover Ratio",
+  "coverRatioMineDescription": "Applies to Watch Later, My Favorites, Watch History, and videos in favorite folders on profile and uploader pages.",
+  "playbackSidebarWidthTitle": "Playback Page Sidebar Width",
+  "playbackSidebarWidthUnit": " logical px",
+  "splitLayoutHint": "Shared by the side-by-side layouts of videos, movies and series, live streams and courses. Defaults to 380. On narrow windows space is reserved for the player.",
+  "splitVideoTitle": "Video Page Split Layout",
+  "splitPgcTitle": "Series Page Split Layout",
+  "splitCourseTitle": "Course Page Split Layout",
+  "splitLiveTitle": "Live Page Split Layout",
+  "splitInfoRight": "Info on the right",
+  "splitInfoBelow": "Info below",
+  "splitAutoHint": "In the side-by-side layout, Automatic moves the info below the picture when there is enough blank space above and below it.",
+  "defaultFeedTabTitle": "Default Feed Tab",
+  "defaultFeedTabHint": "The selected tab opens the first time you enter the feed page. Manual switches are kept for this session. Changes apply the next time you enter the feed page.",
+  "themeTitle": "App Theme",
+  "themeSystem": "Follow system",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "interfaceScaleTitle": "Interface Scale",
+  "interfaceScaleHint": "Automatic follows the desktop or system scale. A manual scale is relative to the platform's original interface size.",
+  "fontTitle": "Interface Font",
+  "fontDouyinSans": "Douyin Sans",
+  "fontSystemDefault": "System default",
+  "fontPreview": "Font preview: Bilibili BiliSail · Aa 0123456789",
+  "scrollAnimationTitle": "Scroll Animation",
+  "scrollAnimationSpring": "Classic spring",
+  "scrollAnimationChromium": "Chromium smooth",
+  "scrollAnimationMultiplatform": "Multi-platform smooth",
+  "scrollAnimationHint": "Used for the desktop mouse wheel. The current scroll position is kept when switching.",
+  "chromiumCurveTitle": "Chromium Animation Type",
+  "multiplatformHint": "smooth_scroll_multiplatform: base duration 380 ms and 2× distance. The multipliers below adjust on top of that.",
+  "scrollDistanceTitle": "Scroll Distance Multiplier",
+  "scrollDurationTitle": "Animation Duration Multiplier",
+  "scrollDurationHint": "The default multiplier is 1.30; 1.00 is the original animation duration. Higher values give a gentler transition. Only affects the mouse wheel.",
+  "scrollResetParameters": "Restore Default Scroll Parameters",
+  "wheelDampingTitle": "Wheel Damping Ratio",
+  "wheelDampingHint": "Used by the classic spring animation and applied when you release the slider. Defaults to 1.30. Below 1 is bouncier; above 1 settles more gently.",
+  "wheelDampingReset": "Restore Default Damping Ratio"
+}

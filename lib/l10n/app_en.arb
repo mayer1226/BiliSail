@@ -1,7 +1,9 @@
 {
   "@@locale": "en",
   "appName": "BiliSail",
-  "@appName": {"description": "Product name shown in the app shell."},
+  "@appName": {
+    "description": "Product name shown in the app shell."
+  },
   "playbackWindowTitle": "BiliSail · Playback",
   "actionCancel": "Cancel",
   "actionExit": "Exit",
@@ -33,33 +35,99 @@
   "tabBrowse": "Browse",
   "tabSearch": "Search",
   "tabSearchQuery": "Search: {query}",
-  "@tabSearchQuery": {"placeholders": {"query": {"type": "String"}}},
+  "@tabSearchQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "tabMessages": "My Messages",
   "tabOffline": "Offline Playback",
   "tabCourse": "Course · {id}",
-  "@tabCourse": {"placeholders": {"id": {"type": "String"}}},
+  "@tabCourse": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabPgc": "Movies & Series · {id}",
-  "@tabPgc": {"placeholders": {"id": {"type": "String"}}},
+  "@tabPgc": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabLiveRoom": "Live · {id}",
-  "@tabLiveRoom": {"placeholders": {"id": {"type": "String"}}},
+  "@tabLiveRoom": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabProfile": "User Profile · {id}",
-  "@tabProfile": {"placeholders": {"id": {"type": "String"}}},
+  "@tabProfile": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabTopic": "Topic · {id}",
-  "@tabTopic": {"placeholders": {"id": {"type": "String"}}},
+  "@tabTopic": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabArticle": "Article · {id}",
-  "@tabArticle": {"placeholders": {"id": {"type": "String"}}},
+  "@tabArticle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabArticleCollection": "Article Collection · {id}",
-  "@tabArticleCollection": {"placeholders": {"id": {"type": "String"}}},
+  "@tabArticleCollection": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabDynamicDetail": "Post Details",
   "tabBrowsePrefixed": "Browse · {title}",
-  "@tabBrowsePrefixed": {"placeholders": {"title": {"type": "String"}}},
+  "@tabBrowsePrefixed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "tabClose": "Close {title}",
-  "@tabClose": {"placeholders": {"title": {"type": "String"}}},
+  "@tabClose": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "tabMute": "Mute tab",
   "tabUnmute": "Unmute tab",
   "tabNew": "New tab",
   "tabLimitReached": "You can open up to {count} tabs. Close an unused tab first.",
-  "@tabLimitReached": {"placeholders": {"count": {"type": "int"}}},
+  "@tabLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exitTitle": "Exit BiliSail?",
   "exitMessage": "Are you sure you want to exit the app?",
   "playbackWindowFailed": "Couldn't open the separate playback window. The current playback page was kept. Try again or switch the navigation mode.",

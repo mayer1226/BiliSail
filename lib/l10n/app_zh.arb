@@ -32,33 +32,99 @@
   "tabBrowse": "浏览",
   "tabSearch": "搜索",
   "tabSearchQuery": "搜索：{query}",
-  "@tabSearchQuery": {"placeholders": {"query": {"type": "String"}}},
+  "@tabSearchQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "tabMessages": "我的消息",
   "tabOffline": "离线播放",
   "tabCourse": "课程 · {id}",
-  "@tabCourse": {"placeholders": {"id": {"type": "String"}}},
+  "@tabCourse": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabPgc": "影视 · {id}",
-  "@tabPgc": {"placeholders": {"id": {"type": "String"}}},
+  "@tabPgc": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabLiveRoom": "直播 · {id}",
-  "@tabLiveRoom": {"placeholders": {"id": {"type": "String"}}},
+  "@tabLiveRoom": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabProfile": "用户主页 · {id}",
-  "@tabProfile": {"placeholders": {"id": {"type": "String"}}},
+  "@tabProfile": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabTopic": "话题 · {id}",
-  "@tabTopic": {"placeholders": {"id": {"type": "String"}}},
+  "@tabTopic": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabArticle": "专栏 · {id}",
-  "@tabArticle": {"placeholders": {"id": {"type": "String"}}},
+  "@tabArticle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabArticleCollection": "文集 · {id}",
-  "@tabArticleCollection": {"placeholders": {"id": {"type": "String"}}},
+  "@tabArticleCollection": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "tabDynamicDetail": "动态详情",
   "tabBrowsePrefixed": "浏览 · {title}",
-  "@tabBrowsePrefixed": {"placeholders": {"title": {"type": "String"}}},
+  "@tabBrowsePrefixed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "tabClose": "关闭{title}",
-  "@tabClose": {"placeholders": {"title": {"type": "String"}}},
+  "@tabClose": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "tabMute": "将标签页静音",
   "tabUnmute": "取消标签页静音",
   "tabNew": "新建标签页",
   "tabLimitReached": "最多打开 {count} 个标签页，请先关闭不用的标签",
-  "@tabLimitReached": {"placeholders": {"count": {"type": "int"}}},
+  "@tabLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exitTitle": "退出哔帆？",
   "exitMessage": "确定要退出应用吗？",
   "playbackWindowFailed": "独立播放窗口未能打开，已保留当前播放页面，请重试或切换导航模式",

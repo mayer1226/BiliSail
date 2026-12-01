@@ -92,7 +92,16 @@ flutter:
     - assets/licenses/scroll_animator_chromium.txt
     - assets/fonts/harmonyos_sans/LICENSE.txt
     - assets/fonts/douyin_sans/OFL.txt
+    - assets/fonts/be_vietnam_pro/OFL.txt
   fonts:
+    - family: Be Vietnam Pro
+      fonts:
+        - asset: assets/fonts/be_vietnam_pro/BeVietnamPro-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/be_vietnam_pro/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/be_vietnam_pro/BeVietnamPro-Bold.ttf
+          weight: 700
     - family: Douyin Sans
       fonts:
         - asset: assets/fonts/douyin_sans/DouyinSansBold.ttf

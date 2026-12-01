@@ -549,37 +549,45 @@ class _BiliAppState extends ConsumerState<BiliApp> {
         title: 'BiliSail',
         debugShowCheckedModeBanner: false,
         scrollBehavior: const SmoothScrollBehavior(),
-        builder: (context, child) => WindowOrientationHost(
-          window: widget.dependencies.window,
-          orientation: settings.orientation,
-          child: VideoCompositionScope(
-            adapter: widget.videoComposition,
-            child: SmoothScrollScope(
-              animation: settings.wheelScrollAnimation,
-              dampingRatio: settings.wheelDampingRatio,
-              chromiumCurve: settings.chromiumScrollCurve,
-              distanceMultiplier: settings.wheelScrollDistanceMultiplier,
-              durationMultiplier: settings.wheelScrollDurationMultiplier,
-              child: AppInputHost<Object>(
-                dispatcher: _input,
-                routes: _input.routes,
-                onEditingChanged: widget.dependencies.window.setTextInputActive,
-                child: WindowShortcutTarget(
-                  window: widget.dependencies.window,
-                  child: AppUpdateHost(
-                    navigatorKey: _router.routerDelegate.navigatorKey,
-                    child: AppNoticeHost(
-                      child: VideoCardInteractionScope(
-                        interactions: cardInteractions,
-                        onNotice: showAppNotice,
-                        hoverPlaybackEnabled: settings.videoCardHoverPlayback,
-                        child: LiveCardPreviewScope(
-                          controller: liveCardPreviews,
-                          enabled: settings.videoCardHoverPlayback,
-                          child: ResponsiveLayoutScope(
-                            settings: settings.responsiveLayout,
-                            child: AndroidSystemUi(
-                              child: child ?? const SizedBox.shrink(),
+        builder: (context, child) => Theme(
+          data: BiliTheme.localized(
+            Theme.of(context),
+            Localizations.localeOf(context),
+            settings.font,
+          ),
+          child: WindowOrientationHost(
+            window: widget.dependencies.window,
+            orientation: settings.orientation,
+            child: VideoCompositionScope(
+              adapter: widget.videoComposition,
+              child: SmoothScrollScope(
+                animation: settings.wheelScrollAnimation,
+                dampingRatio: settings.wheelDampingRatio,
+                chromiumCurve: settings.chromiumScrollCurve,
+                distanceMultiplier: settings.wheelScrollDistanceMultiplier,
+                durationMultiplier: settings.wheelScrollDurationMultiplier,
+                child: AppInputHost<Object>(
+                  dispatcher: _input,
+                  routes: _input.routes,
+                  onEditingChanged:
+                      widget.dependencies.window.setTextInputActive,
+                  child: WindowShortcutTarget(
+                    window: widget.dependencies.window,
+                    child: AppUpdateHost(
+                      navigatorKey: _router.routerDelegate.navigatorKey,
+                      child: AppNoticeHost(
+                        child: VideoCardInteractionScope(
+                          interactions: cardInteractions,
+                          onNotice: showAppNotice,
+                          hoverPlaybackEnabled: settings.videoCardHoverPlayback,
+                          child: LiveCardPreviewScope(
+                            controller: liveCardPreviews,
+                            enabled: settings.videoCardHoverPlayback,
+                            child: ResponsiveLayoutScope(
+                              settings: settings.responsiveLayout,
+                              child: AndroidSystemUi(
+                                child: child ?? const SizedBox.shrink(),
+                              ),
                             ),
                           ),
                         ),
