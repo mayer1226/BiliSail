@@ -24,6 +24,9 @@ import '../core/presentation/predictive_back_region.dart';
 import '../core/presentation/history_back_region.dart';
 import 'workspace_tabs.dart';
 import 'workspace_navigation.dart';
+import 'workspace_labels.dart';
+import '../l10n/l10n.dart';
+import '../features/feed/presentation/home_channel_label.dart';
 import 'workspace_back_presentation.dart';
 import 'platform_defaults.dart';
 import '../core/input/input_stroke.dart';
@@ -444,7 +447,10 @@ final class _BiliAppShellState extends State<BiliAppShell>
       if (!_workspace.acceptRoute(uri)) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          showAppNotice(context, '最多打开 16 个标签页，请先关闭不用的标签');
+          showAppNotice(
+            context,
+            context.l10n.tabLimitReached(WorkspaceTabs.maximumTabs),
+          );
           context.go(_workspace.active.route.toString());
         });
         return;
@@ -568,7 +574,10 @@ final class _BiliAppShellState extends State<BiliAppShell>
   void _newTab() {
     if (_dualTabs || _singlePage) return;
     if (_workspace.tabs.length >= WorkspaceTabs.maximumTabs) {
-      showAppNotice(context, '最多打开 16 个标签页，请先关闭不用的标签');
+      showAppNotice(
+        context,
+        context.l10n.tabLimitReached(WorkspaceTabs.maximumTabs),
+      );
       return;
     }
     setState(_workspace.addBrowseTab);
@@ -578,7 +587,10 @@ final class _BiliAppShellState extends State<BiliAppShell>
   void _openBackgroundTab(Uri location) {
     if (!mounted || _dualTabs || _singlePage) return;
     if (_workspace.tabs.length >= WorkspaceTabs.maximumTabs) {
-      showAppNotice(context, '最多打开 16 个标签页，请先关闭不用的标签');
+      showAppNotice(
+        context,
+        context.l10n.tabLimitReached(WorkspaceTabs.maximumTabs),
+      );
       return;
     }
     if (_workspace.addBackgroundTab(location)) setState(() {});
@@ -682,16 +694,16 @@ final class _BiliAppShellState extends State<BiliAppShell>
       final exit = await showAppDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('退出哔帆？'),
-          content: const Text('确定要退出应用吗？'),
+          title: Text(context.l10n.exitTitle),
+          content: Text(context.l10n.exitMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('取消'),
+              child: Text(context.l10n.actionCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('退出'),
+              child: Text(context.l10n.actionExit),
             ),
           ],
         ),
@@ -732,7 +744,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
   void _playbackWindowError(Object error) {
     if (!mounted || _windowFailed) return;
     setState(() => _windowFailed = true);
-    showAppNotice(context, '独立播放窗口未能打开，已保留当前播放页面，请重试或切换导航模式');
+    showAppNotice(context, context.l10n.playbackWindowFailed);
   }
 
   void _playbackHome() {
@@ -993,7 +1005,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                     (_gestureSource?.isPlayback ?? false) &&
                     _workspace.playbackHistory.isEmpty)
             ? FloatingActionButton.small(
-                tooltip: '返回播放',
+                tooltip: context.l10n.backToPlayback,
                 onPressed: () => _selectTab(_workspace.playbackId!),
                 child: const Icon(Icons.play_arrow_rounded),
               )
@@ -1197,12 +1209,12 @@ final class _BiliAppShellState extends State<BiliAppShell>
               child:
                   widget.dragRegionBuilder?.call(
                     context,
-                    const Padding(
-                      padding: EdgeInsets.only(left: 14),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 14),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          '哔帆',
+                          context.l10n.appName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: desktopCaptionTextStyle,
@@ -1228,21 +1240,21 @@ final class _BiliAppShellState extends State<BiliAppShell>
               _backButton()
             else
               IconButton(
-                tooltip: '返回上一视频',
+                tooltip: context.l10n.backToPreviousVideo,
                 onPressed: _playbackWindowBack,
                 icon: const Icon(Icons.arrow_back),
               ),
             _homeButton(),
             Expanded(
               child: Text(
-                _frameTab(context).title,
+                _frameTab(context).localizedTitle(context.l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             if (!_singlePage)
               IconButton(
-                tooltip: '关闭播放',
+                tooltip: context.l10n.closePlayback,
                 onPressed: _closePlaybackWindow,
                 icon: const Icon(Icons.close),
               ),
@@ -1594,7 +1606,9 @@ final class _BiliAppShellState extends State<BiliAppShell>
         tooltip: shortcutHint(
           widget.shortcuts,
           ShortcutAction.toggleSidebar,
-          _sidebarCollapsed ? '展开侧栏' : '收起侧栏',
+          _sidebarCollapsed
+              ? context.l10n.sidebarExpand
+              : context.l10n.sidebarCollapse,
         ),
         style: caption
             ? desktopCaptionButtonStyle
@@ -1633,7 +1647,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
           : const EdgeInsets.only(right: 8, top: 2, bottom: 2),
       child: IconButton(
         key: const ValueKey('workspace-return-to-playback'),
-        tooltip: '回到播放页',
+        tooltip: context.l10n.goToPlayerPage,
         style: caption
             ? desktopCaptionButtonStyle
             : IconButton.styleFrom(
@@ -1847,7 +1861,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                           const SizedBox(width: 9),
                           Flexible(
                             child: Text(
-                              '哔帆',
+                              context.l10n.appName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleLarge
@@ -1860,7 +1874,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                   ),
                   for (final item in _primarySections)
                     entry(
-                      item.label,
+                      item.localized(context.l10n),
                       _sectionIcon(
                         item,
                         selected:
@@ -1892,7 +1906,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                         child: Divider(height: 16),
                       ),
                       entry(
-                        '消息',
+                        context.l10n.navMessages,
                         _sectionIcon(WorkspaceSection.messages),
                         section == WorkspaceSection.messages,
                         () => _selectSection(
@@ -1903,7 +1917,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                         iconOnly: compactTools,
                       ),
                       entry(
-                        '下载',
+                        context.l10n.navDownloads,
                         _sectionIcon(WorkspaceSection.downloads),
                         section == WorkspaceSection.downloads,
                         () => _selectSection(
@@ -1914,7 +1928,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                         iconOnly: compactTools,
                       ),
                       entry(
-                        '设置',
+                        context.l10n.navSettings,
                         _sectionIcon(WorkspaceSection.settings),
                         section == WorkspaceSection.settings,
                         () => _selectSection(
@@ -1983,7 +1997,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
               _sectionIcon(item, selected: true),
               size: _bottomNavigationIconSize,
             ),
-            label: item.label,
+            label: item.localized(context.l10n),
           ),
       ],
     );
@@ -2008,11 +2022,11 @@ final class _BiliAppShellState extends State<BiliAppShell>
               for (final section in sections)
                 Expanded(
                   child: Tooltip(
-                    message: section.label,
+                    message: section.localized(context.l10n),
                     child: Semantics(
                       selected: false,
                       button: true,
-                      label: section.label,
+                      label: section.localized(context.l10n),
                       child: InkWell(
                         key: ValueKey('workspace-bottom-${section.name}'),
                         onTap: () => _selectSection(section, compact: true),
@@ -2040,7 +2054,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                                   // Match NavigationDestination's label limit.
                                   maxScaleFactor: 1.3,
                                   child: Text(
-                                    section.label,
+                                    section.localized(context.l10n),
                                     style: _bottomNavigationLabelStyle.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
@@ -2103,7 +2117,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                           tooltip: shortcutHint(
                             widget.shortcuts,
                             ShortcutAction.newTab,
-                            '新建标签页',
+                            context.l10n.tabNew,
                           ),
                           onPressed: _newTab,
                           icon: const Icon(Icons.add, size: 18),
@@ -2133,13 +2147,13 @@ final class _BiliAppShellState extends State<BiliAppShell>
   Widget _backButton({bool caption = false}) => caption
       ? DesktopCaptionButton(
           key: const ValueKey('workspace-back'),
-          tooltip: '返回上一页',
+          tooltip: context.l10n.backToPreviousPage,
           onPressed: _canGoBack ? _goBack : null,
           icon: Icons.arrow_back_rounded,
         )
       : IconButton(
           key: const ValueKey('workspace-back'),
-          tooltip: '返回上一页',
+          tooltip: context.l10n.backToPreviousPage,
           onPressed: _canGoBack ? _goBack : null,
           icon: const Icon(Icons.arrow_back, size: 20),
         );
@@ -2147,13 +2161,13 @@ final class _BiliAppShellState extends State<BiliAppShell>
   Widget _homeButton({bool caption = false}) => caption
       ? DesktopCaptionButton(
           key: const ValueKey('workspace-playback-home'),
-          tooltip: '回到主页',
+          tooltip: context.l10n.goToHome,
           onPressed: _playbackHome,
           icon: Icons.home_outlined,
         )
       : IconButton(
           key: const ValueKey('workspace-playback-home'),
-          tooltip: '回到主页',
+          tooltip: context.l10n.goToHome,
           onPressed: _playbackHome,
           icon: const Icon(Icons.home_outlined, size: 20),
         );
@@ -2215,8 +2229,10 @@ final class _BiliAppShellState extends State<BiliAppShell>
                     Expanded(
                       child: Text(
                         _dualTabs && !tab.isPlayback
-                            ? '浏览 · ${tab.title}'
-                            : tab.title,
+                            ? context.l10n.tabBrowsePrefixed(
+                                tab.localizedTitle(context.l10n),
+                              )
+                            : tab.localizedTitle(context.l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12),
@@ -2229,7 +2245,9 @@ final class _BiliAppShellState extends State<BiliAppShell>
                     if (!tab.pinned && (!_dualTabs || tab.isPlayback))
                       IconButton(
                         key: ValueKey('close-workspace-tab-${tab.id}'),
-                        tooltip: '关闭${tab.title}',
+                        tooltip: context.l10n.tabClose(
+                          tab.localizedTitle(context.l10n),
+                        ),
                         onPressed: () => _closeTab(tab.id),
                         constraints: const BoxConstraints.tightFor(
                           width: 30,
@@ -2326,7 +2344,7 @@ final class _BiliAppShellState extends State<BiliAppShell>
                     : null,
               ),
               labelBuilder: (context, channel) => PageTabStyle.label(
-                channel.label,
+                channel.localized(context.l10n),
                 icon: _channelIcon(channel),
               ),
             ),
@@ -2352,7 +2370,12 @@ final class _BiliAppShellState extends State<BiliAppShell>
           itemKey: (section) => ValueKey('workspace-live-section-$section'),
           buttonStyle: PageTabStyle.buttonStyle(context, fontSize: 14),
           labelBuilder: (context, section) => PageTabStyle.label(
-            section,
+            switch (section) {
+              '推荐直播' => context.l10n.liveSectionRecommended,
+              '我的关注' => context.l10n.liveSectionFollowing,
+              '观看记录' => context.l10n.liveSectionHistory,
+              _ => section,
+            },
             icon: switch (section) {
               '我的关注' => Icons.favorite_border_rounded,
               '观看记录' => Icons.history_rounded,
@@ -2457,9 +2480,13 @@ final class _BiliAppShellState extends State<BiliAppShell>
           if (_frameTab(context).location.path != '/' &&
               _frameTab(context).location.path != '/search' &&
               !_compactChannels) ...[
-            _tool('观看历史', BiliIcons.history, '/history'),
-            _tool('下载', Icons.download_outlined, '/downloads'),
-            _tool('设置', BiliIcons.settings, '/settings'),
+            _tool(context.l10n.watchHistory, BiliIcons.history, '/history'),
+            _tool(
+              context.l10n.navDownloads,
+              Icons.download_outlined,
+              '/downloads',
+            ),
+            _tool(context.l10n.navSettings, BiliIcons.settings, '/settings'),
           ],
         ],
       ),
@@ -2498,7 +2525,7 @@ class _TabSoundButton extends StatelessWidget {
           }
           final muted = snapshot.volume == 0;
           return IconButton(
-            tooltip: muted ? '取消标签页静音' : '将标签页静音',
+            tooltip: muted ? context.l10n.tabUnmute : context.l10n.tabMute,
             onPressed: () => session.toggleMute(tabOnly: true),
             constraints: const BoxConstraints.tightFor(width: 30, height: 30),
             padding: EdgeInsets.zero,

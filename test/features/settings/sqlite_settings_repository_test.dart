@@ -53,6 +53,31 @@ void main() {
   );
 
   test(
+    'language preference persists, defaults to system and recovers',
+    () async {
+      expect((await repository.load()).language, AppLanguagePreference.system);
+      for (final language in AppLanguagePreference.values) {
+        await repository.save(
+          (await repository.load()).copyWith(language: language),
+        );
+        expect(
+          (await SqliteSettingsRepository(database).load()).language,
+          language,
+        );
+      }
+      for (final invalid in ['null', '"fr"', 'true', '1']) {
+        await database.writeSetting(
+          'preferences.v1',
+          '{"schemaVersion":60,"theme":"dark","language":$invalid}',
+        );
+        final loaded = await repository.load();
+        expect(loaded.language, AppLanguagePreference.system);
+        expect(loaded.theme, AppThemePreference.dark);
+      }
+    },
+  );
+
+  test(
     'playback cache falls back per field and persists custom sizes',
     () async {
       const defaults = (

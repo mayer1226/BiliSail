@@ -15,6 +15,8 @@ import '../shared/ui/responsive_layout_scope.dart';
 import '../domain/responsive_layout_settings.dart';
 import '../domain/wheel_scroll_animation.dart';
 import '../shared/ui/smooth_scroll_behavior.dart';
+import '../l10n/l10n.dart';
+import 'app_locale.dart';
 import 'shortcut_coordinator.dart';
 
 /// A local Navigator and input host keep dialogs, fullscreen and shortcuts in
@@ -30,6 +32,7 @@ class WorkspacePlaybackWindow extends StatefulWidget {
     this.onBossKey,
     this.onHome,
     required this.theme,
+    this.locale,
     this.responsiveLayout = const ResponsiveLayoutSettings.defaults(),
     this.wheelScrollAnimation = defaultWheelScrollAnimation,
     this.wheelDampingRatio = 1.3,
@@ -46,6 +49,7 @@ class WorkspacePlaybackWindow extends StatefulWidget {
   final Future<CommandOutcome> Function()? onBossKey;
   final VoidCallback? onHome;
   final ThemeData theme;
+  final Locale? locale;
   final ResponsiveLayoutSettings responsiveLayout;
   final WheelScrollAnimation wheelScrollAnimation;
   final double wheelDampingRatio;
@@ -215,12 +219,16 @@ class _WorkspacePlaybackWindowState extends State<WorkspacePlaybackWindow> {
     final window = WindowServiceScope.maybeOf(context);
     final orientation = WindowOrientationHost.orientationOf(context);
     return MaterialApp(
-      title: '哔帆 · 播放',
+      onGenerateTitle: (context) => context.l10n.playbackWindowTitle,
       theme: widget.theme,
       debugShowCheckedModeBanner: false,
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      locale: widget.locale,
+      supportedLocales: supportedAppLocales,
+      localeListResolutionCallback: resolveAppLocale,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       scrollBehavior: const SmoothScrollBehavior(),
       navigatorObservers: [_input.routes],
       builder: (context, child) {

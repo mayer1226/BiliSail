@@ -58,6 +58,8 @@ import 'shell.dart' show WorkspacePageNavigation;
 import 'router.dart';
 import 'workspace_navigation.dart';
 import 'theme.dart';
+import 'app_locale.dart';
+import '../l10n/l10n.dart';
 import 'workspace_playback_window.dart';
 
 class BiliApp extends ConsumerStatefulWidget {
@@ -158,6 +160,7 @@ class _BiliAppState extends ConsumerState<BiliApp> {
                   ? null
                   : WorkspacePlaybackWindow(
                       theme: Theme.of(context),
+                      locale: Localizations.maybeLocaleOf(context),
                       wheelScrollAnimation: SmoothScrollScope.animationOf(
                         context,
                       ),
@@ -588,9 +591,13 @@ class _BiliAppState extends ConsumerState<BiliApp> {
             ),
           ),
         ),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        locale: localeForLanguage(settings.language),
+        supportedLocales: supportedAppLocales,
+        localeListResolutionCallback: resolveAppLocale,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         theme: BiliTheme.light(
           font: settings.font,
           systemFontFamily: settings.systemFontFamily,

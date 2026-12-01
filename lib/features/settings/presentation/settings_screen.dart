@@ -23,6 +23,8 @@ import '../../../domain/responsive_layout_settings.dart';
 import '../domain/app_settings.dart';
 import '../domain/settings_category.dart';
 import 'shortcut_settings_section.dart';
+import 'settings_category_label.dart';
+import '../../../l10n/l10n.dart';
 import 'app_icon_settings.dart';
 import 'recommendation_settings_section.dart';
 import 'responsive_layout_settings_controls.dart';
@@ -85,27 +87,25 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final confirmed = await showAppDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('恢复默认设置'),
-          content: const Text(
-            '将所有应用设置（包括快捷键）恢复为当前平台的默认值，并立即保存。账号、观看记录和下载内容不受影响。',
-          ),
+          title: Text(context.l10n.settingsResetDefaults),
+          content: Text(context.l10n.settingsResetMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('取消'),
+              child: Text(context.l10n.actionCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('确认恢复'),
+              child: Text(context.l10n.settingsResetConfirm),
             ),
           ],
         ),
       );
       if (confirmed != true || !mounted) return;
       await ref.read(settingsControllerProvider.notifier).resetToDefaults();
-      if (mounted) showAppNotice(context, '已恢复当前平台的默认设置');
+      if (mounted) showAppNotice(context, context.l10n.settingsResetDone);
     } catch (_) {
-      if (mounted) showAppNotice(context, '恢复默认设置失败，请重试');
+      if (mounted) showAppNotice(context, context.l10n.settingsResetFailed);
     } finally {
       if (mounted) setState(() => _resetting = false);
     }
@@ -129,7 +129,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      '设置',
+                      context.l10n.settingsTitle,
                       key: const ValueKey('settings-page-title'),
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(height: 20 / 16),
@@ -141,7 +141,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   if (compact)
                     IconButton(
                       key: const ValueKey('reset-settings'),
-                      tooltip: '恢复默认设置',
+                      tooltip: context.l10n.settingsResetDefaults,
                       constraints: const BoxConstraints(
                         minWidth: 48,
                         minHeight: 48,
@@ -154,7 +154,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       key: const ValueKey('reset-settings'),
                       onPressed: resetEnabled ? _resetSettings : null,
                       icon: const Icon(Icons.restore),
-                      label: const Text('恢复默认设置'),
+                      label: Text(context.l10n.settingsResetDefaults),
                     ),
                   const SizedBox(width: 8),
                   LogExportButton(compact: compact),
@@ -179,7 +179,7 @@ final class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ValueKey('settings-category-${category.name}'),
                 buttonStyle: PageTabStyle.buttonStyle(context, fontSize: 14),
                 labelBuilder: (context, category) =>
-                    PageTabStyle.label(category.label),
+                    PageTabStyle.label(category.localized(context.l10n)),
                 onSelected: _selectCategory,
               ),
             ),
@@ -222,7 +222,7 @@ final class _SettingsCategoryPageState
       await action();
     } catch (_) {
       if (mounted) {
-        showAppNotice(context, '设置保存失败，请重试');
+        showAppNotice(context, context.l10n.settingsSaveFailed);
       }
     }
   }
@@ -330,7 +330,7 @@ final class _SettingsCategoryPageState
             .when(
               loading: () => const StateView.loading(),
               error: (_, _) => StateView.error(
-                message: '设置加载失败',
+                message: context.l10n.settingsLoadFailed,
                 onAction: () => ref.invalidate(settingsControllerProvider),
               ),
               data: (s) => Align(
@@ -341,28 +341,56 @@ final class _SettingsCategoryPageState
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (widget.category == SettingsCategory.appearance)
-                        _section('外观', [
+                        _section(context.l10n.appearanceSection, [
                           AppIconSettings(value: s.appIcon),
-                          _choices('应用方向', s.orientation, const {
-                            AppOrientationPreference.automatic: '自动',
-                            AppOrientationPreference.portrait: '竖屏',
-                            AppOrientationPreference.landscape: '横屏',
-                          }, controller.setOrientation),
-                          const Text(
-                            '自动：窄屏移动设备浏览时保持竖屏，其他设备按系统方向或窗口尺寸自适应；竖屏或横屏：固定普通页面方向。播放全屏始终按视频方向自动选择。',
-                            style: TextStyle(fontSize: 12),
+                          _choices(context.l10n.languageTitle, s.language, {
+                            AppLanguagePreference.system:
+                                context.l10n.languageSystem,
+                            AppLanguagePreference.english:
+                                context.l10n.languageEnglish,
+                            AppLanguagePreference.vietnamese:
+                                context.l10n.languageVietnamese,
+                          }, controller.setLanguage),
+                          Text(
+                            context.l10n.languageHint,
+                            style: const TextStyle(fontSize: 12),
                           ),
-                          _choices('页面导航模式', s.navigationMode, const {
-                            WorkspaceNavigationMode.singlePage: '单标签页',
-                            WorkspaceNavigationMode.dualTabs: '双标签页',
-                            WorkspaceNavigationMode.multipleTabs: '多标签页',
-                          }, controller.setNavigationMode),
+                          _choices(
+                            context.l10n.orientationTitle,
+                            s.orientation,
+                            {
+                              AppOrientationPreference.automatic:
+                                  context.l10n.optionAutomatic,
+                              AppOrientationPreference.portrait:
+                                  context.l10n.orientationPortrait,
+                              AppOrientationPreference.landscape:
+                                  context.l10n.orientationLandscape,
+                            },
+                            controller.setOrientation,
+                          ),
+                          Text(
+                            context.l10n.orientationHint,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          _choices(
+                            context.l10n.navModeTitle,
+                            s.navigationMode,
+                            {
+                              WorkspaceNavigationMode.singlePage:
+                                  context.l10n.navModeSingle,
+                              WorkspaceNavigationMode.dualTabs:
+                                  context.l10n.navModeDual,
+                              WorkspaceNavigationMode.multipleTabs:
+                                  context.l10n.navModeMultiple,
+                            },
+                            controller.setNavigationMode,
+                          ),
                           if (defaultTargetPlatform == TargetPlatform.android)
                             _toggle(
-                              '预测式返回动画',
+                              context.l10n.predictiveBackTitle,
                               s.predictiveBackEnabled,
                               controller.setPredictiveBackEnabled,
-                              '返回手势时预览上一页，仅底栏布局生效；关闭后仍可正常返回。',
+                              context.l10n.predictiveBackDescription,
                             ),
                           if (s.navigationMode ==
                               WorkspaceNavigationMode.multipleTabs)
@@ -371,7 +399,7 @@ final class _SettingsCategoryPageState
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('关闭标签页（可多选）'),
+                                  Text(context.l10n.closeTabTitle),
                                   const SizedBox(height: 8),
                                   Wrap(
                                     spacing: 8,
@@ -379,17 +407,17 @@ final class _SettingsCategoryPageState
                                     children: [
                                       for (final (label, selected, save) in [
                                         (
-                                          '鼠标中键',
+                                          context.l10n.closeTabMiddleClick,
                                           s.closeTabOnMiddleClick,
                                           controller.setCloseTabOnMiddleClick,
                                         ),
                                         (
-                                          '鼠标右键',
+                                          context.l10n.closeTabRightClick,
                                           s.closeTabOnRightClick,
                                           controller.setCloseTabOnRightClick,
                                         ),
                                         (
-                                          '鼠标双击',
+                                          context.l10n.closeTabDoubleClick,
                                           s.closeTabOnDoubleClick,
                                           controller.setCloseTabOnDoubleClick,
                                         ),
@@ -403,56 +431,72 @@ final class _SettingsCategoryPageState
                                     ],
                                   ),
                                   const SizedBox(height: 8),
-                                  const Text(
-                                    '使用所选方式点击顶部标签页即可关闭该页；固定标签页无法关闭。',
-                                    style: TextStyle(fontSize: 12),
+                                  Text(
+                                    context.l10n.closeTabHint,
+                                    style: const TextStyle(fontSize: 12),
                                   ),
                                 ],
                               ),
                             ),
-                          const Text(
-                            'Android 和 iOS 默认单标签页，其他平台默认双标签页。单标签页按访问顺序返回，回到播放页时保留状态。双标签页在 Windows 和 macOS 使用独立播放窗口，在 Android 和 iOS 应用内切换浏览与播放。多标签页可保留多个页面。切换模式保留未关闭页面。macOS 切换到双标签页后需重启应用。',
-                            style: TextStyle(fontSize: 12),
+                          Text(
+                            context.l10n.navModeHint,
+                            style: const TextStyle(fontSize: 12),
                           ),
-                          _choices('导航栏模式', s.navigationBarMode, const {
-                            NavigationBarMode.automatic: '自动',
-                            NavigationBarMode.bottom: '底栏',
-                            NavigationBarMode.sidebar: '侧边栏',
-                          }, controller.setNavigationBarMode),
-                          const Text(
-                            '自动模式根据窗口宽度切换底栏和侧边栏；也可固定使用底栏或侧边栏。',
-                            style: TextStyle(fontSize: 12),
+                          _choices(
+                            context.l10n.navBarModeTitle,
+                            s.navigationBarMode,
+                            {
+                              NavigationBarMode.automatic:
+                                  context.l10n.optionAutomatic,
+                              NavigationBarMode.bottom:
+                                  context.l10n.navBarModeBottom,
+                              NavigationBarMode.sidebar:
+                                  context.l10n.navBarModeSidebar,
+                            },
+                            controller.setNavigationBarMode,
+                          ),
+                          Text(
+                            context.l10n.navBarModeHint,
+                            style: const TextStyle(fontSize: 12),
                           ),
                           _toggle(
-                            '显示精选入口',
+                            context.l10n.featuredEntryTitle,
                             s.showFeaturedNavigation,
                             controller.setShowFeaturedNavigation,
-                            '在底栏和侧边栏显示精选入口。',
+                            context.l10n.featuredEntryDescription,
                           ),
-                          _choices('侧栏样式', s.sidebarStyle, const {
-                            SidebarStyle.automatic: '随窗口宽度',
-                            SidebarStyle.expanded: '完整侧栏',
-                            SidebarStyle.compact: '图标文字上下',
-                          }, controller.setSidebarStyle),
-                          const Text(
-                            '随窗口宽度模式按下方阈值展开。左上角可收放侧栏，移动端横屏时仅在侧栏已收起时显示展开按钮。',
-                            style: TextStyle(fontSize: 12),
+                          _choices(
+                            context.l10n.sidebarStyleTitle,
+                            s.sidebarStyle,
+                            {
+                              SidebarStyle.automatic:
+                                  context.l10n.sidebarStyleAuto,
+                              SidebarStyle.expanded:
+                                  context.l10n.sidebarStyleExpanded,
+                              SidebarStyle.compact:
+                                  context.l10n.sidebarStyleCompact,
+                            },
+                            controller.setSidebarStyle,
                           ),
-                          for (final (group, label, description) in const [
+                          Text(
+                            context.l10n.sidebarStyleHint,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          for (final (group, label, description) in [
                             (
                               CardCoverGroup.home,
-                              '首页卡片封面比例',
-                              '用于首页各子标签、直播和搜索结果中的视频卡与直播卡。',
+                              context.l10n.coverRatioHomeTitle,
+                              context.l10n.coverRatioHomeDescription,
                             ),
                             (
                               CardCoverGroup.videoDynamic,
-                              '动态卡片封面比例',
-                              '用于「视频动态」的视频卡网格。',
+                              context.l10n.coverRatioDynamicTitle,
+                              context.l10n.coverRatioDynamicDescription,
                             ),
                             (
                               CardCoverGroup.mine,
-                              '我的卡片封面比例',
-                              '用于稍后再看、我的收藏、历史记录，以及个人空间和 UP 主空间收藏夹里的视频。',
+                              context.l10n.coverRatioMineTitle,
+                              context.l10n.coverRatioMineDescription,
                             ),
                           ]) ...[
                             _choices(
@@ -480,12 +524,12 @@ final class _SettingsCategoryPageState
                                 controller.setPlaybackSideBySideWidth,
                           ),
                           _slider(
-                            '播放页右侧栏宽度',
+                            context.l10n.playbackSidebarWidthTitle,
                             s.responsiveLayout.playbackSidebarWidth,
                             ResponsiveLayoutSettings.minPlaybackSidebarWidth,
                             ResponsiveLayoutSettings.maxPlaybackSidebarWidth,
                             controller.setPlaybackSidebarWidth,
-                            ' 逻辑像素',
+                            context.l10n.playbackSidebarWidthUnit,
                             false,
                             true,
                             (ResponsiveLayoutSettings.maxPlaybackSidebarWidth -
@@ -493,58 +537,85 @@ final class _SettingsCategoryPageState
                                         .minPlaybackSidebarWidth) ~/
                                 10,
                           ),
-                          const Text(
-                            '视频、影视、直播和课程的左右布局共用，默认 380。窗口较窄时会为播放器保留空间。',
-                            style: TextStyle(fontSize: 12),
+                          Text(
+                            context.l10n.splitLayoutHint,
+                            style: const TextStyle(fontSize: 12),
                           ),
-                          for (final (page, label) in const [
-                            (PlaybackSplitPage.video, '视频页左右布局样式'),
-                            (PlaybackSplitPage.pgc, '番剧页左右布局样式'),
-                            (PlaybackSplitPage.course, '课程页左右布局样式'),
-                            (PlaybackSplitPage.live, '直播页左右布局样式'),
+                          for (final (page, label) in [
+                            (
+                              PlaybackSplitPage.video,
+                              context.l10n.splitVideoTitle,
+                            ),
+                            (PlaybackSplitPage.pgc, context.l10n.splitPgcTitle),
+                            (
+                              PlaybackSplitPage.course,
+                              context.l10n.splitCourseTitle,
+                            ),
+                            (
+                              PlaybackSplitPage.live,
+                              context.l10n.splitLiveTitle,
+                            ),
                           ])
                             _choices(
                               label,
                               s.responsiveLayout.playbackSplitStyleFor(page),
-                              const {
-                                PlaybackSplitStyle.automatic: '自动',
-                                PlaybackSplitStyle.right: '信息在右侧',
-                                PlaybackSplitStyle.below: '信息在下方',
+                              {
+                                PlaybackSplitStyle.automatic:
+                                    context.l10n.optionAutomatic,
+                                PlaybackSplitStyle.right:
+                                    context.l10n.splitInfoRight,
+                                PlaybackSplitStyle.below:
+                                    context.l10n.splitInfoBelow,
                               },
                               (style) =>
                                   controller.setPlaybackSplitStyle(page, style),
                             ),
-                          const Text(
-                            '进入左右布局后，自动模式会在画面上下留白足够时将信息放到画面下方。',
-                            style: TextStyle(fontSize: 12),
+                          Text(
+                            context.l10n.splitAutoHint,
+                            style: const TextStyle(fontSize: 12),
                           ),
-                          _choices('动态页默认标签', s.defaultDynamicTab, const {
-                            DynamicPageTab.dynamic: '动态',
-                            DynamicPageTab.videoDynamic: '视频动态',
-                          }, controller.setDefaultDynamicTab),
-                          const Text(
-                            '首次进入动态页时打开所选标签，本次运行内保留手动切换；修改此设置后，下次进入动态页生效。',
-                            style: TextStyle(fontSize: 12),
+                          _choices(
+                            context.l10n.defaultFeedTabTitle,
+                            s.defaultDynamicTab,
+                            {
+                              DynamicPageTab.dynamic:
+                                  context.l10n.channelDynamic,
+                              DynamicPageTab.videoDynamic:
+                                  context.l10n.channelVideoDynamic,
+                            },
+                            controller.setDefaultDynamicTab,
                           ),
-                          _choices('应用主题', s.theme, const {
-                            AppThemePreference.system: '跟随系统',
-                            AppThemePreference.light: '浅色',
-                            AppThemePreference.dark: '深色',
+                          Text(
+                            context.l10n.defaultFeedTabHint,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          _choices(context.l10n.themeTitle, s.theme, {
+                            AppThemePreference.system: context.l10n.themeSystem,
+                            AppThemePreference.light: context.l10n.themeLight,
+                            AppThemePreference.dark: context.l10n.themeDark,
                           }, controller.setTheme),
-                          _choices('界面缩放', s.interfaceScale, {
-                            for (final scale in InterfaceScalePreference.values)
-                              scale: scale.percent == null
-                                  ? '自动'
-                                  : '${scale.percent}%',
-                          }, controller.setInterfaceScale),
-                          const Text(
-                            '自动跟随桌面或系统缩放。手动倍率基于平台原有的界面大小。',
-                            style: TextStyle(fontSize: 12),
+                          _choices(
+                            context.l10n.interfaceScaleTitle,
+                            s.interfaceScale,
+                            {
+                              for (final scale
+                                  in InterfaceScalePreference.values)
+                                scale: scale.percent == null
+                                    ? context.l10n.optionAutomatic
+                                    : '${scale.percent}%',
+                            },
+                            controller.setInterfaceScale,
                           ),
-                          _choices('界面字体', s.font, const {
-                            AppFontPreference.douyinSans: '抖音美好体',
+                          Text(
+                            context.l10n.interfaceScaleHint,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          _choices(context.l10n.fontTitle, s.font, {
+                            AppFontPreference.douyinSans:
+                                context.l10n.fontDouyinSans,
                             AppFontPreference.harmonyOsSans: 'HarmonyOS Sans',
-                            AppFontPreference.system: '系统默认',
+                            AppFontPreference.system:
+                                context.l10n.fontSystemDefault,
                           }, controller.setFont),
                           SystemFontPicker(
                             family: s.font == AppFontPreference.installed
@@ -554,23 +625,31 @@ final class _SettingsCategoryPageState
                                 _save(() => controller.setSystemFont(family)),
                           ),
                           Text(
-                            '字体预览：哔哩哔哩 BiliSail（哔帆） · Aa 0123456789',
+                            context.l10n.fontPreview,
                             style: TextStyle(fontFamily: s.fontFamily),
                           ),
                           const SizedBox(height: 20),
-                          _choices('滚动动画', s.wheelScrollAnimation, const {
-                            WheelScrollAnimation.spring: '原有弹簧',
-                            WheelScrollAnimation.chromium: 'Chromium 平滑',
-                            WheelScrollAnimation.multiplatform: '多平台平滑',
-                          }, controller.setWheelScrollAnimation),
-                          const Text(
-                            '用于桌面鼠标滚轮，切换时保留当前滚动位置。',
-                            style: TextStyle(fontSize: 12),
+                          _choices(
+                            context.l10n.scrollAnimationTitle,
+                            s.wheelScrollAnimation,
+                            {
+                              WheelScrollAnimation.spring:
+                                  context.l10n.scrollAnimationSpring,
+                              WheelScrollAnimation.chromium:
+                                  context.l10n.scrollAnimationChromium,
+                              WheelScrollAnimation.multiplatform:
+                                  context.l10n.scrollAnimationMultiplatform,
+                            },
+                            controller.setWheelScrollAnimation,
+                          ),
+                          Text(
+                            context.l10n.scrollAnimationHint,
+                            style: const TextStyle(fontSize: 12),
                           ),
                           if (s.wheelScrollAnimation ==
                               WheelScrollAnimation.chromium)
                             _choices(
-                              'Chromium 动画类型',
+                              context.l10n.chromiumCurveTitle,
                               s.chromiumScrollCurve,
                               const {
                                 ChromiumScrollCurve.easeInOut: 'EaseInOut',
@@ -580,12 +659,12 @@ final class _SettingsCategoryPageState
                             ),
                           if (s.wheelScrollAnimation ==
                               WheelScrollAnimation.multiplatform)
-                            const Text(
-                              'smooth_scroll_multiplatform：基础时长 380 毫秒、距离 2 倍；下方倍率在此基础上调整。',
-                              style: TextStyle(fontSize: 12),
+                            Text(
+                              context.l10n.multiplatformHint,
+                              style: const TextStyle(fontSize: 12),
                             ),
                           _slider(
-                            '滚动距离倍率',
+                            context.l10n.scrollDistanceTitle,
                             s.wheelScrollDistanceMultiplier,
                             .25,
                             4,
@@ -598,16 +677,16 @@ final class _SettingsCategoryPageState
                           if (s.wheelScrollAnimation !=
                               WheelScrollAnimation.spring) ...[
                             _slider(
-                              '动画时长倍率',
+                              context.l10n.scrollDurationTitle,
                               s.wheelScrollDurationMultiplier,
                               .25,
                               3,
                               controller.setWheelScrollDurationMultiplier,
                               '×',
                             ),
-                            const Text(
-                              '默认倍率 1.30；1.00 为原始动画时长。数值越大，过渡越舒缓。只影响鼠标滚轮。',
-                              style: TextStyle(fontSize: 12),
+                            Text(
+                              context.l10n.scrollDurationHint,
+                              style: const TextStyle(fontSize: 12),
                             ),
                           ],
                           TextButton(
@@ -624,20 +703,20 @@ final class _SettingsCategoryPageState
                                 : () => _save(
                                     controller.resetWheelScrollParameters,
                                   ),
-                            child: const Text('恢复默认滚动参数'),
+                            child: Text(context.l10n.scrollResetParameters),
                           ),
                           if (s.wheelScrollAnimation ==
                               WheelScrollAnimation.spring) ...[
                             _slider(
-                              '滚轮阻尼比',
+                              context.l10n.wheelDampingTitle,
                               s.wheelDampingRatio,
                               .5,
                               2,
                               controller.setWheelDampingRatio,
                             ),
-                            const Text(
-                              '用于原有弹簧动画，释放滑块后生效，默认 1.30。小于 1 更有弹性，大于 1 收尾更缓和。',
-                              style: TextStyle(fontSize: 12),
+                            Text(
+                              context.l10n.wheelDampingHint,
+                              style: const TextStyle(fontSize: 12),
                             ),
                             TextButton(
                               key: const ValueKey('reset-wheel-damping-ratio'),
@@ -647,7 +726,7 @@ final class _SettingsCategoryPageState
                                       () =>
                                           controller.setWheelDampingRatio(1.3),
                                     ),
-                              child: const Text('恢复默认阻尼比'),
+                              child: Text(context.l10n.wheelDampingReset),
                             ),
                           ],
                         ]),

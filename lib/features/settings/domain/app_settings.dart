@@ -31,6 +31,9 @@ export '../../../domain/playback_mode.dart';
 
 enum AppThemePreference { system, light, dark }
 
+/// Interface language choice; [system] keeps following the OS language.
+enum AppLanguagePreference { system, english, vietnamese }
+
 enum WorkspaceNavigationMode { singlePage, multipleTabs, dualTabs }
 
 enum NavigationBarMode { automatic, bottom, sidebar }
@@ -125,6 +128,7 @@ final class AppSettings {
     this.recommendations = const RecommendationSettings.defaults(),
     this.shortcuts = const ShortcutSettings.defaults(),
     this.theme = AppThemePreference.system,
+    this.language = AppLanguagePreference.system,
     this.orientation = AppOrientationPreference.automatic,
     this.appIcon = AppIconPreference.bilisail,
     this.navigationMode = WorkspaceNavigationMode.dualTabs,
@@ -258,6 +262,7 @@ final class AppSettings {
     this.playerFullscreenGesture = true,
     this.playerShrinkVideo = true,
   }) : theme = AppThemePreference.system,
+       language = AppLanguagePreference.system,
        appIcon = AppIconPreference.bilisail,
        font = defaultFont,
        interfaceScale = InterfaceScalePreference.automatic,
@@ -331,6 +336,7 @@ final class AppSettings {
   final ShortcutSettings shortcuts;
   final RecommendationSettings recommendations;
   final AppThemePreference theme;
+  final AppLanguagePreference language;
   final AppOrientationPreference orientation;
   final AppIconPreference appIcon;
   final WorkspaceNavigationMode navigationMode;
@@ -459,6 +465,7 @@ final class AppSettings {
     RecommendationSettings? recommendations,
     ShortcutSettings? shortcuts,
     AppThemePreference? theme,
+    AppLanguagePreference? language,
     AppOrientationPreference? orientation,
     AppIconPreference? appIcon,
     WorkspaceNavigationMode? navigationMode,
@@ -555,6 +562,7 @@ final class AppSettings {
     shortcuts: shortcuts ?? this.shortcuts,
     recommendations: recommendations ?? this.recommendations,
     theme: theme ?? this.theme,
+    language: language ?? this.language,
     orientation: orientation ?? this.orientation,
     appIcon: appIcon ?? this.appIcon,
     navigationMode: navigationMode ?? this.navigationMode,

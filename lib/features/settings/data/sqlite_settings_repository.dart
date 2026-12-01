@@ -168,6 +168,11 @@ class SqliteSettingsRepository implements SettingsRepository {
               .where((item) => item.name == decoded['theme'])
               .firstOrNull ??
           AppThemePreference.system,
+      language:
+          AppLanguagePreference.values
+              .where((item) => item.name == decoded['language'])
+              .firstOrNull ??
+          AppLanguagePreference.system,
       orientation:
           AppOrientationPreference.values
               .where((item) => item.name == decoded['orientation'])
@@ -436,6 +441,7 @@ class SqliteSettingsRepository implements SettingsRepository {
         'wheelScrollDurationMultiplier': value.wheelScrollDurationMultiplier,
         'shortcuts': value.shortcuts.toJson(),
         'theme': value.theme.name,
+        'language': value.language.name,
         'orientation': value.orientation.name,
         'font': value.font.name,
         'interfaceScalePercent': value.interfaceScale.percent,
