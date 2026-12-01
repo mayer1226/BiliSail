@@ -1,6 +1,7 @@
 import '../../../core/presentation/motion_preferences.dart';
 
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +28,9 @@ class AccountButton extends ConsumerWidget {
         : const AccountMessageIndicator();
     final count = indicator.count;
     return IconButton(
-      tooltip: auth.isSignedIn ? '我的账号' : '登录',
+      tooltip: auth.isSignedIn
+          ? context.l10n.accountMyAccount
+          : context.l10n.accountSignIn,
       icon: Badge(
         isLabelVisible: count > 0,
         label: Text(count > 99 ? '99+' : '$count'),

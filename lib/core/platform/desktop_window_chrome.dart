@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart'
     show DragToMoveArea, WindowListener, windowManager;
 
+import '../../l10n/l10n.dart';
 import 'window_caption.dart';
 
 /// Platform chrome is injected by the app, keeping the workspace testable.
@@ -39,7 +40,7 @@ class _DesktopWindowControlsState extends State<DesktopWindowControls>
     child: Row(
       children: [
         DesktopCaptionButton(
-          tooltip: '最小化',
+          tooltip: context.l10n.miscWindowMinimize,
           icon: Icons.remove_rounded,
           onPressed: () async {
             if (await windowManager.isMinimized()) {
@@ -54,7 +55,9 @@ class _DesktopWindowControlsState extends State<DesktopWindowControls>
           builder: (context, snapshot) {
             final maximized = snapshot.data == true;
             return DesktopCaptionButton(
-              tooltip: maximized ? '还原' : '最大化',
+              tooltip: maximized
+                  ? context.l10n.miscWindowRestore
+                  : context.l10n.miscWindowMaximize,
               icon: maximized
                   ? Icons.filter_none_rounded
                   : Icons.crop_square_rounded,
@@ -65,7 +68,7 @@ class _DesktopWindowControlsState extends State<DesktopWindowControls>
           },
         ),
         DesktopCaptionButton(
-          tooltip: '关闭窗口',
+          tooltip: context.l10n.miscWindowClose,
           icon: Icons.close_rounded,
           onPressed: windowManager.close,
           close: true,

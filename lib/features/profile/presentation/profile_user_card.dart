@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../domain/profile_repository.dart';
 
@@ -73,7 +74,7 @@ class ProfileUserCard extends StatelessWidget {
               ),
               if (onManage != null && id?.isValid == true)
                 IconButton(
-                  tooltip: '管理 ${entry.title}',
+                  tooltip: context.l10n.profileManageUser(entry.title),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => onManage!(entry),
                   icon: const Icon(Icons.more_horiz, size: 20),

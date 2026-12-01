@@ -4,21 +4,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/message_center_controller.dart';
 import '../application/messages_controller.dart';
+import '../application/message_result_text.dart';
 import '../domain/message_center_repository.dart';
 import '../domain/message_repository.dart';
+import 'message_labels.dart';
 
 class MessageFansButton extends ConsumerWidget {
   const MessageFansButton({super.key, this.onOpenUser});
   final ValueChanged<UserId>? onOpenUser;
   @override
   Widget build(BuildContext context, WidgetRef ref) => IconButton(
-    tooltip: '新增粉丝',
+    tooltip: context.l10n.inboxPeopleFans,
     onPressed: ref.watch(messageCenterRepositoryProvider) == null
         ? null
         : () => _showPeople(context, ref, MessagePeopleKind.fans, onOpenUser),
@@ -37,7 +40,7 @@ class MessageReadAllButton extends ConsumerWidget {
           messageCenterControllerProvider.select((state) => state.busy),
         );
     return IconButton(
-      tooltip: '已加载私信一键已读',
+      tooltip: context.l10n.inboxReadAllTooltip,
       onPressed: !enabled || busy
           ? null
           : () async {
@@ -54,7 +57,7 @@ class MessageReadAllButton extends ConsumerWidget {
                         .toList(growable: false)
                   : <InboxEntry>[];
               if (entries.isEmpty) {
-                showAppNotice(context, '已加载的私信中没有待确认的未读会话');
+                showAppNotice(context, context.l10n.inboxReadAllNone);
                 return;
               }
               final repository = ref.read(messageCenterRepositoryProvider);
@@ -64,8 +67,8 @@ class MessageReadAllButton extends ConsumerWidget {
               );
               if (!await _confirm(
                     context,
-                    '将已加载的私信标为已读？',
-                    '将确认 ${entries.length} 个已加载会话的最后已知消息，尚未加载的新消息与其他消息分类不在此次范围内。',
+                    context.l10n.inboxReadAllConfirmTitle,
+                    context.l10n.inboxReadAllConfirmBody(entries.length),
                   ) ||
                   !context.mounted) {
                 return;
@@ -94,7 +97,7 @@ class MessageReadAllButton extends ConsumerWidget {
               if (!context.mounted) return;
               await ref.read(messagesControllerProvider.notifier).refresh();
               if (context.mounted && result != null) {
-                showAppNotice(context, result.summary);
+                showAppNotice(context, result.localizedSummary(context.l10n));
               }
             },
       icon: const Icon(Icons.done_all_rounded),
@@ -110,39 +113,40 @@ class MessageCenterMoreButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(messageCenterRepositoryProvider) != null;
+    final l10n = context.l10n;
     return PopupMenuButton<_CenterAction>(
-      tooltip: '更多消息操作',
+      tooltip: l10n.inboxMoreTooltip,
       icon: const Icon(Icons.more_horiz_rounded),
       itemBuilder: (_) => [
         PopupMenuItem(
           value: _CenterAction.settings,
           enabled: enabled,
-          child: const Text('消息设置'),
+          child: Text(l10n.inboxMenuSettings),
         ),
         PopupMenuItem(
           value: _CenterAction.contacts,
           enabled: enabled,
-          child: const Text('通讯录'),
+          child: Text(l10n.inboxMenuContacts),
         ),
         PopupMenuItem(
           value: _CenterAction.up,
           enabled: enabled,
-          child: const Text('UP 助手'),
+          child: Text(l10n.inboxMenuUpAssistant),
         ),
         PopupMenuItem(
           value: _CenterAction.groups,
           enabled: enabled,
-          child: const Text('粉丝团助手'),
+          child: Text(l10n.inboxMenuFanGroups),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _CenterAction.refresh,
-          child: Text('重新加载消息'),
+          child: Text(l10n.inboxMenuReload),
         ),
         PopupMenuItem(
           value: _CenterAction.clear,
           enabled: enabled,
-          child: const Text('清空已加载的私信会话'),
+          child: Text(l10n.inboxMenuClear),
         ),
       ],
       onSelected: (action) async {
@@ -151,7 +155,11 @@ class MessageCenterMoreButton extends ConsumerWidget {
             unawaited(
               ref.read(messageCenterControllerProvider.notifier).loadSettings(),
             );
-            await _show(context, '消息设置', const _CenterSettings());
+            await _show(
+              context,
+              l10n.inboxMenuSettings,
+              const _CenterSettings(),
+            );
           case _CenterAction.contacts:
             await _showPeople(
               context,
@@ -181,15 +189,15 @@ Future<void> _clearLoaded(BuildContext context, WidgetRef ref) async {
             .toList(growable: false)
       : <InboxEntry>[];
   if (entries.isEmpty) {
-    showAppNotice(context, '请先在私信列表加载要移除的会话');
+    showAppNotice(context, context.l10n.inboxClearNone);
     return;
   }
   final repository = ref.read(messageCenterRepositoryProvider);
   final account = (repository?.accountScope, repository?.sessionEpoch);
   final confirmed = await _confirm(
     context,
-    '清空已加载的私信会话？',
-    '将移除已加载的 ${entries.length} 个单人会话，不会撤回已发送的消息。尚未加载的会话不受影响。',
+    context.l10n.inboxClearConfirmTitle,
+    context.l10n.inboxClearConfirmBody(entries.length),
   );
   if (!confirmed || !context.mounted) return;
   final current = ref.read(messageCenterRepositoryProvider);
@@ -209,7 +217,9 @@ Future<void> _clearLoaded(BuildContext context, WidgetRef ref) async {
       .clearConversations(confirmedEntries);
   if (!context.mounted) return;
   await ref.read(messagesControllerProvider.notifier).refresh();
-  if (context.mounted && result != null) showAppNotice(context, result.summary);
+  if (context.mounted && result != null) {
+    showAppNotice(context, result.localizedSummary(context.l10n));
+  }
 }
 
 Future<void> showConversationSettings(
@@ -253,7 +263,7 @@ Future<void> showConversationSettings(
   try {
     await _show(
       context,
-      '聊天设置',
+      context.l10n.inboxChatSettingsTitle,
       ValueListenableBuilder<MessagesState>(
         valueListenable: messages,
         builder: (_, state, _) => _ChatSettings(
@@ -303,7 +313,7 @@ class _AccountDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('关闭'),
+          child: Text(context.l10n.inboxClose),
         ),
       ],
     );
@@ -326,7 +336,7 @@ class _CenterSettings extends ConsumerWidget {
         for (final setting in MessageSetting.values)
           if (state.settings?.values[setting] case final value?)
             ListTile(
-              title: Text(setting.label),
+              title: Text(setting.localized(context.l10n)),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: DropdownButton<int>(
@@ -336,7 +346,9 @@ class _CenterSettings extends ConsumerWidget {
                     for (final option in setting.options.entries)
                       DropdownMenuItem(
                         value: option.key,
-                        child: Text(option.value),
+                        child: Text(
+                          localizedMessageOption(context.l10n, option.value),
+                        ),
                       ),
                   ],
                   onChanged: state.busy
@@ -351,17 +363,21 @@ class _CenterSettings extends ConsumerWidget {
             ),
         const Divider(),
         ListTile(
-          title: const Text('黑名单'),
+          title: Text(context.l10n.inboxBlacklist),
           leading: const Icon(Icons.block_outlined),
           onTap: () =>
               _showPeople(context, ref, MessagePeopleKind.blocked, null),
         ),
         ListTile(
-          title: const Text('屏蔽词'),
+          title: Text(context.l10n.inboxBlockedWords),
           leading: const Icon(Icons.filter_alt_outlined),
           onTap: () {
             unawaited(controller.loadWords());
-            _show(context, '私信屏蔽词', const _BlockedWords());
+            _show(
+              context,
+              context.l10n.inboxBlockedWordsTitle,
+              const _BlockedWords(),
+            );
           },
         ),
         if (state.message case final message?) _Status(text: message),
@@ -398,8 +414,8 @@ class _BlockedWordsState extends ConsumerState<_BlockedWords> {
                 child: TextField(
                   controller: _word,
                   maxLength: state.blockedWordLength,
-                  decoration: const InputDecoration(
-                    labelText: '添加屏蔽词',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.inboxBlockedWordAdd,
                     counterText: '',
                   ),
                 ),
@@ -415,7 +431,7 @@ class _BlockedWordsState extends ConsumerState<_BlockedWords> {
                           _word.clear();
                         }
                       },
-                child: const Text('添加'),
+                child: Text(context.l10n.inboxAdd),
               ),
             ],
           ),
@@ -433,7 +449,7 @@ class _BlockedWordsState extends ConsumerState<_BlockedWords> {
                     return ListTile(
                       title: Text(word),
                       trailing: IconButton(
-                        tooltip: '删除屏蔽词',
+                        tooltip: context.l10n.inboxBlockedWordDelete,
                         onPressed: state.busy
                             ? null
                             : () => controller.removeBlockedWord(word),
@@ -460,9 +476,9 @@ Future<void> _showPeople(
         .loadPeople(kind, refresh: true),
   );
   await _show(context, switch (kind) {
-    MessagePeopleKind.fans => '新增粉丝',
-    MessagePeopleKind.contacts => '通讯录',
-    MessagePeopleKind.blocked => '黑名单',
+    MessagePeopleKind.fans => context.l10n.inboxPeopleFans,
+    MessagePeopleKind.contacts => context.l10n.inboxMenuContacts,
+    MessagePeopleKind.blocked => context.l10n.inboxBlacklist,
   }, _People(kind: kind, onOpenUser: onOpenUser));
 }
 
@@ -485,7 +501,7 @@ class _People extends ConsumerWidget {
           child: state.loadingPeople && state.people.isEmpty
               ? const Center(child: CircularProgressIndicator())
               : state.people.isEmpty
-              ? const Center(child: Text('暂无记录'))
+              ? Center(child: Text(context.l10n.inboxPeopleEmpty))
               : ListView.builder(
                   itemCount: state.people.length,
                   itemBuilder: (context, index) {
@@ -517,8 +533,8 @@ class _People extends ConsumerWidget {
                                 if (kind == MessagePeopleKind.blocked) {
                                   if (await _confirm(
                                         context,
-                                        '移出黑名单？',
-                                        '将允许该用户按你的消息设置联系你。',
+                                        context.l10n.inboxUnblockConfirmTitle,
+                                        context.l10n.inboxUnblockConfirmBody,
                                       ) &&
                                       context.mounted) {
                                     await controller.unblockPerson(person);
@@ -535,7 +551,9 @@ class _People extends ConsumerWidget {
                                 }
                               },
                         child: Text(
-                          kind == MessagePeopleKind.blocked ? '移出黑名单' : '发私信',
+                          kind == MessagePeopleKind.blocked
+                              ? context.l10n.inboxUnblock
+                              : context.l10n.inboxSendMessage,
                         ),
                       ),
                     );
@@ -547,7 +565,7 @@ class _People extends ConsumerWidget {
             onPressed: state.loadingPeople
                 ? null
                 : () => controller.loadPeople(kind),
-            child: const Text('加载更多'),
+            child: Text(context.l10n.inboxLoadMore),
           ),
       ],
     );
@@ -568,7 +586,9 @@ Future<void> _showAssistants(
   );
   await _show(
     context,
-    kind == MessageAssistantKind.up ? 'UP 助手' : '粉丝团助手',
+    kind == MessageAssistantKind.up
+        ? context.l10n.inboxMenuUpAssistant
+        : context.l10n.inboxMenuFanGroups,
     _Assistants(
       kind: kind,
       onOpenConversation: (entry) {
@@ -603,7 +623,7 @@ class _Assistants extends ConsumerWidget {
           child: state.loadingAssistants && state.assistants.isEmpty
               ? const Center(child: CircularProgressIndicator())
               : state.assistants.isEmpty
-              ? const Center(child: Text('当前账号没有可用会话'))
+              ? Center(child: Text(context.l10n.inboxAssistantsEmpty))
               : ListView.builder(
                   itemCount: state.assistants.length,
                   itemBuilder: (context, index) {
@@ -635,7 +655,11 @@ class _Assistants extends ConsumerWidget {
                   kind,
                   refresh: !state.assistantsHasMore,
                 ),
-          child: Text(state.assistantsHasMore ? '加载更多' : '重新加载'),
+          child: Text(
+            state.assistantsHasMore
+                ? context.l10n.inboxLoadMore
+                : context.l10n.inboxReload,
+          ),
         ),
       ],
     );
@@ -698,7 +722,7 @@ class _ChatSettings extends ConsumerWidget {
         ),
         if (state.supportsManagement && current.canSend) ...[
           SwitchListTile(
-            title: const Text('置顶会话'),
+            title: Text(context.l10n.inboxChatPin),
             value: current.pinned,
             onChanged: busy
                 ? null
@@ -709,7 +733,7 @@ class _ChatSettings extends ConsumerWidget {
                   },
           ),
           SwitchListTile(
-            title: const Text('消息免打扰'),
+            title: Text(context.l10n.inboxChatMute),
             value: current.muted,
             onChanged: busy
                 ? null
@@ -723,7 +747,7 @@ class _ChatSettings extends ConsumerWidget {
         if (center?.loadingChat ?? false) const LinearProgressIndicator(),
         if (chat != null && chat.showContentPush)
           SwitchListTile(
-            title: const Text('接收内容推送'),
+            title: Text(context.l10n.inboxChatContentPush),
             value: chat.contentPush,
             onChanged: busy
                 ? null
@@ -735,7 +759,7 @@ class _ChatSettings extends ConsumerWidget {
           ),
         if (chat != null)
           SwitchListTile(
-            title: const Text('加入黑名单'),
+            title: Text(context.l10n.inboxChatBlock),
             value: chat.blocked,
             onChanged: busy
                 ? null
@@ -744,8 +768,8 @@ class _ChatSettings extends ConsumerWidget {
                     if (!value ||
                         await _confirm(
                           context,
-                          '加入黑名单？',
-                          '将解除关注和合集订阅关系，并限制该用户与你互动或查看你的空间。',
+                          context.l10n.inboxBlockConfirmTitle,
+                          context.l10n.inboxBlockConfirmBody,
                         )) {
                       if (context.mounted) {
                         if (resolveEntry() case final latest?) {
@@ -757,7 +781,7 @@ class _ChatSettings extends ConsumerWidget {
           ),
         ListTile(
           leading: const Icon(Icons.done_all),
-          title: const Text('标为已读'),
+          title: Text(context.l10n.inboxChatMarkRead),
           onTap: busy || state.thread.loading || state.thread.items.isEmpty
               ? null
               : () async {
@@ -766,7 +790,7 @@ class _ChatSettings extends ConsumerWidget {
         ),
         ListTile(
           leading: const Icon(Icons.refresh),
-          title: const Text('重新加载会话'),
+          title: Text(context.l10n.inboxChatReload),
           onTap: busy
               ? null
               : () {
@@ -776,14 +800,14 @@ class _ChatSettings extends ConsumerWidget {
         if (centerEnabled)
           ListTile(
             leading: const Icon(Icons.flag_outlined),
-            title: const Text('举报会话'),
+            title: Text(context.l10n.inboxChatReport),
             onTap: busy
                 ? null
                 : () async {
                     if (resolveEntry() == null) return;
                     await _show(
                       context,
-                      '举报会话',
+                      context.l10n.inboxChatReport,
                       _ReportConversation(resolveEntry: resolveEntry),
                     );
                   },
@@ -791,13 +815,17 @@ class _ChatSettings extends ConsumerWidget {
         if (state.supportsManagement && current.canSend)
           ListTile(
             leading: const Icon(Icons.delete_outline),
-            title: const Text('移除当前会话'),
-            subtitle: const Text('从会话列表移除，不撤回已发送消息'),
+            title: Text(context.l10n.inboxChatRemove),
+            subtitle: Text(context.l10n.inboxChatRemoveSubtitle),
             onTap: busy
                 ? null
                 : () async {
                     if (resolveEntry() == null) return;
-                    if (await _confirm(context, '移除当前会话？', '此操作不会撤回已发送的消息。') &&
+                    if (await _confirm(
+                          context,
+                          context.l10n.inboxChatRemoveConfirmTitle,
+                          context.l10n.inboxChatRemoveConfirmBody,
+                        ) &&
                         context.mounted) {
                       final latest = resolveEntry();
                       if (latest != null &&
@@ -827,6 +855,8 @@ class _ReportConversationState extends ConsumerState<_ReportConversation> {
   String? _validationMessage;
   final _text = TextEditingController();
   int _reason = 4;
+  // The Chinese text is also the reason sent to the report API when no details
+  // are entered, so it stays untranslated; labels shown in the UI are localized.
   static const _reasons = {
     1: '色情低俗',
     2: '政治敏感',
@@ -836,6 +866,16 @@ class _ReportConversationState extends ConsumerState<_ReportConversation> {
     6: '诈骗',
     0: '其他',
   };
+  static String _reasonLabel(AppLocalizations l10n, int reason) =>
+      switch (reason) {
+        1 => l10n.inboxReportReasonPorn,
+        2 => l10n.inboxReportReasonPolitical,
+        3 => l10n.inboxReportReasonIllegal,
+        4 => l10n.inboxReportReasonSpam,
+        5 => l10n.inboxReportReasonAbuse,
+        6 => l10n.inboxReportReasonFraud,
+        _ => l10n.inboxReportReasonOther,
+      };
   @override
   void dispose() {
     _text.dispose();
@@ -853,7 +893,10 @@ class _ReportConversationState extends ConsumerState<_ReportConversation> {
           isExpanded: true,
           items: [
             for (final reason in _reasons.entries)
-              DropdownMenuItem(value: reason.key, child: Text(reason.value)),
+              DropdownMenuItem(
+                value: reason.key,
+                child: Text(_reasonLabel(context.l10n, reason.key)),
+              ),
           ],
           onChanged: state.busy
               ? null
@@ -871,7 +914,7 @@ class _ReportConversationState extends ConsumerState<_ReportConversation> {
           maxLength: 160,
           maxLines: 4,
           decoration: InputDecoration(
-            labelText: '补充说明',
+            labelText: context.l10n.inboxReportDetails,
             errorText: _validationMessage,
           ),
         ),
@@ -884,7 +927,10 @@ class _ReportConversationState extends ConsumerState<_ReportConversation> {
                   if (entry == null) return;
                   final details = _text.text.trim();
                   if (_reason == 0 && details.isEmpty) {
-                    setState(() => _validationMessage = '选择“其他”时请补充说明');
+                    setState(
+                      () => _validationMessage =
+                          context.l10n.inboxReportOtherRequired,
+                    );
                     return;
                   }
                   if (await ref
@@ -898,10 +944,10 @@ class _ReportConversationState extends ConsumerState<_ReportConversation> {
                           ) &&
                       context.mounted) {
                     Navigator.pop(context);
-                    showAppNotice(context, '举报已提交');
+                    showAppNotice(context, context.l10n.inboxReportSubmitted);
                   }
                 },
-          child: const Text('提交举报'),
+          child: Text(context.l10n.inboxReportSubmit),
         ),
       ],
     );
@@ -919,7 +965,7 @@ class _Status extends StatelessWidget {
       children: [
         Text(text),
         if (onRetry != null)
-          TextButton(onPressed: onRetry, child: const Text('重试')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.inboxRetry)),
       ],
     ),
   );
@@ -938,11 +984,11 @@ Future<bool> _confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('确认'),
+            child: Text(context.l10n.inboxConfirm),
           ),
         ],
       ),

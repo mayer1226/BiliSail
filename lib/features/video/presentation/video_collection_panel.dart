@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/scroll_boundary_handoff.dart';
 import '../../../shared/ui/video_card.dart';
@@ -116,7 +117,7 @@ final class _VideoCollectionPanelState
         children: [
           if (standaloneParts) ...[
             _heading(
-              '视频选集 · ${widget.video.parts.length} P',
+              context.l10n.videoPartsHeading(widget.video.parts.length),
               _partsExpanded,
               () => setState(() => _partsExpanded = !_partsExpanded),
             ),
@@ -144,7 +145,7 @@ final class _VideoCollectionPanelState
               () => setState(() => _expanded = !_expanded),
               count: index >= 0
                   ? '${index + 1}/${collection.entries.length}'
-                  : '${collection.entries.length} 个视频',
+                  : context.l10n.profileVideoCount(collection.entries.length),
               playCount: collection.playCount,
               trailing: subscriptionTarget == null || subscriptionState == null
                   ? null
@@ -226,27 +227,35 @@ final class _VideoCollectionPanelState
         spacing: 2,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          _toolButton('跳至顶部', Icons.vertical_align_top, () => _scrollTo(0)),
           _toolButton(
-            '跳至底部',
+            context.l10n.videoJumpTop,
+            Icons.vertical_align_top,
+            () => _scrollTo(0),
+          ),
+          _toolButton(
+            context.l10n.videoJumpBottom,
             Icons.vertical_align_bottom,
             () => _scrollTo(
               _scroll.hasClients ? _scroll.position.maxScrollExtent : 0,
             ),
           ),
           _toolButton(
-            '跳至当前',
+            context.l10n.videoJumpCurrent,
             Icons.my_location,
             hasCurrent ? _jumpToCurrent : null,
           ),
           _toolButton(
-            widget.playbackReversed ? '正序播放' : '倒序播放',
+            widget.playbackReversed
+                ? context.l10n.videoPlayAscending
+                : context.l10n.videoPlayDescending,
             Icons.playlist_play,
             widget.onTogglePlaybackOrder,
             selected: widget.playbackReversed,
           ),
           Tooltip(
-            message: widget.displayReversed ? '顺序' : '倒序',
+            message: widget.displayReversed
+                ? context.l10n.videoOrderAscending
+                : context.l10n.videoOrderDescending,
             child: TextButton.icon(
               style: TextButton.styleFrom(
                 foregroundColor: theme.colorScheme.onSurfaceVariant,
@@ -259,7 +268,11 @@ final class _VideoCollectionPanelState
               ),
               onPressed: widget.onToggleDisplayOrder,
               icon: const Icon(Icons.swap_vert, size: 18),
-              label: Text(widget.displayReversed ? '倒序' : '顺序'),
+              label: Text(
+                widget.displayReversed
+                    ? context.l10n.videoOrderDescending
+                    : context.l10n.videoOrderAscending,
+              ),
             ),
           ),
         ],
@@ -350,7 +363,7 @@ final class _VideoCollectionPanelState
                 if (playCount != null) ...[
                   const SizedBox(height: 6),
                   Text(
-                    '${compactCount(playCount)}播放',
+                    context.l10n.videoPlayCount(compactCount(playCount)),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -384,20 +397,21 @@ final class _VideoCollectionPanelState
     final foreground = subscribed || needsRefresh
         ? theme.colorScheme.onSurfaceVariant
         : theme.colorScheme.primary;
+    final l10n = context.l10n;
     final label = state.busy
-        ? '处理中'
+        ? l10n.videoSubProcessing
         : state.loading
-        ? '读取中'
+        ? l10n.videoSubReading
         : needsRefresh
-        ? '刷新状态'
+        ? l10n.videoSubRefreshStatus
         : subscribed
-        ? '已订阅'
-        : '订阅合集';
+        ? l10n.videoSubscribed
+        : l10n.videoSubscribeCollection;
     final tooltip = needsRefresh
-        ? '刷新合集订阅状态'
+        ? l10n.videoRefreshSubscription
         : subscribed
-        ? '取消订阅合集'
-        : '订阅合集';
+        ? l10n.videoUnsubscribeCollection
+        : l10n.videoSubscribeCollection;
     return Tooltip(
       message: tooltip,
       child: OutlinedButton(
@@ -417,7 +431,7 @@ final class _VideoCollectionPanelState
                 if (widget.onLogin case final onLogin?) {
                   onLogin();
                 } else {
-                  showAppNotice(context, '请先登录后操作');
+                  showAppNotice(context, l10n.videoLoginFirst);
                 }
               }
             : needsRefresh
@@ -437,7 +451,12 @@ final class _VideoCollectionPanelState
                     widget.video.collection?.id == target.collectionId.value &&
                     widget.video.summary.id == target.videoId &&
                     widget.video.aid == target.aid) {
-                  showAppNotice(context, subscribed ? '已取消订阅' : '已订阅合集');
+                  showAppNotice(
+                    context,
+                    subscribed
+                        ? l10n.videoUnsubscribed
+                        : l10n.videoSubscribedCollection,
+                  );
                 }
               },
         child: state.busy || state.loading
@@ -479,7 +498,9 @@ final class _VideoCollectionPanelState
       onTap: () => _open(entry.id, parts.firstOrNull),
       trailing: parts.length != 1
           ? IconButton(
-              tooltip: expanded ? '收起分 P' : '展开分 P',
+              tooltip: expanded
+                  ? context.l10n.videoCollapseParts
+                  : context.l10n.videoExpandParts,
               visualDensity: VisualDensity.compact,
               icon: Icon(
                 expanded ? Icons.expand_less : Icons.expand_more,
@@ -503,13 +524,15 @@ final class _VideoCollectionPanelState
           child: Center(child: LinearProgressIndicator()),
         ),
         error: (error, _) => _row(
-          title: error is AppFailure ? error.message : '分 P 加载失败',
+          title: error is AppFailure
+              ? error.message
+              : context.l10n.videoPartsLoadFailed,
           selected: false,
           nested: true,
           onTap: () => ref.invalidate(videoDetailProvider(entry.id)),
           trailing: const Icon(Icons.refresh, size: 16),
         ),
-        data: (_) => const Center(child: Text('暂无分 P')),
+        data: (_) => Center(child: Text(context.l10n.videoNoParts)),
       );
 
   Widget _partRow(VideoId id, VideoPart part, {bool nested = false}) => _row(

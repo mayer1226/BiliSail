@@ -1,3 +1,5 @@
+import '../../l10n/current_l10n.dart';
+
 String shortcutLabel(String key, {bool useAppleLabels = false}) => key
     .split('+')
     .map(
@@ -8,8 +10,8 @@ String shortcutLabel(String key, {bool useAppleLabels = false}) => key
         'BracketRight' => ']',
         'Comma' => ',',
         'Period' => '.',
-        'MouseBack' => '鼠标侧键（后退）',
-        'MouseForward' => '鼠标侧键（前进）',
+        'MouseBack' => CurrentL10n.value.miscMouseBackButton,
+        'MouseForward' => CurrentL10n.value.miscMouseForwardButton,
         _ => part,
       },
     )

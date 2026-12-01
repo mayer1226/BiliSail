@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../../shared/ui/user_follow_button.dart';
 import '../../../shared/ui/video_card.dart';
@@ -177,8 +178,10 @@ class _FeaturedVideoIdentity extends ConsumerWidget {
           )
         : null;
     final stats = [
-      if (author?.followerCount case final count?) '${compactCount(count)}粉丝',
-      if (author?.likeCount case final count?) '${compactCount(count)}获赞',
+      if (author?.followerCount case final count?)
+        context.l10n.videoFollowersCount(compactCount(count)),
+      if (author?.likeCount case final count?)
+        context.l10n.videoLikesCount(compactCount(count)),
     ];
     final openUser = canOpenAuthor ? () => onOpenUser(id) : null;
     final middleClick = WorkspaceLinkScope.middleClick(context, openUser);
@@ -298,9 +301,9 @@ class _FeaturedVideoIdentity extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 2),
-                      const Icon(
+                      Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        semanticLabel: '展开视频信息',
+                        semanticLabel: context.l10n.videoExpandInfo,
                         size: 16,
                       ),
                     ],

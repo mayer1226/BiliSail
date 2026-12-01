@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/media_cdn.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../application/cdn_speed_test_controller.dart';
 import '../application/settings_controller.dart';
+import 'settings_option_label.dart';
 
 final class CdnSettingsTile extends ConsumerWidget {
   const CdnSettingsTile({super.key, required this.preference});
@@ -16,8 +18,10 @@ final class CdnSettingsTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
     key: const ValueKey('cdn-settings'),
     contentPadding: EdgeInsets.zero,
-    title: const Text('视频 CDN'),
-    subtitle: Text('当前：${preference.label} · 点击选择并测速'),
+    title: Text(context.l10n.settingsCdnTileTitle),
+    subtitle: Text(
+      context.l10n.settingsCdnTileCurrent(preference.localized(context.l10n)),
+    ),
     trailing: const Icon(Icons.chevron_right),
     onTap: () => showAppDialog<void>(
       context: context,
@@ -66,7 +70,7 @@ final class _CdnSettingsDialogState extends ConsumerState<CdnSettingsDialog> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _saveError = '设置保存失败，请重试';
+          _saveError = context.l10n.settingsSaveFailed;
         });
       }
     }
@@ -81,28 +85,27 @@ final class _CdnSettingsDialogState extends ConsumerState<CdnSettingsDialog> {
         ?.value
         .mediaCdn;
     final completed = state.results.values
-        .where(
-          (result) =>
-              result.measurement != null ||
-              !['等待测速', '正在测速…'].contains(result.message),
-        )
+        .where((result) => result.measurement != null || !result.pending)
         .length;
     return AlertDialog(
-      title: const Text('CDN 线路与测速'),
+      title: Text(context.l10n.settingsCdnDialogTitle),
       content: SizedBox(
         width: 480,
         height: MediaQuery.sizeOf(context).height * 0.6,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              '展开后自动测速，会消耗少量流量。每个地址最多读取 1 MiB，结果仅供参考；选择后在下次加载播放源时生效。',
-              style: TextStyle(fontSize: 12),
+            Text(
+              context.l10n.settingsCdnDialogHint,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 8),
             Text(
               state.message ??
-                  '正在测速 $completed/${MediaCdnPreference.values.length}',
+                  context.l10n.settingsCdnTestingProgress(
+                    completed,
+                    MediaCdnPreference.values.length,
+                  ),
               key: const ValueKey('cdn-speed-status'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -129,10 +132,10 @@ final class _CdnSettingsDialogState extends ConsumerState<CdnSettingsDialog> {
                       enabled: !_saving,
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(option.label),
+                      title: Text(option.localized(context.l10n)),
                       subtitle: Text(
                         measurement == null
-                            ? result?.message ?? '等待测速'
+                            ? result?.message ?? context.l10n.settingsCdnWaiting
                             : '${measurement.mebibytesPerSecond.toStringAsFixed(2)} MiB/s · ${measurement.host}',
                       ),
                     );
@@ -148,11 +151,15 @@ final class _CdnSettingsDialogState extends ConsumerState<CdnSettingsDialog> {
           onPressed: state.running
               ? _controller.stop
               : () => unawaited(_controller.start()),
-          child: Text(state.running ? '停止测速' : '重新测速'),
+          child: Text(
+            state.running
+                ? context.l10n.settingsCdnStopTest
+                : context.l10n.settingsCdnRetest,
+          ),
         ),
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: const Text('关闭'),
+          child: Text(context.l10n.settingsActionClose),
         ),
       ],
     );

@@ -2,28 +2,56 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:bili_danmaku/bili_danmaku.dart';
 
+import '../../l10n/l10n.dart';
+
 // Ordinary RGB presets from the reference palette; retain the original three
 // non-white choices so existing session selections remain directly available.
 const _colors = [
-  (0xffffff, '白色'),
-  (0xfe0302, '红色'),
-  (0xff7204, '橙色'),
-  (0xffaa02, '琥珀色'),
-  (0xffd302, '金黄色'),
-  (0xffff00, '黄色'),
-  (0xa0ee00, '黄绿色'),
-  (0x00cd00, '绿色'),
-  (0x019899, '青色'),
-  (0x4266be, '靛蓝色'),
-  (0x89d5ff, '浅蓝色'),
-  (0xcc0273, '玫红色'),
-  (0x222222, '深灰色'),
-  (0x9b9b9b, '灰色'),
-  (0xff6699, '粉色'),
-  (0xffd700, '金色'),
-  (0x00a1d6, '蓝色'),
+  0xffffff,
+  0xfe0302,
+  0xff7204,
+  0xffaa02,
+  0xffd302,
+  0xffff00,
+  0xa0ee00,
+  0x00cd00,
+  0x019899,
+  0x4266be,
+  0x89d5ff,
+  0xcc0273,
+  0x222222,
+  0x9b9b9b,
+  0xff6699,
+  0xffd700,
+  0x00a1d6,
 ];
-const _modes = [(1, '滚动'), (5, '顶部'), (4, '底部')];
+const _modes = [1, 5, 4];
+
+String _colorName(AppLocalizations l10n, int rgb) => switch (rgb) {
+  0xffffff => l10n.sharedColorWhite,
+  0xfe0302 => l10n.sharedColorRed,
+  0xff7204 => l10n.sharedColorOrange,
+  0xffaa02 => l10n.sharedColorAmber,
+  0xffd302 => l10n.sharedColorGoldenYellow,
+  0xffff00 => l10n.sharedColorYellow,
+  0xa0ee00 => l10n.sharedColorYellowGreen,
+  0x00cd00 => l10n.sharedColorGreen,
+  0x019899 => l10n.sharedColorCyan,
+  0x4266be => l10n.sharedColorIndigo,
+  0x89d5ff => l10n.sharedColorLightBlue,
+  0xcc0273 => l10n.sharedColorMagenta,
+  0x222222 => l10n.sharedColorDarkGray,
+  0x9b9b9b => l10n.sharedColorGray,
+  0xff6699 => l10n.sharedColorPink,
+  0xffd700 => l10n.sharedColorGold,
+  _ => l10n.sharedColorBlue,
+};
+
+String danmakuSendModeLabel(AppLocalizations l10n, int mode) => switch (mode) {
+  4 => l10n.sharedDanmakuModeBottom,
+  5 => l10n.sharedDanmakuModeTop,
+  _ => l10n.sharedDanmakuModeScroll,
+};
 
 final class DanmakuSendStylePanel extends StatefulWidget {
   const DanmakuSendStylePanel({
@@ -45,7 +73,7 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
   late int _mode = widget.initialStyle.mode;
   late int _color = widget.initialStyle.color;
   late bool _colorful = widget.initialStyle.colorful;
-  late bool _custom = !_colorful && !_colors.any((entry) => entry.$1 == _color);
+  late bool _custom = !_colorful && !_colors.contains(_color);
   late final _hex = TextEditingController(text: _hexValue);
   bool _valid = true;
   String get _hexValue =>
@@ -80,7 +108,10 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
     final selected = !_colorful && _color == rgb;
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
-      label: '$label，#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}',
+      label: context.l10n.sharedColorSemantics(
+        label,
+        rgb.toRadixString(16).padLeft(6, '0').toUpperCase(),
+      ),
       selected: selected,
       button: true,
       onTap: () => _setColor(rgb),
@@ -156,7 +187,9 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final modeLabel = _modes.firstWhere((entry) => entry.$1 == _mode).$2;
+    final l10n = context.l10n;
+    final modeLabel = danmakuSendModeLabel(l10n, _mode);
+    final colorfulLabel = l10n.sharedDanmakuColorful;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -166,42 +199,48 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
           Row(
             children: [
               Expanded(
-                child: Text('发送弹幕样式', style: theme.textTheme.titleLarge),
+                child: Text(
+                  l10n.sharedDanmakuSendStyle,
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
               IconButton(
-                tooltip: '关闭样式面板',
+                tooltip: l10n.sharedDanmakuCloseStylePanel,
                 onPressed: widget.onCancel,
                 icon: const Icon(Icons.close),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text('弹幕位置', style: theme.textTheme.titleSmall),
+          Text(l10n.sharedDanmakuPosition, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 4,
             children: [
-              for (final (mode, label) in _modes)
+              for (final mode in _modes)
                 ChoiceChip(
-                  label: Text(label),
+                  label: Text(danmakuSendModeLabel(l10n, mode)),
                   selected: _mode == mode,
                   onSelected: (_) => setState(() => _mode = mode),
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          Text('弹幕颜色', style: theme.textTheme.titleSmall),
+          Text(l10n.sharedDanmakuColor, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 4,
             runSpacing: 4,
             children: [
-              for (final (color, label) in _colors) _swatch(color, label),
+              for (final color in _colors)
+                _swatch(color, _colorName(l10n, color)),
               Tooltip(
-                message: widget.canSendColorful ? '会员彩色' : '会员彩色（大会员专属）',
+                message: widget.canSendColorful
+                    ? colorfulLabel
+                    : l10n.sharedDanmakuColorfulVipOnly,
                 child: Semantics(
-                  label: '会员彩色',
+                  label: colorfulLabel,
                   selected: _colorful,
                   enabled: widget.canSendColorful,
                   button: true,
@@ -256,7 +295,7 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
               setState(() => _custom = !_custom);
             },
             icon: Icon(_custom ? Icons.expand_less : Icons.tune),
-            label: const Text('自定义颜色'),
+            label: Text(l10n.sharedDanmakuCustomColor),
           ),
           if (_custom) ...[
             TextField(
@@ -271,10 +310,10 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
                 LengthLimitingTextInputFormatter(6),
               ],
               decoration: InputDecoration(
-                labelText: '颜色代码',
+                labelText: l10n.sharedDanmakuColorCode,
                 prefixText: '#',
                 hintText: 'RRGGBB',
-                errorText: _valid ? null : '请输入完整的 6 位颜色代码',
+                errorText: _valid ? null : l10n.sharedDanmakuColorCodeInvalid,
               ),
               onChanged: (value) => setState(() {
                 final parsed = value.length == 6
@@ -288,13 +327,16 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
               }),
               onSubmitted: (_) => _apply(),
             ),
-            _channel('R', '红色', 16),
-            _channel('G', '绿色', 8),
-            _channel('B', '蓝色', 0),
+            _channel('R', l10n.sharedColorRed, 16),
+            _channel('G', l10n.sharedColorGreen, 8),
+            _channel('B', l10n.sharedColorBlue, 0),
           ],
           const SizedBox(height: 8),
           Text(
-            '预览 · $modeLabel · ${_colorful ? '会员彩色' : '#$_hexValue'}',
+            l10n.sharedDanmakuPreviewSummary(
+              modeLabel,
+              _colorful ? colorfulLabel : '#$_hexValue',
+            ),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 8),
@@ -322,7 +364,7 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
                                     shaderCallback:
                                         danmakuColorfulGradient.createShader,
                                     child: Text(
-                                      '弹幕预览',
+                                      l10n.sharedDanmakuPreview,
                                       style: TextStyle(
                                         fontSize: 18,
                                         foreground: Paint()
@@ -332,9 +374,9 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
                                       ),
                                     ),
                                   ),
-                                  const Text(
-                                    '弹幕预览',
-                                    style: TextStyle(
+                                  Text(
+                                    l10n.sharedDanmakuPreview,
+                                    style: const TextStyle(
                                       fontSize: 18,
                                       color: Colors.white,
                                     ),
@@ -342,7 +384,7 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
                                 ],
                               )
                             : Text(
-                                '弹幕预览',
+                                l10n.sharedDanmakuPreview,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 18,
@@ -357,18 +399,21 @@ final class _DanmakuSendStylePanelState extends State<DanmakuSendStylePanel> {
           ),
           const SizedBox(height: 16),
           if (_colorful && !widget.canSendColorful)
-            const Text('会员彩色弹幕需要有效的大会员权益，请选择普通颜色'),
+            Text(l10n.sharedDanmakuColorfulRequiresVip),
           OverflowBar(
             spacing: 8,
             overflowSpacing: 8,
             alignment: MainAxisAlignment.end,
             children: [
-              TextButton(onPressed: widget.onCancel, child: const Text('取消')),
+              TextButton(
+                onPressed: widget.onCancel,
+                child: Text(l10n.actionCancel),
+              ),
               FilledButton(
                 onPressed: _valid && (!_colorful || widget.canSendColorful)
                     ? _apply
                     : null,
-                child: const Text('完成'),
+                child: Text(l10n.sharedDone),
               ),
             ],
           ),

@@ -4,6 +4,7 @@ import 'package:bili_danmaku/bili_danmaku.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 import 'app_notice.dart';
 import 'danmaku_send_style_panel.dart';
@@ -60,7 +61,9 @@ final class _DanmakuSendStyleButtonState extends State<DanmakuSendStyleButton> {
         try {
           await widget.onChanged(result);
         } catch (_) {
-          if (mounted) showAppNotice(context, '弹幕样式保存失败，请重试');
+          if (mounted) {
+            showAppNotice(context, context.l10n.sharedDanmakuStyleSaveFailed);
+          }
         }
       }
     } finally {
@@ -73,14 +76,14 @@ final class _DanmakuSendStyleButtonState extends State<DanmakuSendStyleButton> {
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: widget.style,
     builder: (context, value, _) => Semantics(
-      value:
-          '${switch (value.mode) {
-            4 => '底部',
-            5 => '顶部',
-            _ => '滚动',
-          }}，${value.colorful ? '会员彩色' : '#${value.color.toRadixString(16).padLeft(6, '0').toUpperCase()}'}',
+      value: context.l10n.sharedDanmakuStyleSemantics(
+        danmakuSendModeLabel(context.l10n, value.mode),
+        value.colorful
+            ? context.l10n.sharedDanmakuColorful
+            : '#${value.color.toRadixString(16).padLeft(6, '0').toUpperCase()}',
+      ),
       child: IconButton(
-        tooltip: '发送弹幕样式',
+        tooltip: context.l10n.sharedDanmakuSendStyle,
         onPressed: widget.enabled && !_open ? _show : null,
         constraints: const BoxConstraints.tightFor(width: 44, height: 44),
         padding: const EdgeInsets.all(10),

@@ -2,10 +2,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide SearchController;
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/paging_tab_strip.dart';
 import '../../../shared/ui/smooth_scroll_behavior.dart';
 import '../application/search_controller.dart';
 import '../domain/search_result.dart';
+import 'search_labels.dart';
 
 /// The workspace header and result page share the enclosing tab's controller.
 final class SearchCategoryBar extends ConsumerWidget {
@@ -51,7 +53,7 @@ final class SearchCategoryBar extends ConsumerWidget {
               spacing: 5,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(category.label),
+                Text(category.localized(context.l10n)),
                 if (counts[category] case final total?)
                   DecoratedBox(
                     decoration: BoxDecoration(

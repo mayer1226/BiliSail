@@ -5,6 +5,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/external_links.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/app_network_image.dart';
 import '../../../shared/ui/app_notice.dart';
@@ -67,7 +68,7 @@ final class _AppUpdateHostState extends ConsumerState<AppUpdateHost> {
       opened = false;
     }
     if (context.mounted && !opened) {
-      showAppNotice(context, '无法打开浏览器，请稍后重试');
+      showAppNotice(context, context.l10n.settingsUpdateBrowserFailed);
     }
   }
 
@@ -82,7 +83,9 @@ final class _AppUpdateHostState extends ConsumerState<AppUpdateHost> {
       final openRelease = await showAppDialog<bool>(
         context: dialogContext,
         builder: (context) => AlertDialog(
-          title: Text('发现新版本 ${release.version.label}'),
+          title: Text(
+            context.l10n.settingsUpdateNewVersion(release.version.label),
+          ),
           content: SizedBox(
             width: 480,
             child: SingleChildScrollView(
@@ -91,11 +94,11 @@ final class _AppUpdateHostState extends ConsumerState<AppUpdateHost> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (release.prerelease) ...[
-                    const Text('这是预览版本，功能仍在完善中。'),
+                    Text(context.l10n.settingsUpdatePreview),
                     const SizedBox(height: 12),
                   ],
                   if (release.notes.trim().isEmpty)
-                    const SelectableText('新版本已发布，可前往 Release 页面查看详情并下载。')
+                    SelectableText(context.l10n.settingsUpdateNotesEmpty)
                   else
                     MarkdownBody(
                       data: release.notes,
@@ -114,7 +117,11 @@ final class _AppUpdateHostState extends ConsumerState<AppUpdateHost> {
                           unawaited(_openNotesLink(context, release.url, href)),
                       imageBuilder: (uri, title, alt) {
                         final url = release.url.resolveUri(uri);
-                        final fallback = Text(alt ?? title ?? '图片加载失败');
+                        final fallback = Text(
+                          alt ??
+                              title ??
+                              context.l10n.settingsUpdateImageFailed,
+                        );
                         // Remote notes must not read local files or app assets.
                         if (!isAllowedWebLink(url)) return fallback;
                         return AppNetworkImage(
@@ -132,11 +139,11 @@ final class _AppUpdateHostState extends ConsumerState<AppUpdateHost> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('稍后再说'),
+              child: Text(context.l10n.settingsUpdateLater),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('前往 Release'),
+              child: Text(context.l10n.settingsUpdateOpenRelease),
             ),
           ],
         ),
@@ -144,7 +151,10 @@ final class _AppUpdateHostState extends ConsumerState<AppUpdateHost> {
       if (openRelease == true && mounted) {
         final opened = await controller.openRelease(release);
         if (!opened && dialogContext.mounted) {
-          showAppNotice(dialogContext, '无法打开浏览器，请在关于页查看 GitHub 地址');
+          showAppNotice(
+            dialogContext,
+            dialogContext.l10n.settingsUpdateBrowserFailedAbout,
+          );
         }
       }
     } finally {

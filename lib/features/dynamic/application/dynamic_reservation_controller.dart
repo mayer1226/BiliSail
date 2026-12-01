@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/dynamic_post.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/dynamic_repository.dart';
 import '../domain/dynamic_reservation_repository.dart';
@@ -115,7 +116,10 @@ class DynamicReservationController extends Notifier<DynamicReservationState> {
         if (!current()) return false;
         final found = post.id == dynamicId ? _find(post) : null;
         if (found == null) {
-          throw const AppFailure(AppFailureKind.protocol, '暂时无法确认预约状态，请稍后刷新');
+          throw AppFailure(
+            AppFailureKind.protocol,
+            CurrentL10n.value.dynamicuiReservationStateUnknown,
+          );
         }
         result = found;
       }
@@ -140,12 +144,12 @@ class DynamicReservationController extends Notifier<DynamicReservationState> {
         signedIn: state.signedIn,
         uncertain: state.uncertain || uncertain,
         message: uncertain
-            ? '预约结果暂时无法确认，请刷新状态后再操作，未自动重试。'
+            ? CurrentL10n.value.dynamicuiReservationUncertain
             : error is AppFailure
             ? error.kind == AppFailureKind.cancelled
                   ? null
                   : error.message
-            : '预约操作失败，请稍后重试',
+            : CurrentL10n.value.dynamicuiReservationFailed,
       );
       return false;
     }

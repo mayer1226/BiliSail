@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/profile_report.dart';
 import 'profile_controller.dart';
@@ -68,9 +69,9 @@ class ProfileReportController extends Notifier<ProfileReportState> {
   void _expire() {
     _cancellation.cancel();
     if (ref.mounted && state.status != ProfileReportStatus.expired) {
-      state = const ProfileReportState(
+      state = ProfileReportState(
         status: ProfileReportStatus.expired,
-        message: '登录状态已变化，请关闭后重新发起举报',
+        message: CurrentL10n.value.profileReportSessionChanged,
       );
     }
   }
@@ -80,9 +81,9 @@ class ProfileReportController extends Notifier<ProfileReportState> {
     // The owning page may cancel from dispose while Flutter locks its tree.
     Future<void>.microtask(() {
       if (ref.mounted && state.status != ProfileReportStatus.submitted) {
-        state = const ProfileReportState(
+        state = ProfileReportState(
           status: ProfileReportStatus.expired,
-          message: '举报已取消，请关闭此窗口',
+          message: CurrentL10n.value.profileReportCancelled,
         );
       }
     });
@@ -96,9 +97,9 @@ class ProfileReportController extends Notifier<ProfileReportState> {
     }
     final repository = ref.read(profileRepositoryProvider);
     if (repository is! ProfileReportRepository) {
-      state = const ProfileReportState(
+      state = ProfileReportState(
         status: ProfileReportStatus.expired,
-        message: '暂时无法举报，请稍后重试',
+        message: CurrentL10n.value.profileReportUnavailable,
       );
       return;
     }
@@ -131,9 +132,9 @@ class ProfileReportController extends Notifier<ProfileReportState> {
             ? ProfileReportStatus.uncertain
             : ProfileReportStatus.failed,
         message: uncertain
-            ? '举报结果未确认，请勿重复提交'
+            ? CurrentL10n.value.profileReportUncertain
             : error.kind == AppFailureKind.playback
-            ? '举报未被受理，请稍后重试'
+            ? CurrentL10n.value.profileReportRejected
             : error.message,
       );
     } catch (_) {
@@ -141,9 +142,9 @@ class ProfileReportController extends Notifier<ProfileReportState> {
         _expire();
         return;
       }
-      state = const ProfileReportState(
+      state = ProfileReportState(
         status: ProfileReportStatus.uncertain,
-        message: '举报结果未确认，请勿重复提交',
+        message: CurrentL10n.value.profileReportUncertain,
       );
     }
   }

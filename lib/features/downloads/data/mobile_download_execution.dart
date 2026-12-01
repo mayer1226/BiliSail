@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import 'http_download_transfer.dart';
 
@@ -25,9 +26,17 @@ abstract final class MobileDownloadExecution {
     try {
       await channel.invokeMethod<void>('setActive', active);
     } on MissingPluginException {
-      if (active) throw const AppFailure(AppFailureKind.unknown, '后台下载服务不可用');
+      if (active) {
+        throw AppFailure(
+          AppFailureKind.unknown,
+          CurrentL10n.value.downloadErrBackgroundUnavailable,
+        );
+      }
     } on PlatformException {
-      throw const AppFailure(AppFailureKind.permission, '系统未允许后台下载，请回到应用后重试');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.downloadErrBackgroundNotAllowed,
+      );
     }
   }
 }
@@ -86,16 +95,28 @@ final class IosBackgroundTransfer implements BackgroundTrackTransfer {
           stagedFile: file,
         );
       }
-      throw const AppFailure(AppFailureKind.protocol, '后台下载响应无效');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.downloadErrBackgroundResponseInvalid,
+      );
     } on PlatformException catch (error) {
       if (cancellation.isCancelled) {
-        throw const AppFailure(AppFailureKind.cancelled, '下载已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.downloadErrCancelled,
+        );
       }
       if (error.code == 'storage') {
-        throw const AppFailure(AppFailureKind.storage, '后台下载临时文件不可用');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.downloadErrBackgroundTempUnavailable,
+        );
       }
       if (error.code == 'request' || error.code == 'response') {
-        throw const AppFailure(AppFailureKind.protocol, '后台下载请求或响应无效');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.downloadErrBackgroundRequestInvalid,
+        );
       }
       if (error.code == 'timeout') throw TimeoutException('后台下载超时');
       throw const SocketException('后台下载连接中断');

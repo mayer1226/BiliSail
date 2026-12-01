@@ -7,6 +7,7 @@ import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/pgc_repository.dart';
 import 'pgc_season_mapper.dart';
+import '../../../l10n/current_l10n.dart';
 
 final class ApiPgcRepository implements PgcRepository {
   factory ApiPgcRepository(
@@ -101,7 +102,9 @@ final class ApiPgcRepository implements PgcRepository {
       if (_flights.length >= maxPendingSeasons) {
         throw AppFailure(
           AppFailureKind.rateLimited,
-          course ? '课程详情请求繁忙，请稍后重试' : '影视详情请求繁忙，请稍后重试',
+          course
+              ? CurrentL10n.value.browsePgcCourseBusy
+              : CurrentL10n.value.browsePgcBusy,
         );
       }
       flight = _SeasonFlight();
@@ -141,7 +144,10 @@ final class ApiPgcRepository implements PgcRepository {
         if (course &&
             episodeId != null &&
             !result.episodes.any((ep) => ep.episodeId == episodeId.value)) {
-          throw const AppFailure(AppFailureKind.notFound, '未找到指定的课时');
+          throw AppFailure(
+            AppFailureKind.notFound,
+            CurrentL10n.value.browsePgcLessonNotFound,
+          );
         }
         return mapApiPgcSeason(result);
       }, cancellation: flight.cancellation);
@@ -239,7 +245,10 @@ final class ApiPgcRepository implements PgcRepository {
     }
   }
 
-  static const _cancelled = AppFailure(AppFailureKind.cancelled, '请求已取消');
+  static AppFailure get _cancelled => AppFailure(
+    AppFailureKind.cancelled,
+    CurrentL10n.value.browseRequestCancelled,
+  );
 }
 
 final class _SeasonCacheEntry {

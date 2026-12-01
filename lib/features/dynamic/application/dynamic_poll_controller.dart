@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/dynamic_poll.dart';
 import '../domain/dynamic_poll_repository.dart';
@@ -133,7 +134,7 @@ class DynamicPollController extends Notifier<DynamicPollState> {
     }
     final repository = ref.read(dynamicPollRepositoryProvider);
     if (repository == null) {
-      state = state.copy(message: '投票服务暂不可用');
+      state = state.copy(message: CurrentL10n.value.dynamicuiPollUnavailable);
       return false;
     }
     final generation = ++_generation,
@@ -147,7 +148,10 @@ class DynamicPollController extends Notifier<DynamicPollState> {
       final poll = await action(repository, _request);
       if (!_current(generation, repository, scope, epoch)) return false;
       if (poll.id != id) {
-        throw const AppFailure(AppFailureKind.protocol, '投票信息不匹配');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.dynamicuiPollMismatch,
+        );
       }
       state = state.copy(
         poll: poll,
@@ -160,7 +164,7 @@ class DynamicPollController extends Notifier<DynamicPollState> {
             write ||
             poll.hasVoted ||
             poll.endedAt(ref.read(dynamicPollClockProvider)()),
-        message: write ? '投票成功' : null,
+        message: write ? CurrentL10n.value.dynamicuiPollSuccess : null,
       );
       if (poll.hasVoted) {
         ref.read(dynamicContentProvider.notifier).unlock('poll:$id', {'vote'});
@@ -208,12 +212,12 @@ class DynamicPollController extends Notifier<DynamicPollState> {
         uncertain: uncertain ? true : null,
         canConfirmNotVoted: false,
         message: uncertain
-            ? '投票结果暂时无法确认，请刷新核对后再操作。'
+            ? CurrentL10n.value.dynamicuiPollUncertain
             : error is AppFailure
             ? error.kind == AppFailureKind.cancelled
                   ? null
                   : error.message
-            : '投票加载或提交失败，请稍后重试',
+            : CurrentL10n.value.dynamicuiPollFailed,
       );
       return false;
     }
@@ -253,7 +257,9 @@ class DynamicPollController extends Notifier<DynamicPollState> {
     if (!selected.remove(index)) {
       if (poll.maxChoices == 1) selected.clear();
       if (selected.length >= poll.maxChoices) {
-        state = state.copy(message: '最多选择${poll.maxChoices}项');
+        state = state.copy(
+          message: CurrentL10n.value.dynamicuiPollMaxChoices(poll.maxChoices),
+        );
         return;
       }
       selected.add(index);

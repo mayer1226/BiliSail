@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/download_models.dart';
 
@@ -21,7 +22,10 @@ final class HttpDownloadTransfer {
     DateTime? deadline,
   }) async {
     if (source.urls.isEmpty) {
-      throw const AppFailure(AppFailureKind.protocol, '没有可用的媒体下载地址');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.downloadErrNoMediaUrl,
+      );
     }
     var progress = previous;
     final oldLength = await partFile.exists() ? await partFile.length() : 0;
@@ -38,7 +42,7 @@ final class HttpDownloadTransfer {
     for (var attempt = 0; attempt < 6; attempt++) {
       if (cancellation.isCancelled) throw _cancelled();
       if (deadline != null && DateTime.now().isAfter(deadline)) {
-        throw const AppFailure(AppFailureKind.timeout, '下载超过时间限制');
+        throw _deadlineExceeded();
       }
       if (progress.bytes > 0 && !_strongEtag(progress.etag)) {
         await _discard(partFile);
@@ -88,11 +92,14 @@ final class HttpDownloadTransfer {
         }
         if (cancellation.isCancelled) throw _cancelled();
         if (deadline != null && DateTime.now().isAfter(deadline)) {
-          throw const AppFailure(AppFailureKind.timeout, '下载超过时间限制');
+          throw _deadlineExceeded();
         }
         final status = response.status;
         if (status == HttpStatus.forbidden || status == HttpStatus.gone) {
-          throw AppFailure(AppFailureKind.permission, '媒体地址已失效（HTTP $status）');
+          throw AppFailure(
+            AppFailureKind.permission,
+            CurrentL10n.value.downloadErrMediaUrlExpired('$status'),
+          );
         }
         if (status == HttpStatus.requestedRangeNotSatisfiable) {
           final total = _unsatisfiedTotal(response.range);
@@ -109,7 +116,10 @@ final class HttpDownloadTransfer {
           continue;
         }
         if (status != HttpStatus.ok && status != HttpStatus.partialContent) {
-          throw AppFailure(AppFailureKind.network, '媒体下载失败（HTTP $status）');
+          throw AppFailure(
+            AppFailureKind.network,
+            CurrentL10n.value.downloadErrMediaDownloadHttp('$status'),
+          );
         }
         final responseEtag = response.etag;
         final etag = _strongEtag(responseEtag) ? responseEtag : null;
@@ -122,7 +132,10 @@ final class HttpDownloadTransfer {
               range.start != progress.bytes ||
               (contentLength >= 0 &&
                   range.end - range.start + 1 != contentLength)) {
-            throw const AppFailure(AppFailureKind.protocol, '媒体续传范围无效');
+            throw AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.downloadErrResumeRangeInvalid,
+            );
           }
           total = range.total;
           expectedEnd = range.end;
@@ -135,7 +148,10 @@ final class HttpDownloadTransfer {
           }
         } else {
           if (response.length <= 0) {
-            throw const AppFailure(AppFailureKind.protocol, '媒体响应缺少有效长度');
+            throw AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.downloadErrResponseLengthMissing,
+            );
           }
           total = response.length;
           expectedEnd = total - 1;
@@ -158,7 +174,10 @@ final class HttpDownloadTransfer {
         );
         if (staged != null && progress.bytes == 0 && expectedEnd + 1 == total) {
           if (await staged.length() != total) {
-            throw const AppFailure(AppFailureKind.network, '媒体响应长度不符');
+            throw AppFailure(
+              AppFailureKind.network,
+              CurrentL10n.value.downloadErrResponseLengthMismatch,
+            );
           }
           if (cancellation.isCancelled) throw _cancelled();
           await staged.rename(partFile.path);
@@ -176,11 +195,14 @@ final class HttpDownloadTransfer {
         )) {
           if (cancellation.isCancelled) throw _cancelled();
           if (deadline != null && DateTime.now().isAfter(deadline)) {
-            throw const AppFailure(AppFailureKind.timeout, '下载超过时间限制');
+            throw _deadlineExceeded();
           }
           bytes += chunk.length;
           if (bytes > expectedEnd + 1) {
-            throw const AppFailure(AppFailureKind.protocol, '媒体响应超过声明长度');
+            throw AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.downloadErrResponseTooLong,
+            );
           }
           await handle.writeFrom(chunk);
           progress = received(bytes);
@@ -190,11 +212,17 @@ final class HttpDownloadTransfer {
         await handle.close();
         handle = null;
         if (bytes != expectedEnd + 1) {
-          throw const AppFailure(AppFailureKind.network, '媒体响应提前结束');
+          throw AppFailure(
+            AppFailureKind.network,
+            CurrentL10n.value.downloadErrResponseEndedEarly,
+          );
         }
         if (bytes == total) return progress;
         if (etag == null) {
-          throw const AppFailure(AppFailureKind.protocol, '媒体分段响应缺少续传校验标识');
+          throw AppFailure(
+            AppFailureKind.protocol,
+            CurrentL10n.value.downloadErrSegmentValidatorMissing,
+          );
         }
         continue;
       } on AppFailure catch (error) {
@@ -209,11 +237,20 @@ final class HttpDownloadTransfer {
         }
         lastError = error;
       } on TimeoutException {
-        lastError = const AppFailure(AppFailureKind.timeout, '媒体下载超时');
+        lastError = AppFailure(
+          AppFailureKind.timeout,
+          CurrentL10n.value.downloadErrMediaTimeout,
+        );
       } on SocketException {
-        lastError = const AppFailure(AppFailureKind.network, '媒体连接中断');
+        lastError = AppFailure(
+          AppFailureKind.network,
+          CurrentL10n.value.downloadErrConnectionInterrupted,
+        );
       } on HttpException {
-        lastError = const AppFailure(AppFailureKind.network, '媒体连接失败');
+        lastError = AppFailure(
+          AppFailureKind.network,
+          CurrentL10n.value.downloadErrConnectionFailed,
+        );
       } finally {
         try {
           try {
@@ -247,7 +284,11 @@ final class HttpDownloadTransfer {
         onProgress(progress);
       }
     }
-    throw lastError ?? const AppFailure(AppFailureKind.network, '媒体下载失败');
+    throw lastError ??
+        AppFailure(
+          AppFailureKind.network,
+          CurrentL10n.value.downloadErrMediaDownloadFailed,
+        );
   }
 
   static Future<TrackHttpResponse> _get(
@@ -285,8 +326,15 @@ final class HttpDownloadTransfer {
     if (await file.exists()) await file.delete();
   }
 
-  static AppFailure _cancelled() =>
-      const AppFailure(AppFailureKind.cancelled, '下载已取消');
+  static AppFailure _cancelled() => AppFailure(
+    AppFailureKind.cancelled,
+    CurrentL10n.value.downloadErrCancelled,
+  );
+
+  static AppFailure _deadlineExceeded() => AppFailure(
+    AppFailureKind.timeout,
+    CurrentL10n.value.downloadErrTimeLimit,
+  );
 
   static bool _strongEtag(String? value) {
     if (value == null ||

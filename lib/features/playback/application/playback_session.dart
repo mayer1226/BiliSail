@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../core/logging/playback_diagnostic_log.dart'
     show LiveRecoveryOutcome;
 import '../../../core/platform/playback_audio_focus.dart';
@@ -31,6 +33,7 @@ import 'playback_volume_memory.dart';
 import 'playback_listening_mode.dart';
 import 'playback_startup_diagnostics.dart';
 import 'playback_source_selection.dart';
+import 'playback_domain_labels.dart';
 import '../../settings/domain/app_settings.dart';
 
 part 'featured_session_preparation.dart';
@@ -98,9 +101,10 @@ class PlaybackSession extends ChangeNotifier {
                 return;
               }
               if (failure != null) {
-                auxiliaryMessage = '云端进度上报失败，本地进度仍会保存';
+                auxiliaryMessage = CurrentL10n.value.playbackCloudReportFailed;
                 _notify();
-              } else if (auxiliaryMessage == '云端进度上报失败，本地进度仍会保存') {
+              } else if (auxiliaryMessage ==
+                  CurrentL10n.value.playbackCloudReportFailed) {
                 auxiliaryMessage = null;
                 _notify();
               }
@@ -133,7 +137,7 @@ class PlaybackSession extends ChangeNotifier {
         error =
             contentTarget is OfflinePlaybackTarget &&
                 failure.kind != PlayerFailureKind.audioOutput
-            ? '本地视频播放失败，文件可能无法解码或已不可访问'
+            ? CurrentL10n.value.playbackErrLocalPlayback
             : failure.message;
         _notify();
       }),
@@ -306,7 +310,7 @@ class PlaybackSession extends ChangeNotifier {
       );
       if (_liveReadRetries.length >= 3) {
         onLiveRecovery?.call(engineGeneration, LiveRecoveryOutcome.retryLimit);
-        error = '直播连接反复中断，请重新加载或切换线路。';
+        error = CurrentL10n.value.playbackErrLiveInterrupted;
         return false;
       }
       _liveReadRetries.add(now);
@@ -357,7 +361,7 @@ class PlaybackSession extends ChangeNotifier {
                 LiveRecoveryOutcome.statusUnavailable,
               );
               _desiredPlaying = false;
-              error = '无法确认直播状态，请重新加载。';
+              error = CurrentL10n.value.playbackErrLiveStatusUnknown;
               unawaited(_releaseAudioFocus());
             }
             return;
@@ -380,7 +384,7 @@ class PlaybackSession extends ChangeNotifier {
     _roomStatusRequest?.cancel();
     _roomStatusRequest = null;
     if (_recoveryTimer != null) {
-      error = '音视频加载中断，请重新加载或切换线路。';
+      error = CurrentL10n.value.playbackErrMediaInterrupted;
       _recoveryTimer!.cancel();
       _recoveryTimer = null;
     }
@@ -560,7 +564,10 @@ class PlaybackSession extends ChangeNotifier {
       !isLive &&
       media?.kind == PlaybackMediaKind.dash &&
       (media?.audio?.urls.isNotEmpty ?? false);
-  String get title => contentTitle ?? detail?.summary.title ?? '播放器';
+  String get title =>
+      contentTitle ??
+      detail?.summary.title ??
+      CurrentL10n.value.playbackPlayerTitle;
   PlaybackMedia? media;
   String? error;
   String? auxiliaryMessage;
@@ -1319,13 +1326,19 @@ class PlaybackSession extends ChangeNotifier {
               quality == AppSettings.networkLiveQuality) {
             quality = await defaultLiveQuality?.call() ?? 10000;
             if (!isCurrent()) {
-              throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+              throw AppFailure(
+                AppFailureKind.cancelled,
+                CurrentL10n.value.playbackFailRequestCancelled,
+              );
             }
             _quality = quality;
           }
           if (target != null) {
             if (contentResolver == null) {
-              throw const AppFailure(AppFailureKind.playback, '内容播放服务未配置');
+              throw AppFailure(
+                AppFailureKind.playback,
+                CurrentL10n.value.playbackFailContentServiceMissing,
+              );
             }
             if (target is LivePlaybackTarget &&
                 contentResolver is LiveStreamPlaybackRepository) {
@@ -1365,7 +1378,10 @@ class PlaybackSession extends ChangeNotifier {
               );
             }
           } else {
-            throw const AppFailure(AppFailureKind.playback, '缺少播放内容');
+            throw AppFailure(
+              AppFailureKind.playback,
+              CurrentL10n.value.playbackFailMissingContent,
+            );
           }
         },
       );
@@ -1483,7 +1499,10 @@ class PlaybackSession extends ChangeNotifier {
               openBudget -
               ((startupNow?.call() ?? _clock.elapsed) - nativeOpenStarted!);
           if (remaining > Duration.zero) return remaining;
-          throw const AppFailure(AppFailureKind.playback, '打开媒体超时');
+          throw AppFailure(
+            AppFailureKind.playback,
+            CurrentL10n.value.playbackFailOpenTimeout,
+          );
         }
 
         if (openingFeatured && _featuredDolby(resolved)) {
@@ -1581,20 +1600,23 @@ class PlaybackSession extends ChangeNotifier {
       if (requestedAudioQuality != null &&
           resolved.audioTracks.isNotEmpty &&
           resolved.audioQuality != requestedAudioQuality) {
-        auxiliaryMessage = '所选音质当前不可用，已使用可用音轨';
+        auxiliaryMessage = CurrentL10n.value.playbackMsgAudioFallback;
       }
       if (isLive) {
         _liveLine = liveLineIndex;
         if (!requestedLiveStream.isAutomatic &&
             resolved.liveStream != null &&
             resolved.liveStream != requestedLiveStream) {
-          auxiliaryMessage = '当前房间未提供偏好的直播流，已使用可用组合';
+          auxiliaryMessage = CurrentL10n.value.playbackMsgLiveStreamFallback;
         }
         if (samePart && quality != 0 && resolved.quality != quality) {
-          auxiliaryMessage =
-              '该清晰度当前不可用，已切换到${resolved.qualityLabels[resolved.quality] ?? resolved.quality}';
+          auxiliaryMessage = CurrentL10n.value.playbackMsgQualityFallback(
+            '${resolved.qualityLabels[resolved.quality] ?? resolved.quality}',
+          );
         } else if (requestedLiveLine != liveLineIndex) {
-          auxiliaryMessage = '所选直播线路不可用，已切换到${liveLineLabel(liveLineIndex)}';
+          auxiliaryMessage = CurrentL10n.value.playbackMsgLineFallback(
+            localizedLiveLine(CurrentL10n.value, liveLineIndex),
+          );
         }
       }
       if (target == null) {
@@ -1724,18 +1746,18 @@ class PlaybackSession extends ChangeNotifier {
           if (!_disposed &&
               _generation == fallbackGeneration &&
               error == null) {
-            auxiliaryMessage = '当前设备无法正确显示所选视频格式，已使用兼容视频流';
+            auxiliaryMessage = CurrentL10n.value.playbackMsgCompatibleStream;
             _notify();
           }
           return;
         }
         error = failure.kind == PlayerFailureKind.unsupportedVideoColor
             ? target is OfflinePlaybackTarget
-                  ? '当前设备无法正确显示此离线视频的杜比视界格式'
-                  : '当前设备无法正确显示此视频格式，未取得兼容视频流'
+                  ? CurrentL10n.value.playbackErrOfflineDolbyVision
+                  : CurrentL10n.value.playbackErrVideoFormat
             : contentTarget is OfflinePlaybackTarget &&
                   failure.kind != PlayerFailureKind.audioOutput
-            ? '无法播放本地视频，文件可能无法解码或已不可访问'
+            ? CurrentL10n.value.playbackErrLocalCannotPlay
             : failure.message;
         _resolving = false;
         // A reconnect can itself reach EOF before the first frame. Each such
@@ -1753,8 +1775,8 @@ class PlaybackSession extends ChangeNotifier {
     } catch (_) {
       if (isCurrent()) {
         error = contentTarget is OfflinePlaybackTarget
-            ? '无法打开本地视频，请确认文件存在且格式受支持'
-            : '播放准备失败，请检查网络后重试';
+            ? CurrentL10n.value.playbackErrLocalCannotOpen
+            : CurrentL10n.value.playbackErrPrepareFailed;
         _resolving = false;
         _notify();
       }
@@ -1864,7 +1886,7 @@ class PlaybackSession extends ChangeNotifier {
       );
     } catch (_) {
       if (generation == _generation && !_closing) {
-        auxiliaryMessage = '本地进度保存失败，本次仍可继续播放';
+        auxiliaryMessage = CurrentL10n.value.playbackMsgLocalProgressFailed;
         _notify();
       }
     }
@@ -2007,12 +2029,16 @@ class PlaybackSession extends ChangeNotifier {
       _ensureComments(engine.currentSnapshot.position);
     } on AppFailure catch (failure) {
       if (current() && failure.kind != AppFailureKind.cancelled) {
-        auxiliaryMessage = '云端进度读取失败，本次从头播放';
+        auxiliaryMessage = CurrentL10n.value.playbackMsgCloudReadFailed;
       }
     } on PlayerFailure {
-      if (current()) auxiliaryMessage = '云端续播定位失败，继续当前播放';
+      if (current()) {
+        auxiliaryMessage = CurrentL10n.value.playbackMsgCloudSeekFailed;
+      }
     } catch (_) {
-      if (current()) auxiliaryMessage = '云端进度读取失败，本次从头播放';
+      if (current()) {
+        auxiliaryMessage = CurrentL10n.value.playbackMsgCloudReadFailed;
+      }
     } finally {
       if (identical(_cloudResumeCancellation, cancellation)) {
         final stillCurrent = current();
@@ -2248,10 +2274,12 @@ class PlaybackSession extends ChangeNotifier {
       if (_disposed || token.isCancelled || generation != _generation) return;
       _setSponsorSegments(result);
       _maybeSkipSponsor();
-      sponsorMessage = sponsorSegments.isEmpty ? '当前视频没有可跳过片段' : null;
+      sponsorMessage = sponsorSegments.isEmpty
+          ? CurrentL10n.value.playbackMsgNoSponsorSegments
+          : null;
     } catch (_) {
       if (_disposed || token.isCancelled || generation != _generation) return;
-      sponsorMessage = '空降助手暂时不可用，视频播放不受影响';
+      sponsorMessage = CurrentL10n.value.playbackMsgSponsorUnavailable;
     } finally {
       if (!_disposed &&
           identical(_sponsorCancellation, token) &&
@@ -2359,11 +2387,13 @@ class PlaybackSession extends ChangeNotifier {
       danmaku.seekConfirmed(engine.currentSnapshot.position);
       _lastCommentWindow = null;
       _ensureComments(engine.currentSnapshot.position);
-      sponsorMessage = '已跳过${sponsorCategoryLabel(segment.category)}';
+      sponsorMessage = CurrentL10n.value.playbackMsgSkipped(
+        sponsorCategoryLabel(segment.category),
+      );
       _notify();
     } on PlayerFailure {
       if (generation == _generation && !_disposed) {
-        sponsorMessage = '跳过失败，可手动调整进度';
+        sponsorMessage = CurrentL10n.value.playbackMsgSkipFailed;
         _notify();
       }
     } finally {
@@ -2461,7 +2491,7 @@ class PlaybackSession extends ChangeNotifier {
         final current = _commentSegmentAt(snapshots.value.position);
         if (segment == current) {
           _failedSegments.add(segment);
-          auxiliaryMessage = '弹幕暂时不可用，视频播放不受影响';
+          auxiliaryMessage = CurrentL10n.value.playbackMsgDanmakuUnavailable;
           _notify();
         } else {
           _prefetchFailedSegments.add(segment);
@@ -2730,7 +2760,7 @@ class PlaybackSession extends ChangeNotifier {
           failure.kind == AppFailureKind.cancelled) {
         return;
       }
-      storyboardMessage = '缩略图暂时不可用';
+      storyboardMessage = CurrentL10n.value.playbackMsgThumbnailUnavailable;
       // Like the official progress bar, a new preview interaction can retry.
       // The widget invokes this once on entry/drag start, never on every move.
       _storyboardRequested = false;
@@ -2775,20 +2805,22 @@ class PlaybackSession extends ChangeNotifier {
         return;
       }
       subtitleCues = cues;
-      subtitleMessage = cues.isEmpty ? '这条字幕没有可显示的内容' : null;
+      subtitleMessage = cues.isEmpty
+          ? CurrentL10n.value.playbackMsgSubtitleEmpty
+          : null;
     } on AppFailure catch (failure) {
       if (generation != _subtitleGeneration ||
           !_acceptMetadata(sourceGeneration, token) ||
           failure.kind == AppFailureKind.cancelled) {
         return;
       }
-      subtitleMessage = '字幕加载失败，请重新选择重试';
+      subtitleMessage = CurrentL10n.value.playbackMsgSubtitleFailed;
     } catch (_) {
       if (generation != _subtitleGeneration ||
           !_acceptMetadata(sourceGeneration, token)) {
         return;
       }
-      subtitleMessage = '字幕加载失败，请重新选择重试';
+      subtitleMessage = CurrentL10n.value.playbackMsgSubtitleFailed;
     } finally {
       if (generation == _subtitleGeneration &&
           _acceptMetadata(sourceGeneration, token)) {
@@ -3633,12 +3665,9 @@ final class _PlaybackCheckpoint {
   final RecommendationPlaybackContext? recommendation;
 }
 
-String sponsorCategoryLabel(String category) => switch (category) {
-  'sponsor' => '赞助广告',
-  'intro' => '片头',
-  'outro' => '片尾',
-  'selfpromo' => '自我推广',
-  'interaction' => '互动提醒',
-  'preview' => '预告',
-  _ => '标记片段',
-};
+String sponsorCategoryLabel(String category, [AppLocalizations? l10n]) {
+  final t = l10n ?? CurrentL10n.value;
+  return AppSettings.supportedSponsorCategories.contains(category)
+      ? localizedSponsorCategory(t, category)
+      : t.playbackSponsorMarked;
+}

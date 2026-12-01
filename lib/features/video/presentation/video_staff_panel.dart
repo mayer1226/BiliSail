@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../../shared/ui/user_follow_button.dart';
 
@@ -60,17 +61,22 @@ final class _VideoStaffPanelState extends State<VideoStaffPanel> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
                   children: [
-                    Text('创作团队', style: theme.textTheme.titleSmall),
+                    Text(
+                      context.l10n.videoStaffTitle,
+                      style: theme.textTheme.titleSmall,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${widget.members.length}人',
+                        context.l10n.videoStaffCount(widget.members.length),
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
                     if (canExpand)
                       Tooltip(
-                        message: _expanded ? '收起创作团队' : '展开创作团队',
+                        message: _expanded
+                            ? context.l10n.videoCollapseStaff
+                            : context.l10n.videoExpandStaff,
                         child: Icon(
                           _expanded ? Icons.expand_less : Icons.expand_more,
                           size: 20,

@@ -10,6 +10,7 @@ import '../../core/presentation/history_back_region.dart';
 import '../../domain/dynamic_post.dart';
 import '../../domain/user.dart';
 import '../../domain/video.dart';
+import '../../l10n/l10n.dart';
 import 'app_notice.dart';
 import 'content_detail_page.dart';
 import 'dynamic_post_card.dart';
@@ -57,15 +58,18 @@ class InteractiveDynamicPostCard extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          content.removed.contains(current.id) ? '动态已删除' : '该UP主已临时屏蔽',
+          content.removed.contains(current.id)
+              ? context.l10n.dynamicuiPostDeleted
+              : context.l10n.dynamicuiUploaderBlocked,
         ),
       );
     }
     void share() =>
         unawaited(showDynamicShareDialog(context, current, onLogin: onLogin));
 
-    void login() =>
-        onLogin != null ? onLogin!() : showAppNotice(context, '请先登录后操作');
+    void login() => onLogin != null
+        ? onLogin!()
+        : showAppNotice(context, context.l10n.dynamicuiLoginRequired);
     void link(Uri url) {
       final poll = dynamicPollId(url);
       if (poll != null) {
@@ -187,7 +191,7 @@ class InteractiveDynamicPostCard extends ConsumerWidget {
                     message();
                   },
             icon: const Icon(Icons.refresh),
-            label: const Text('点赞结果未确认，刷新状态'),
+            label: Text(context.l10n.dynamicuiLikeUncertainRefresh),
           ),
       ],
     );
@@ -254,10 +258,12 @@ class DynamicDetailPage extends ConsumerWidget {
             opened = false;
           }
           if (!opened && context.mounted) {
-            showAppNotice(context, '无法打开链接，请稍后重试');
+            showAppNotice(context, context.l10n.dynamicuiCannotOpenLink);
           }
         },
-        onLogin: onLogin ?? () => showAppNotice(context, '请先登录后操作'),
+        onLogin:
+            onLogin ??
+            () => showAppNotice(context, context.l10n.dynamicuiLoginRequired),
       );
       return inDialog
           ? Dialog(
@@ -272,7 +278,7 @@ class DynamicDetailPage extends ConsumerWidget {
           : reader;
     }
     return ContentDetailPage(
-      title: '动态详情',
+      title: context.l10n.tabDynamicDetail,
       inDialog: inDialog,
       backButtonKey: const ValueKey('dynamic-detail-back'),
       body: DynamicDetailContent(
@@ -340,7 +346,9 @@ class _DynamicDetailContentState extends ConsumerState<DynamicDetailContent> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  post.commentForbidden ? '该动态已关闭评论' : '该动态暂不支持评论，请在官方页面查看',
+                  post.commentForbidden
+                      ? context.l10n.dynamicuiCommentsClosedPost
+                      : context.l10n.dynamicuiCommentsUnsupported,
                 ),
               ),
             )
@@ -367,7 +375,7 @@ class _DialogHeader extends StatelessWidget {
           child: Text(title, style: Theme.of(context).textTheme.titleMedium),
         ),
         IconButton(
-          tooltip: '关闭',
+          tooltip: context.l10n.dynamicuiClose,
           onPressed: busy ? null : () => Navigator.pop(context),
           icon: const Icon(Icons.close),
         ),
@@ -438,7 +446,9 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _DialogHeader(
-                    title: article ? '转发专栏' : '分享动态',
+                    title: article
+                        ? context.l10n.dynamicuiRepostArticle
+                        : context.l10n.dynamicuiSharePost,
                     busy: state.busy,
                   ),
                   TextButton.icon(
@@ -448,17 +458,26 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                         if (context.mounted) {
                           showAppNotice(
                             context,
-                            article ? '专栏链接已复制' : '动态链接已复制',
+                            article
+                                ? context.l10n.dynamicuiArticleLinkCopied
+                                : context.l10n.dynamicuiPostLinkCopied,
                           );
                         }
                       } on PlatformException {
                         if (context.mounted) {
-                          showAppNotice(context, '复制失败，请稍后重试');
+                          showAppNotice(
+                            context,
+                            context.l10n.dynamicuiCopyFailedLater,
+                          );
                         }
                       }
                     },
                     icon: const Icon(Icons.copy),
-                    label: Text(article ? '复制专栏链接' : '复制动态链接'),
+                    label: Text(
+                      article
+                          ? context.l10n.dynamicuiCopyArticleLink
+                          : context.l10n.dynamicuiCopyPostLink,
+                    ),
                   ),
                   const Divider(),
                   TextField(
@@ -471,9 +490,9 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                     maxLength: 1000,
                     minLines: 2,
                     maxLines: 5,
-                    decoration: const InputDecoration(
-                      hintText: '说说转发的理由（可选）',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      hintText: context.l10n.dynamicuiRepostReasonHint,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   if (state.message != null)
@@ -484,7 +503,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                   if (state.repostUncertain)
                     TextButton(
                       onPressed: controller.acknowledgeRepost,
-                      child: const Text('我已核对结果，允许再次转发'),
+                      child: Text(context.l10n.dynamicuiRepostAcknowledge),
                     ),
                   FilledButton(
                     onPressed:
@@ -499,7 +518,10 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                                 Navigator.pop(context);
                                 widget.onLogin!();
                               } else {
-                                showAppNotice(context, '请先登录后操作');
+                                showAppNotice(
+                                  context,
+                                  context.l10n.dynamicuiLoginRequired,
+                                );
                               }
                               return;
                             }
@@ -509,17 +531,20 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                                 ) &&
                                 context.mounted) {
                               Navigator.pop(context);
-                              showAppNotice(context, '动态已转发');
+                              showAppNotice(
+                                context,
+                                context.l10n.dynamicuiReposted,
+                              );
                             }
                           },
                     child: Text(
                       state.busy
-                          ? '正在转发…'
+                          ? context.l10n.dynamicuiReposting
                           : widget.post.repostForbidden
-                          ? '该动态禁止转发'
+                          ? context.l10n.dynamicuiRepostForbidden
                           : state.signedIn
-                          ? '转发动态'
-                          : '登录后转发',
+                          ? context.l10n.dynamicuiRepostPost
+                          : context.l10n.dynamicuiLoginToRepost,
                     ),
                   ),
                 ],

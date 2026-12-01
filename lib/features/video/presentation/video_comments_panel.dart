@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/comment_target.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/comments_panel.dart';
 import '../../playback/application/playback_session.dart';
@@ -29,7 +30,9 @@ class VideoCommentsPanel extends ConsumerWidget {
         (aid == null || aid.isEmpty
             ? null
             : CommentTarget(aid, CommentTargetType.video));
-    if (resolved == null) return const Center(child: Text('暂无评论信息'));
+    if (resolved == null) {
+      return Center(child: Text(context.l10n.videoNoCommentInfo));
+    }
     return CommentsPanel(
       target: resolved,
       replyCount: detail.replyCount,
@@ -46,7 +49,7 @@ class VideoCommentsPanel extends ConsumerWidget {
         final session = ref.read(playbackSessionProvider);
         final media = session.media;
         if (media == null || session.detail?.summary.id != detail.summary.id) {
-          showAppNotice(context, '播放器尚未就绪');
+          showAppNotice(context, context.l10n.videoPlayerNotReady);
           return;
         }
         await session.seek(

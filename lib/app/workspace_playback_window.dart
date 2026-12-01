@@ -225,8 +225,10 @@ class _WorkspacePlaybackWindowState extends State<WorkspacePlaybackWindow> {
       locale: widget.locale,
       supportedLocales: supportedAppLocales,
       localeListResolutionCallback: resolveAppLocale,
+      // The app always passes its locale; without one (isolated tests) the
+      // widgets keep their original-copy fallback.
       localizationsDelegates: [
-        AppLocalizations.delegate,
+        if (widget.locale != null) AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
       scrollBehavior: const SmoothScrollBehavior(),

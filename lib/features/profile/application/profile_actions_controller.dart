@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../video/application/video_author_controller.dart';
 import '../../video/domain/video_author_repository.dart';
@@ -93,12 +94,14 @@ class ProfileActionsController extends Notifier<ProfileActionsState> {
             ? null
             : blocked == null
             ? error.message
-            : '操作未确认，请刷新黑名单状态后重试',
+            : CurrentL10n.value.profileBlockActionUnconfirmed,
       );
     } catch (_) {
       if (_current(generation, scope, epoch)) {
         state = ProfileActionsState(
-          message: blocked == null ? '黑名单状态暂时无法加载，请重试' : '操作未确认，请刷新黑名单状态后重试',
+          message: blocked == null
+              ? CurrentL10n.value.profileBlocklistLoadFailed
+              : CurrentL10n.value.profileBlockActionUnconfirmed,
         );
       }
     }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/catalog_card_cover.dart';
 import '../../../shared/ui/live_room_tile.dart';
 import '../../../shared/ui/responsive_card_grid.dart';
@@ -10,6 +11,7 @@ import '../../../shared/ui/video_grid.dart';
 import '../../../shared/ui/highlighted_text.dart';
 import '../../../shared/ui/workspace_link.dart';
 import '../domain/search_result.dart';
+import 'search_labels.dart';
 
 final class SearchResults extends StatelessWidget {
   const SearchResults({
@@ -125,11 +127,14 @@ final class SearchResults extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 16),
     child: Row(
       children: [
-        Text(type.label, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          type.localized(context.l10n),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const Spacer(),
         TextButton(
           onPressed: () => onCategory(type),
-          child: Text('查看更多${type.label} ›'),
+          child: Text(context.l10n.searchSeeMore(type.localized(context.l10n))),
         ),
       ],
     ),
@@ -285,13 +290,16 @@ final class _UserCard extends StatelessWidget {
                             BiliVerifyBadge(type: type),
                           TextButton(
                             onPressed: open,
-                            child: const Text('进入主页 ›'),
+                            child: Text(context.l10n.searchEnterProfile),
                           ),
                         ],
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '粉丝：${compactCount(user.fans)}  ·  视频：${compactCount(user.videoCount)}',
+                        context.l10n.searchUserStats(
+                          compactCount(user.fans),
+                          compactCount(user.videoCount),
+                        ),
                         style: theme.textTheme.bodySmall,
                       ),
                       if (user.signature.isNotEmpty) ...[
@@ -321,7 +329,7 @@ final class _UserCard extends StatelessWidget {
               Center(
                 child: TextButton(
                   onPressed: open,
-                  child: const Text('查看TA的所有稿件 ›'),
+                  child: Text(context.l10n.searchSeeAllUploads),
                 ),
               ),
             ],
@@ -366,7 +374,7 @@ final class _MediaCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 if (item.score case final double score)
                   Text(
-                    '${score.toStringAsFixed(1)} 分',
+                    context.l10n.searchScore(score.toStringAsFixed(1)),
                     style: TextStyle(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.w600,
@@ -467,12 +475,16 @@ final class _ArticleCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    '${compactCount(item.views)}阅读 · ${compactCount(item.likes)}喜欢 · ${compactCount(item.replies)}评论',
+                    context.l10n.searchArticleStats(
+                      compactCount(item.views),
+                      compactCount(item.likes),
+                      compactCount(item.replies),
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    '阅读专栏',
+                    context.l10n.searchReadArticle,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.primary,
                     ),

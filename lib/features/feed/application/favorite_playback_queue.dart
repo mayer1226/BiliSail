@@ -13,6 +13,7 @@ import '../../video/domain/watch_later_queue.dart';
 import '../domain/home_repository.dart';
 import '../domain/home_channel.dart';
 import 'home_repository_provider.dart';
+import '../../../l10n/current_l10n.dart';
 
 typedef FavoriteQueueRequest = ({HomeQuery query, String title});
 
@@ -80,7 +81,10 @@ final class FavoritePlaybackQueueController
           cancellation: read,
         ),
         cancelled.future.then<HomePage>((_) {
-          throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+          throw AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.browseRequestCancelled,
+          );
         }),
       ]);
       var result = await loadPage();
@@ -100,13 +104,19 @@ final class FavoritePlaybackQueueController
       }
       final items = homeQueueItems(result.items);
       if (items.isEmpty) {
-        throw const AppFailure(AppFailureKind.notFound, '当前收藏页暂无可播放的视频');
+        throw AppFailure(
+          AppFailureKind.notFound,
+          CurrentL10n.value.browseFavoritesNoPlayable,
+        );
       }
       final index = initial == null
           ? 0
           : items.indexWhere((item) => item.video.id == initial);
       if (index < 0) {
-        throw const AppFailure(AppFailureKind.notFound, '该视频已不在当前收藏页，请刷新后重试');
+        throw AppFailure(
+          AppFailureKind.notFound,
+          CurrentL10n.value.browseFavoritesVideoGone,
+        );
       }
       final start = items.length > WatchLaterQueue.maximumInitialItems
           ? (index - 49).clamp(
@@ -144,7 +154,10 @@ final class FavoritePlaybackQueueController
           ref.read(sessionEpochProvider)() == epoch) {
         state = AsyncError(
           timedOut
-              ? const AppFailure(AppFailureKind.timeout, '加载收藏夹超时，请重试')
+              ? AppFailure(
+                  AppFailureKind.timeout,
+                  CurrentL10n.value.browseFavoritesLoadTimeout,
+                )
               : error,
           stack,
         );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/dynamic_post.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/user.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/dynamic_management_repository.dart';
@@ -88,7 +89,9 @@ class DynamicManagementController extends Notifier<DynamicManagementState> {
     }
     final repo = ref.read(dynamicRepositoryProvider);
     if (repo is! DynamicManagementRepository) {
-      state = const DynamicManagementState(message: '动态管理服务暂不可用');
+      state = DynamicManagementState(
+        message: CurrentL10n.value.dynamicuiManagementUnavailable,
+      );
       return false;
     }
     if (write &&
@@ -130,12 +133,12 @@ class DynamicManagementController extends Notifier<DynamicManagementState> {
         interaction: state.interaction,
         publicVisible: state.publicVisible,
         message: e is DynamicWriteUncertain
-            ? '操作结果未确认，请核对后再操作，未自动重试。'
+            ? CurrentL10n.value.dynamicuiManagementUncertain
             : e is AppFailure
             ? e.kind == AppFailureKind.cancelled
                   ? null
                   : e.message
-            : '动态操作失败，请重试',
+            : CurrentL10n.value.dynamicuiActionFailedRetry,
       );
       return false;
     }
@@ -144,7 +147,10 @@ class DynamicManagementController extends Notifier<DynamicManagementState> {
   Future<bool> refresh() => _run('read', (repo, _, c) async {
     final post = await repo.detail(id, c);
     if (post.id != id) {
-      throw const AppFailure(AppFailureKind.protocol, '动态身份不匹配');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.dynamicuiIdentityMismatch,
+      );
     }
     if (_valid(c)) {
       ref.read(dynamicContentProvider.notifier).update(post);
@@ -271,7 +277,10 @@ class DynamicManagementController extends Notifier<DynamicManagementState> {
       final d = await m.editDraft(id, c);
       if (!_valid(c)) return;
       if (d.id != id || d.authorId != ref.read(authControllerProvider).mid) {
-        throw const AppFailure(AppFailureKind.permission, '当前账号不能编辑该动态');
+        throw AppFailure(
+          AppFailureKind.permission,
+          CurrentL10n.value.dynamicuiCannotEditAccount,
+        );
       }
       result = d;
     }, write: false);

@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:webview_all/webview_all.dart';
 
 import '../../shared/ui/app_dialog.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/current_l10n.dart';
 import '../presentation/app_input_host.dart';
 import 'passport_web_cookies.dart';
 import 'passport_webview_environment.dart';
@@ -95,7 +97,7 @@ class _PassportDialogState extends State<_PassportDialog>
     WidgetsBinding.instance.addObserver(this);
     _timeout = Timer(
       const Duration(minutes: 10),
-      () => _fail('登录页面已超时，请关闭后重试'),
+      () => _fail(CurrentL10n.value.miscWebLoginTimeout),
     );
     unawaited(_initialize());
   }
@@ -143,12 +145,12 @@ class _PassportDialogState extends State<_PassportDialog>
         (_) => unawaited(_capture()),
       );
     } on FormatException {
-      _fail('当前系统 WebView 无法读取完整会话信息，请更新后重试或使用扫码登录');
+      _fail(CurrentL10n.value.miscWebLoginWebViewIncomplete);
     } catch (_) {
       _fail(
         Platform.isWindows
-            ? '无法创建网页登录窗口，请安装或更新 Microsoft Edge WebView2 Runtime，或使用扫码登录。'
-            : '无法打开网页登录，请重试或使用扫码登录',
+            ? CurrentL10n.value.miscWebLoginWindowFailedWindows
+            : CurrentL10n.value.miscWebLoginOpenFailed,
       );
     }
   }
@@ -207,9 +209,9 @@ class _PassportDialogState extends State<_PassportDialog>
       _finished = true;
       Navigator.pop(context, List<BrowserLoginCookie>.unmodifiable(result));
     } on FormatException {
-      _fail('当前系统 WebView 无法读取完整会话信息，请更新后重试或使用扫码登录');
+      _fail(CurrentL10n.value.miscWebLoginWebViewIncomplete);
     } catch (_) {
-      _fail('无法读取网页登录会话，请重试或使用扫码登录');
+      _fail(CurrentL10n.value.miscWebLoginSessionFailed);
     }
   }
 
@@ -243,7 +245,7 @@ class _PassportDialogState extends State<_PassportDialog>
         !_finished &&
         _error == null &&
         generation == _navigationGeneration) {
-      setState(() => _pageError = '登录页面加载失败，请检查网络后重试');
+      setState(() => _pageError = CurrentL10n.value.miscWebLoginPageFailed);
     }
   }
 
@@ -259,7 +261,7 @@ class _PassportDialogState extends State<_PassportDialog>
       );
     } catch (_) {
       if (mounted && !_finished && _error == null) {
-        setState(() => _pageError = '登录页面加载失败，请检查网络后重试');
+        setState(() => _pageError = CurrentL10n.value.miscWebLoginPageFailed);
       }
     }
   }
@@ -308,9 +310,9 @@ class _PassportDialogState extends State<_PassportDialog>
               padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
               child: Row(
                 children: [
-                  const Expanded(child: Text('哔哩哔哩官网登录')),
+                  Expanded(child: Text(context.l10n.miscWebLoginTitle)),
                   IconButton(
-                    tooltip: '关闭网页登录',
+                    tooltip: context.l10n.miscWebLoginClose,
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
@@ -355,7 +357,9 @@ class _PassportDialogState extends State<_PassportDialog>
                                     const SizedBox(height: 12),
                                     TextButton(
                                       onPressed: () => unawaited(_retryPage()),
-                                      child: const Text('重新打开登录页'),
+                                      child: Text(
+                                        context.l10n.miscWebLoginReopen,
+                                      ),
                                     ),
                                   ],
                                 ),

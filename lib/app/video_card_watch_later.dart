@@ -4,6 +4,7 @@ import '../domain/video.dart';
 import '../features/feed/domain/home_channel.dart';
 import '../features/feed/domain/home_repository.dart';
 import '../features/video/domain/video_card_interactions.dart';
+import '../l10n/current_l10n.dart';
 
 /// Bridges shared video cards to the account list and its deletion owner.
 final class AppVideoCardWatchLaterRepository
@@ -32,7 +33,10 @@ final class AppVideoCardWatchLaterRepository
     );
     // This endpoint returns a complete list; match the queue's 1000-item budget.
     if (page.hasMore || page.items.length > 1000) {
-      throw const AppFailure(AppFailureKind.protocol, '稍后再看列表不完整，请刷新');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.miscWatchLaterIncomplete,
+      );
     }
     final removed = removedIds?.call() ?? const <String>{};
     return {

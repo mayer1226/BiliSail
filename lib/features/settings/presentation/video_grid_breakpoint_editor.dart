@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// Edits the ordered widths for two through twelve columns on one scale.
 class VideoGridBreakpointEditor extends StatefulWidget {
   const VideoGridBreakpointEditor({
@@ -123,7 +125,12 @@ class _VideoGridBreakpointEditorState extends State<VideoGridBreakpointEditor> {
               children: [
                 Icon(Icons.grid_view_rounded, size: 18, color: colors.primary),
                 const SizedBox(width: 8),
-                Expanded(child: Text('列数切换宽度', style: text.titleSmall)),
+                Expanded(
+                  child: Text(
+                    context.l10n.settingsGridEditorTitle,
+                    style: text.titleSmall,
+                  ),
+                ),
                 DropdownButton<int>(
                   key: const ValueKey('video-grid-scale'),
                   value: _rangeMaximum,
@@ -137,7 +144,9 @@ class _VideoGridBreakpointEditorState extends State<VideoGridBreakpointEditor> {
                       DropdownMenuItem(
                         value: maximum,
                         enabled: maximum >= widget.values.last,
-                        child: Text('刻度 $maximum'),
+                        child: Text(
+                          context.l10n.settingsGridEditorScale(maximum),
+                        ),
                       ),
                   ],
                   onChanged: (value) {
@@ -170,12 +179,18 @@ class _VideoGridBreakpointEditorState extends State<VideoGridBreakpointEditor> {
               },
               child: Semantics(
                 excludeSemantics: true,
-                label: '${_selected + 2} 列起阈值',
-                value: '${widget.values[_selected]} 逻辑像素',
-                increasedValue:
-                    '${(widget.values[_selected] + 1).clamp(_lower, _upper)} 逻辑像素',
-                decreasedValue:
-                    '${(widget.values[_selected] - 1).clamp(_lower, _upper)} 逻辑像素',
+                label: context.l10n.settingsGridEditorThresholdLabel(
+                  _selected + 2,
+                ),
+                value: context.l10n.settingsGridEditorValue(
+                  widget.values[_selected],
+                ),
+                increasedValue: context.l10n.settingsGridEditorValue(
+                  (widget.values[_selected] + 1).clamp(_lower, _upper),
+                ),
+                decreasedValue: context.l10n.settingsGridEditorValue(
+                  (widget.values[_selected] - 1).clamp(_lower, _upper),
+                ),
                 onIncrease: () => _change(widget.values[_selected] + 1),
                 onDecrease: () => _change(widget.values[_selected] - 1),
                 child: SizedBox(
@@ -291,12 +306,15 @@ class _VideoGridBreakpointEditorState extends State<VideoGridBreakpointEditor> {
                 for (var i = 0; i < widget.values.length; i++)
                   ChoiceChip(
                     key: ValueKey('video-grid-column-${i + 2}'),
-                    label: Text('${i + 2} 列'),
+                    label: Text(context.l10n.settingsGridEditorColumns(i + 2)),
                     selected: i == _selected,
                     showCheckmark: false,
                     visualDensity: VisualDensity.compact,
                     onSelected: (_) => _select(i),
-                    tooltip: '${i + 2} 列：${widget.values[i]} 逻辑像素起',
+                    tooltip: context.l10n.settingsGridEditorTooltip(
+                      i + 2,
+                      widget.values[i],
+                    ),
                   ),
               ],
             ),
@@ -308,9 +326,14 @@ class _VideoGridBreakpointEditorState extends State<VideoGridBreakpointEditor> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
-                labelText: '${_selected + 2} 列起的精确宽度',
-                suffixText: '逻辑像素',
-                helperText: '范围 $_lower–$_upper；滑块按从左到右递增',
+                labelText: context.l10n.settingsGridEditorExactLabel(
+                  _selected + 2,
+                ),
+                suffixText: context.l10n.settingsLayoutUnit,
+                helperText: context.l10n.settingsGridEditorHelper(
+                  _lower,
+                  _upper,
+                ),
                 helperMaxLines: 2,
               ),
               onChanged: (text) {
@@ -322,13 +345,13 @@ class _VideoGridBreakpointEditorState extends State<VideoGridBreakpointEditor> {
               validator: (text) {
                 final value = int.tryParse(text ?? '');
                 return value == null || value < _lower || value > _upper
-                    ? '请输入 $_lower–$_upper 之间的整数'
+                    ? context.l10n.settingsLayoutEnterInteger(_lower, _upper)
                     : null;
               },
             ),
             const SizedBox(height: 12),
             Text(
-              '拖动滑块调整，也可先点选列数。方向键微调 1，Shift＋方向键调整 10。',
+              context.l10n.settingsGridEditorHint,
               style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],

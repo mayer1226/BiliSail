@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/recommendation_playback_scope.dart';
 import '../../../domain/recommendation_playback_context.dart';
 
@@ -45,6 +46,7 @@ import 'player_settings_dialog.dart';
 import 'player_danmaku_dialog.dart';
 import 'player_more_dialog.dart';
 import 'player_control_labels.dart';
+import '../application/playback_domain_labels.dart';
 import 'player_loading_indicator.dart';
 import 'casting_dialog.dart';
 import '../application/casting_controller.dart';
@@ -176,7 +178,12 @@ class _PlaybackPanelState extends ConsumerState<PlaybackPanel>
       },
       toggleDanmaku: () => widget.onToggleComments(),
       volumeFeedback: (volume) {
-        if (mounted && _active) showAppNotice(context, '音量 ${volume.round()}%');
+        if (mounted && _active) {
+          showAppNotice(
+            context,
+            context.l10n.playbackVolumePercent(volume.round()),
+          );
+        }
       },
     );
     WidgetsBinding.instance.addObserver(this);
@@ -465,7 +472,7 @@ class _PlaybackPanelState extends ConsumerState<PlaybackPanel>
     if (info != null) {
       player = PlaybackInfoScope(
         showInfo: false,
-        tooltip: '返回播放页并展开信息',
+        tooltip: context.l10n.playbackReturnExpandInfo,
         onToggle: () {
           if (!mounted || !_active || !identical(request, _fullScreenRequest)) {
             return;
@@ -892,7 +899,7 @@ class _PlaybackPanelState extends ConsumerState<PlaybackPanel>
             : () => unawaited(_exitFullScreen()),
         requestFocus: false,
         barrierDismissible: false,
-        barrierLabel: '全屏播放器',
+        barrierLabel: context.l10n.playbackFullscreenPlayer,
         transitionDuration: Duration.zero,
         pageBuilder: (dialogContext, _, _) => UncontrolledProviderScope(
           container: providerContainer,
@@ -1038,10 +1045,11 @@ class _PlaybackPanelState extends ConsumerState<PlaybackPanel>
     }
     if (_miniRequest != null) return;
     if (_session.audioOnly) {
-      showAppNotice(context, '请先退出听视频，再打开小窗');
+      showAppNotice(context, context.l10n.playbackExitListenFirst);
       return;
     }
     final request = Object();
+    final pipDenied = context.l10n.playbackPipDenied;
     _miniRequest = request;
     _shortcuts.cancel();
     _stopDeviceOrientation();
@@ -1096,13 +1104,15 @@ class _PlaybackPanelState extends ConsumerState<PlaybackPanel>
         await widget.window.setMiniPlayer(true);
       } else if (_systemPip) {
         if (!await PictureInPictureService.instance.enter(_miniAspectRatio)) {
-          throw StateError('系统未允许进入画中画，请检查应用的小窗权限');
+          throw StateError(pipDenied);
         }
       }
     } catch (error) {
       if (!identical(_miniRequest, request)) return;
       await _exitMiniPlayer();
-      if (mounted) showAppNotice(context, '无法打开小窗：$error');
+      if (mounted) {
+        showAppNotice(context, context.l10n.playbackMiniOpenFailed('$error'));
+      }
     }
   }
 
@@ -1124,7 +1134,12 @@ class _PlaybackPanelState extends ConsumerState<PlaybackPanel>
         await widget.window.setMiniPlayer(false);
       }
     } catch (error) {
-      if (mounted) showAppNotice(context, '还原窗口失败：$error');
+      if (mounted) {
+        showAppNotice(
+          context,
+          context.l10n.playbackMiniRestoreFailed('$error'),
+        );
+      }
     } finally {
       overlay?.remove();
       overlay?.dispose();
@@ -1893,13 +1908,15 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
     final durationLabel = formatPlaybackTime(snapshot.duration);
     final inputs = (
       width: width,
-      timeLabel: session.isLive ? '直播中' : '$durationLabel / $durationLabel',
+      timeLabel: session.isLive
+          ? context.l10n.playbackLiveNow
+          : '$durationLabel / $durationLabel',
       qualityLabel:
           media != null && (session.isLive || media.qualities.length > 1)
           ? session.isLive
                 ? liveQualityLabel(session, media)
                 : media.qualityLabels[media.quality] ??
-                      playbackQualityLabel(media.quality)
+                      playbackQualityLabel(media.quality, context.l10n)
           : null,
       hasComposer: widget.danmakuComposerBuilder != null,
       hasInfoToggle: hasInfoToggle,
@@ -1975,7 +1992,9 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
           child: Semantics(
             toggled: showVideoOverlays,
             child: IconButton(
-              tooltip: showVideoOverlays ? '隐藏视频信息和互动按钮' : '显示视频信息和互动按钮',
+              tooltip: showVideoOverlays
+                  ? context.l10n.playbackHideOverlays
+                  : context.l10n.playbackShowOverlays,
               onPressed: toggle,
               icon: Icon(
                 showVideoOverlays
@@ -2000,7 +2019,7 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
           builder: (context, _) => Semantics(
             container: true,
             explicitChildNodes: true,
-            label: '视频播放器',
+            label: context.l10n.playbackVideoPlayer,
             focusable: _focusNode.canRequestFocus,
             onTap: _onSurfaceTap,
             focused: _focusNode.hasPrimaryFocus,
@@ -2067,7 +2086,7 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                                           TargetPlatform.iOS))
                                 IconButton(
                                   key: const ValueKey('player-back'),
-                                  tooltip: '返回',
+                                  tooltip: context.l10n.playbackBack,
                                   onPressed: widget.fullScreen
                                       ? _toggleFullScreen
                                       : actions == null
@@ -2078,14 +2097,14 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                               if (showNavigation)
                                 IconButton(
                                   key: const ValueKey('player-home'),
-                                  tooltip: '回到主页',
+                                  tooltip: context.l10n.playbackGoHome,
                                   onPressed: () =>
                                       widget.onNavigate(actions.onHome),
                                   icon: const Icon(Icons.home_outlined),
                                 ),
                               if (onOpenDetails != null)
                                 IconButton(
-                                  tooltip: '进入视频详情',
+                                  tooltip: context.l10n.playbackOpenDetails,
                                   onPressed: () =>
                                       widget.onNavigate(onOpenDetails),
                                   icon: const Icon(Icons.article_outlined),
@@ -2316,7 +2335,9 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                                             'player-restore-picture',
                                           ),
                                           onPressed: widget.picture.reset,
-                                          child: const Text('还原画面'),
+                                          child: Text(
+                                            context.l10n.playbackRestorePicture,
+                                          ),
                                         ),
                                       )
                                     : const SizedBox.shrink(),
@@ -2357,10 +2378,19 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                                           children: [
                                             Text(
                                               widget.shortcuts.isHoldingRate
-                                                  ? '长按倍速 ${snapshot.rate}x'
+                                                  ? context.l10n
+                                                        .playbackRateHolding(
+                                                          '${snapshot.rate}',
+                                                        )
                                                   : widget.shortcuts.isRateFixed
-                                                  ? '固定倍速 ${snapshot.rate}x'
-                                                  : '播放速度 ${snapshot.rate}x',
+                                                  ? context.l10n
+                                                        .playbackRateFixed(
+                                                          '${snapshot.rate}',
+                                                        )
+                                                  : context.l10n
+                                                        .playbackRateCurrent(
+                                                          '${snapshot.rate}',
+                                                        ),
                                             ),
                                             if (widget.shortcuts.touchHoldHint
                                                 case final hint?)
@@ -2469,7 +2499,9 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                                             ),
                                           ),
                                           PopupMenuButton<String>(
-                                            tooltip: '播放错误选项',
+                                            tooltip: context
+                                                .l10n
+                                                .playbackErrorOptions,
                                             icon: const Icon(
                                               Icons.more_vert,
                                               color: Colors.white,
@@ -2482,14 +2514,20 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                                               }
                                             },
                                             itemBuilder: (_) => [
-                                              const PopupMenuItem(
+                                              PopupMenuItem(
                                                 value: 'reload',
-                                                child: Text('重新加载'),
+                                                child: Text(
+                                                  context.l10n.playbackReload,
+                                                ),
                                               ),
                                               if (widget.fullScreen)
-                                                const PopupMenuItem(
+                                                PopupMenuItem(
                                                   value: 'exitFullScreen',
-                                                  child: Text('退出全屏'),
+                                                  child: Text(
+                                                    context
+                                                        .l10n
+                                                        .playbackExitFullscreen,
+                                                  ),
                                                 ),
                                             ],
                                           ),
@@ -2633,7 +2671,12 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                                             size: 18,
                                           ),
                                           label: Text(
-                                            '跳过${sponsorCategoryLabel(segment.category)}',
+                                            context.l10n.playbackSkipSponsor(
+                                              sponsorCategoryLabel(
+                                                segment.category,
+                                                context.l10n,
+                                              ),
+                                            ),
                                           ),
                                         );
                                       },
@@ -2704,7 +2747,9 @@ class _PlayerViewState extends State<_PlayerView> with WidgetsBindingObserver {
                                         child: Center(
                                           child: Text(
                                             session.subtitleLoading
-                                                ? '字幕加载中…'
+                                                ? context
+                                                      .l10n
+                                                      .playbackSubtitleLoading
                                                 : session.subtitleMessage!,
                                             textAlign: TextAlign.center,
                                             maxLines: 2,
@@ -3260,7 +3305,7 @@ class _ControlBar extends StatelessWidget {
         builder: (context, snapshot) => RepaintBoundary(
           child: Text(
             session.isLive
-                ? '直播中'
+                ? context.l10n.playbackLiveNow
                 : '${formatPlaybackTime(snapshot._displayedProgressPosition)} / ${formatPlaybackTime(snapshot.duration)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -3273,7 +3318,9 @@ class _ControlBar extends StatelessWidget {
       tooltip: shortcutHint(
         settings.shortcuts,
         fullScreen ? ShortcutAction.exitFullscreen : ShortcutAction.fullscreen,
-        fullScreen ? '退出全屏' : '全屏',
+        fullScreen
+            ? context.l10n.playbackExitFullscreen
+            : context.l10n.playbackFullscreen,
       ),
       onPressed: onFullScreen,
       icon: Icon(
@@ -3283,7 +3330,9 @@ class _ControlBar extends StatelessWidget {
     );
     final media = session.media;
     final danmakuButton = IconButton(
-      tooltip: settings.danmakuEnabled ? '关闭弹幕' : '开启弹幕',
+      tooltip: settings.danmakuEnabled
+          ? context.l10n.playbackDanmakuOff
+          : context.l10n.playbackDanmakuOn,
       onPressed: onToggleComments,
       icon: Icon(
         BiliIcons.danmaku,
@@ -3294,7 +3343,7 @@ class _ControlBar extends StatelessWidget {
       ),
     );
     final subtitleButton = PopupMenuButton<int>(
-      tooltip: '字幕',
+      tooltip: context.l10n.playbackSubtitles,
       initialValue: session.selectedSubtitle,
       onOpened: () => onMenuChanged(true),
       onCanceled: () => onMenuChanged(false),
@@ -3307,18 +3356,20 @@ class _ControlBar extends StatelessWidget {
         CheckedPopupMenuItem(
           value: -1,
           checked: session.selectedSubtitle == -1,
-          child: const Text('关闭字幕'),
+          child: Text(context.l10n.playbackSubtitlesOff),
         ),
         for (var i = 0; i < session.subtitleTracks.length; i++)
           CheckedPopupMenuItem(
             value: i,
             checked: session.selectedSubtitle == i,
-            child: Text(playbackSubtitleLabel(session.subtitleTracks[i])),
+            child: Text(
+              playbackSubtitleLabel(session.subtitleTracks[i], context.l10n),
+            ),
           ),
       ],
     );
     final volumeButton = PopupMenuButton<AudioQualityPreference>(
-      tooltip: '音量',
+      tooltip: context.l10n.playbackVolume,
       icon: Icon(
         snapshot.volume <= 0
             ? Icons.volume_off_outlined
@@ -3331,12 +3382,17 @@ class _ControlBar extends StatelessWidget {
             media != null &&
             media.audioTracks.isNotEmpty) ...[
           const PopupMenuDivider(),
-          const PopupMenuItem(enabled: false, child: Text('音质')),
+          PopupMenuItem(
+            enabled: false,
+            child: Text(context.l10n.playbackAudioQuality),
+          ),
           for (final option in media.audioTracks)
             CheckedPopupMenuItem(
               value: option.quality,
               checked: option.quality == media.audioQuality,
-              child: Text(playbackAudioQualityLabel(option.quality)),
+              child: Text(
+                playbackAudioQualityLabel(option.quality, context.l10n),
+              ),
             ),
         ],
       ],
@@ -3377,7 +3433,7 @@ class _ControlBar extends StatelessWidget {
       if (media != null && !session.isLive && media.qualities.length > 1)
         slot(
           PopupMenuButton<int>(
-            tooltip: '清晰度',
+            tooltip: context.l10n.playbackVideoQuality,
             initialValue: media.quality,
             onOpened: () => onMenuChanged(true),
             onCanceled: () => onMenuChanged(false),
@@ -3391,7 +3447,7 @@ class _ControlBar extends StatelessWidget {
                   value: quality,
                   child: Text(
                     media.qualityLabels[quality] ??
-                        playbackQualityLabel(quality),
+                        playbackQualityLabel(quality, context.l10n),
                   ),
                 ),
             ],
@@ -3400,7 +3456,7 @@ class _ControlBar extends StatelessWidget {
               child: Center(
                 child: Text(
                   media.qualityLabels[media.quality] ??
-                      playbackQualityLabel(media.quality),
+                      playbackQualityLabel(media.quality, context.l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12, color: Colors.white),
@@ -3423,7 +3479,7 @@ class _ControlBar extends StatelessWidget {
       if (session.voiceTracks.isNotEmpty)
         slot(
           PopupMenuButton<String>(
-            tooltip: '语音翻译',
+            tooltip: context.l10n.playbackVoiceTranslation,
             initialValue: session.selectedVoice.key,
             onOpened: () => onMenuChanged(true),
             onCanceled: () => onMenuChanged(false),
@@ -3440,7 +3496,7 @@ class _ControlBar extends StatelessWidget {
                 CheckedPopupMenuItem(
                   value: voice.key,
                   checked: voice.key == session.selectedVoice.key,
-                  child: Text(playbackVoiceLabel(voice)),
+                  child: Text(playbackVoiceLabel(voice, context.l10n)),
                 ),
             ],
           ),
@@ -3499,7 +3555,7 @@ class _ControlBar extends StatelessWidget {
                         if (composer != null)
                           slot(
                             IconButton(
-                              tooltip: '发送弹幕',
+                              tooltip: context.l10n.playbackSendDanmaku,
                               onPressed: () =>
                                   unawaited(onOpenComposer(context)),
                               icon: const Icon(Icons.edit_outlined, size: 20),
@@ -3548,7 +3604,9 @@ class _ControlBar extends StatelessWidget {
               if (composer != null)
                 slot(
                   IconButton(
-                    tooltip: composeExpanded ? '收起弹幕输入' : '发送弹幕',
+                    tooltip: composeExpanded
+                        ? context.l10n.playbackCollapseDanmakuInput
+                        : context.l10n.playbackSendDanmaku,
                     onPressed: onToggleComposer,
                     icon: Icon(
                       composeExpanded
@@ -3609,7 +3667,7 @@ class _ControlBar extends StatelessWidget {
   }
 
   Widget _moreOptions(BuildContext context) => PopupMenuButton<VoidCallback>(
-    tooltip: '更多播放选项',
+    tooltip: context.l10n.playbackMoreOptions,
     icon: const Icon(Icons.more_horiz, size: 20),
     onOpened: () => onMenuChanged(true),
     onCanceled: () => onMenuChanged(false),
@@ -3629,22 +3687,22 @@ class _ControlBar extends StatelessWidget {
               onMenuChanged: onMenuChanged,
             ),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.timer_outlined, size: 20),
-              SizedBox(width: 12),
-              Text('定时关闭'),
+              const Icon(Icons.timer_outlined, size: 20),
+              const SizedBox(width: 12),
+              Text(context.l10n.playbackSleepTimer),
             ],
           ),
         ),
       if (session.canListen)
         PopupMenuItem(
           value: () => unawaited(session.setAudioOnly(true)),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.headphones_rounded, size: 20),
-              SizedBox(width: 12),
-              Text('听视频'),
+              const Icon(Icons.headphones_rounded, size: 20),
+              const SizedBox(width: 12),
+              Text(context.l10n.playbackListenVideo),
             ],
           ),
         ),
@@ -3652,13 +3710,13 @@ class _ControlBar extends StatelessWidget {
         if (pageCommands case final commands?)
           PopupMenuItem(
             value: commands.previousPart,
-            child: const Text('上一分 P'),
+            child: Text(context.l10n.playbackPreviousPart),
           ),
-      for (final (tab, title) in const [
-        (0, '播放配置'),
-        (1, '弹幕配置'),
-        (2, '字幕样式'),
-        (3, '空降助手'),
+      for (final (tab, title) in [
+        (0, context.l10n.playbackConfigPlayback),
+        (1, context.l10n.playbackConfigDanmaku),
+        (2, context.l10n.playbackConfigSubtitle),
+        (3, context.l10n.playbackSettingsTabSponsor),
       ])
         if (!(session.isLive && (tab == 1 || tab == 2 || tab == 3)) &&
             !(session.contentTarget is OfflinePlaybackTarget && tab == 3))
@@ -3677,7 +3735,7 @@ class _ControlBar extends StatelessWidget {
                 onMenuChanged: onMenuChanged,
               ),
             ),
-            child: const Text('直播流与线路'),
+            child: Text(context.l10n.playbackLiveStreamAndLine),
           ),
         if (session.isLive || media.qualities.length > 1)
           const PopupMenuDivider(),
@@ -3693,7 +3751,10 @@ class _ControlBar extends StatelessWidget {
                 }
               },
               child: Text(
-                '清晰度 ${media.qualityLabels[quality] ?? playbackQualityLabel(quality)}',
+                context.l10n.playbackMoreQuality(
+                  media.qualityLabels[quality] ??
+                      playbackQualityLabel(quality, context.l10n),
+                ),
               ),
             ),
         if (!session.isLive && media.audioTracks.isNotEmpty) ...[
@@ -3706,7 +3767,11 @@ class _ControlBar extends StatelessWidget {
                   unawaited(session.changeAudioQuality(option.quality));
                 }
               },
-              child: Text('音质 ${playbackAudioQualityLabel(option.quality)}'),
+              child: Text(
+                context.l10n.playbackMoreAudioQuality(
+                  playbackAudioQualityLabel(option.quality, context.l10n),
+                ),
+              ),
             ),
         ],
         if (session.isLive) ...[
@@ -3715,7 +3780,7 @@ class _ControlBar extends StatelessWidget {
             value: () {
               if (session.media == media) unawaited(session.changeQuality(0));
             },
-            child: const Text('清晰度 自动'),
+            child: Text(context.l10n.playbackMoreQualityAuto),
           ),
           const PopupMenuDivider(),
           for (var line = 0; line < media.video.urls.length; line++)
@@ -3726,7 +3791,11 @@ class _ControlBar extends StatelessWidget {
                   unawaited(session.changeLiveLine(line));
                 }
               },
-              child: Text('直播线路 ${liveLineLabel(line)}'),
+              child: Text(
+                context.l10n.playbackMoreLiveLine(
+                  localizedLiveLine(context.l10n, line),
+                ),
+              ),
             ),
         ],
       ],
@@ -3735,13 +3804,15 @@ class _ControlBar extends StatelessWidget {
         CheckedPopupMenuItem(
           value: () => unawaited(session.selectSubtitle(-1)),
           checked: session.selectedSubtitle == -1,
-          child: const Text('关闭字幕'),
+          child: Text(context.l10n.playbackSubtitlesOff),
         ),
         for (var i = 0; i < session.subtitleTracks.length; i++)
           CheckedPopupMenuItem(
             value: () => unawaited(session.selectSubtitle(i)),
             checked: session.selectedSubtitle == i,
-            child: Text(playbackSubtitleLabel(session.subtitleTracks[i])),
+            child: Text(
+              playbackSubtitleLabel(session.subtitleTracks[i], context.l10n),
+            ),
           ),
       ],
       if (session.voiceTracks.isNotEmpty) ...[
@@ -3750,7 +3821,11 @@ class _ControlBar extends StatelessWidget {
           CheckedPopupMenuItem(
             value: () => unawaited(session.changeVoice(voice)),
             checked: voice.key == session.selectedVoice.key,
-            child: Text('语音 ${playbackVoiceLabel(voice)}'),
+            child: Text(
+              context.l10n.playbackMoreVoice(
+                playbackVoiceLabel(voice, context.l10n),
+              ),
+            ),
           ),
       ],
     ],
@@ -3836,10 +3911,10 @@ class _VolumeSliderEntryState<T> extends State<_VolumeSliderEntry<T>> {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('音量 ${volume.round()}%'),
+              child: Text(context.l10n.playbackVolumePercent(volume.round())),
             ),
             Semantics(
-              label: '音量',
+              label: context.l10n.playbackVolume,
               child: Slider(
                 key: const ValueKey('player-volume-slider'),
                 value: volume,
@@ -3946,7 +4021,7 @@ class _NextButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     key: const ValueKey('player-next-episode'),
-    tooltip: '下一集',
+    tooltip: context.l10n.playbackNextEpisode,
     style: IconButton.styleFrom(
       foregroundColor: Colors.white,
       disabledForegroundColor: Colors.white38,
@@ -3974,10 +4049,18 @@ class _PlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: session.error != null
-        ? '重新加载'
+        ? context.l10n.playbackReload
         : snapshot.desiredPlaying
-        ? shortcutHint(shortcuts, ShortcutAction.playPause, '暂停')
-        : shortcutHint(shortcuts, ShortcutAction.playPause, '播放'),
+        ? shortcutHint(
+            shortcuts,
+            ShortcutAction.playPause,
+            context.l10n.playbackPause,
+          )
+        : shortcutHint(
+            shortcuts,
+            ShortcutAction.playPause,
+            context.l10n.playbackPlay,
+          ),
     style: prominent ? _prominentTransportButtonStyle : null,
     onPressed: () {
       onFocus();
@@ -4017,7 +4100,7 @@ class _LiveReloadButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = !session.isResolving && session.media != null;
     return IconButton(
-      tooltip: '重新加载直播',
+      tooltip: context.l10n.playbackReloadLive,
       style: prominent ? _prominentTransportButtonStyle : null,
       onPressed: enabled
           ? () {
@@ -4128,7 +4211,7 @@ class _PlayerRateButton extends StatelessWidget {
       snapshots: session.snapshots,
       select: (snapshot) => snapshot.rate,
       builder: (context, snapshot) => PopupMenuButton<double>(
-        tooltip: '播放速度',
+        tooltip: context.l10n.playbackSpeed,
         initialValue: snapshot.rate,
         onOpened: () => onMenuChanged(true),
         onCanceled: () => onMenuChanged(false),
@@ -4231,7 +4314,7 @@ class _PlayerTopBar extends StatelessWidget {
                 (fullScreen &&
                     Theme.of(context).platform == TargetPlatform.iOS))
               _action(
-                '返回',
+                context.l10n.playbackBack,
                 Icons.arrow_back_rounded,
                 fullScreen
                     ? onExitFullScreen
@@ -4242,14 +4325,14 @@ class _PlayerTopBar extends StatelessWidget {
               ),
             if (showNavigation)
               _action(
-                '回到主页',
+                context.l10n.playbackGoHome,
                 Icons.home_outlined,
                 () => onNavigate(actions.onHome),
                 key: const ValueKey('player-home'),
               ),
             if (onOpenDetails case final openDetails?)
               _action(
-                '进入视频详情',
+                context.l10n.playbackOpenDetails,
                 Icons.article_outlined,
                 () => onNavigate(openDetails),
               ),
@@ -4257,7 +4340,7 @@ class _PlayerTopBar extends StatelessWidget {
           final buttons = <Widget>[
             if (MiniPlayerActions.maybeOf(context) case final mini?)
               _action(
-                '迷你小窗',
+                context.l10n.playbackMiniPlayer,
                 Icons.picture_in_picture_alt_rounded,
                 mini.onEnter,
               ),
@@ -4266,7 +4349,9 @@ class _PlayerTopBar extends StatelessWidget {
               ValueListenableBuilder<bool>(
                 valueListenable: mini.window.alwaysOnTop,
                 builder: (context, pinned, _) => _action(
-                  pinned ? '取消置顶' : '置顶',
+                  pinned
+                      ? context.l10n.playbackUnpin
+                      : context.l10n.playbackPin,
                   pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
                   () => unawaited(mini.window.setAlwaysOnTop(!pinned)),
                 ),
@@ -4284,26 +4369,39 @@ class _PlayerTopBar extends StatelessWidget {
               ),
             if (castRequestFor(session) != null)
               _action(
-                '投屏',
+                context.l10n.playbackCast,
                 Icons.cast_rounded,
                 () => unawaited(showCastingDialog(context, session)),
               ),
             if (session.canListen)
               _action(
-                '听视频',
+                context.l10n.playbackListenVideo,
                 Icons.headphones_rounded,
                 () => unawaited(session.setAudioOnly(true)),
               ),
             if (!smallWindow)
-              _action('弹幕配置', Icons.tune, () => unawaited(onSettings(1))),
+              _action(
+                context.l10n.playbackConfigDanmaku,
+                Icons.tune,
+                () => unawaited(onSettings(1)),
+              ),
             if (!smallWindow && !session.isLive)
               _action(
-                '字幕样式',
+                context.l10n.playbackConfigSubtitle,
                 Icons.text_fields,
                 () => unawaited(onSettings(2)),
               ),
-            _action('播放配置', BiliIcons.settings, () => unawaited(onSettings(0))),
-            if (smallWindow) _action('更多播放选项', Icons.more_horiz, onMore),
+            _action(
+              context.l10n.playbackConfigPlayback,
+              BiliIcons.settings,
+              () => unawaited(onSettings(0)),
+            ),
+            if (smallWindow)
+              _action(
+                context.l10n.playbackMoreOptions,
+                Icons.more_horiz,
+                onMore,
+              ),
           ];
           return LayoutBuilder(
             builder: (context, constraints) {
@@ -4321,7 +4419,7 @@ class _PlayerTopBar extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
-                          '$viewers 人正在看',
+                          context.l10n.playbackViewersWatching('$viewers'),
                           key: const ValueKey('player-online-viewers'),
                           textAlign: TextAlign.end,
                           maxLines: 1,

@@ -4,6 +4,7 @@ import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/favorite_folder_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final class ApiFavoriteFolderRepository implements FavoriteFolderRepository {
   ApiFavoriteFolderRepository(
@@ -22,10 +23,16 @@ final class ApiFavoriteFolderRepository implements FavoriteFolderRepository {
 
   void _check(FavoriteFolderTarget target) {
     if (!target.scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.browseLoginRequired,
+      );
     }
     if (target.scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
   }
 
@@ -38,7 +45,10 @@ final class ApiFavoriteFolderRepository implements FavoriteFolderRepository {
     final info = await client.load(target.id, context: context);
     _check(target);
     if (target.scope != 'user:${info.ownerMid}') {
-      throw const AppFailure(AppFailureKind.permission, '只能修改自己创建的收藏夹');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.browseOnlyEditOwnFolder,
+      );
     }
     return FavoriteFolderInfo(
       id: info.id,
@@ -74,7 +84,10 @@ final class ApiFavoriteFolderRepository implements FavoriteFolderRepository {
         throw const FavoriteFolderWriteUncertain();
       }
       if (error.category == ApiFailureCategory.permission) {
-        throw const AppFailure(AppFailureKind.permission, '当前账号无法修改这个收藏夹');
+        throw AppFailure(
+          AppFailureKind.permission,
+          CurrentL10n.value.browseCannotEditFolder,
+        );
       }
       rethrow;
     }

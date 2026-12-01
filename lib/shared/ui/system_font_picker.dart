@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_dialog.dart';
 import '../../features/settings/application/system_fonts_controller.dart';
+import '../../l10n/l10n.dart';
 
 final class SystemFontPicker extends ConsumerWidget {
   const SystemFontPicker({
@@ -16,12 +17,16 @@ final class SystemFontPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(systemFontCatalogProvider).supported) {
-      return const Text('此平台暂不提供已安装字体列表，可使用内置字体或系统默认');
+      return Text(context.l10n.sharedFontListUnsupported);
     }
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(family == null ? '选择系统字体' : '系统字体：$family'),
-      subtitle: const Text('从已安装字体中搜索并预览'),
+      title: Text(
+        family == null
+            ? context.l10n.sharedFontPick
+            : context.l10n.sharedSystemFontNamed(family!),
+      ),
+      subtitle: Text(context.l10n.sharedFontPickSubtitle),
       trailing: const Icon(Icons.font_download_outlined),
       onTap: () async {
         final selected = await showAppDialog<String>(
@@ -46,16 +51,16 @@ final class _SystemFontDialogState extends ConsumerState<_SystemFontDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('选择系统字体'),
+    title: Text(context.l10n.sharedFontPick),
     content: SizedBox(
       width: 520,
       height: 440,
       child: Column(
         children: [
           TextField(
-            decoration: const InputDecoration(
-              labelText: '搜索字体',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              labelText: context.l10n.sharedFontSearch,
+              prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (value) => setState(() => _query = value.toLowerCase()),
           ),
@@ -66,7 +71,8 @@ final class _SystemFontDialogState extends ConsumerState<_SystemFontDialog> {
                 .when(
                   loading: () =>
                       const Center(child: CircularProgressIndicator()),
-                  error: (_, _) => const Center(child: Text('读取系统字体失败，请刷新重试')),
+                  error: (_, _) =>
+                      Center(child: Text(context.l10n.sharedFontReadFailed)),
                   data: (families) {
                     final matches = families
                         .where(
@@ -77,10 +83,12 @@ final class _SystemFontDialogState extends ConsumerState<_SystemFontDialog> {
                       children: [
                         if (widget.selected != null &&
                             !families.contains(widget.selected))
-                          const Text('已选字体当前不可用，文字由系统回退显示；可重新选择'),
+                          Text(context.l10n.sharedFontSelectedUnavailable),
                         Expanded(
                           child: matches.isEmpty
-                              ? const Center(child: Text('没有匹配的系统字体'))
+                              ? Center(
+                                  child: Text(context.l10n.sharedFontNoMatch),
+                                )
                               : ListView.builder(
                                   itemCount: matches.length,
                                   itemBuilder: (context, index) {
@@ -111,11 +119,11 @@ final class _SystemFontDialogState extends ConsumerState<_SystemFontDialog> {
     actions: [
       TextButton(
         onPressed: () => ref.invalidate(systemFontFamiliesProvider),
-        child: const Text('刷新字体列表'),
+        child: Text(context.l10n.sharedFontRefreshList),
       ),
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
     ],
   );

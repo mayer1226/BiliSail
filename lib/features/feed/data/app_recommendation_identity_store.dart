@@ -8,6 +8,7 @@ import '../../../domain/app_failure.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/domain/app_session_credentials.dart';
 import '../domain/app_recommendation_identity_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 /// Device preference and compatibility reader. New tokens belong to SessionRepository.
 final class AppRecommendationIdentityStore
@@ -135,9 +136,9 @@ final class AppRecommendationIdentityStore
         invalid: value['invalid'] == true,
       );
     } on FormatException {
-      throw const AppFailure(
+      throw AppFailure(
         AppFailureKind.authentication,
-        '旧登录信息无效，请在账号菜单重新登录',
+        CurrentL10n.value.browseLegacyLoginInvalid,
       );
     }
   }
@@ -185,12 +186,15 @@ final class AppRecommendationIdentityStore
     await _ensureLoaded();
     final current = _current;
     if (_storageFailure && current == null) {
-      throw const AppFailure(AppFailureKind.protocol, '旧登录信息清理失败，请重新登录');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseLegacyLoginCleanupFailed,
+      );
     }
     if (current != null && _expired(current)) {
-      throw const AppFailure(
+      throw AppFailure(
         AppFailureKind.authentication,
-        'App 登录信息已失效，请在账号菜单重新登录',
+        CurrentL10n.value.browseAppLoginExpired,
       );
     }
     return (

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
+
 class ContentSearchField extends StatelessWidget {
   const ContentSearchField({
     super.key,
@@ -55,7 +57,7 @@ class ContentSearchField extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: '清除搜索',
+                    tooltip: context.l10n.dynamicuiClearSearch,
                     onPressed: onClear,
                     icon: const Icon(Icons.close, size: 18),
                   ),

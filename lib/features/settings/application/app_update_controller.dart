@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/app_update.dart';
 import 'settings_controller.dart';
 
@@ -128,12 +129,14 @@ final class AppUpdateController extends Notifier<AppUpdateState> {
           message: !_manualRequested
               ? null
               : newer
-              ? '发现新版本 ${release.version.label}'
+              ? CurrentL10n.value.settingsUpdateNewVersion(
+                  release.version.label,
+                )
               : release == null
               ? settings.checkPrereleaseUpdates
-                    ? '暂无已发布的版本'
-                    : '暂无已发布的正式版本'
-              : '当前已是最新版本（${installed.label}）',
+                    ? CurrentL10n.value.settingsUpdateNoRelease
+                    : CurrentL10n.value.settingsUpdateNoStableRelease
+              : CurrentL10n.value.settingsUpdateLatest(installed.label),
         );
       })().timeout(const Duration(seconds: 20));
     } catch (error) {
@@ -141,8 +144,14 @@ final class AppUpdateController extends Notifier<AppUpdateState> {
       final failure = error is AppFailure
           ? error
           : error is TimeoutException
-          ? const AppFailure(AppFailureKind.timeout, '检查更新超时，请稍后重试')
-          : const AppFailure(AppFailureKind.unknown, '检查更新失败，请稍后重试');
+          ? AppFailure(
+              AppFailureKind.timeout,
+              CurrentL10n.value.settingsUpdateTimeout,
+            )
+          : AppFailure(
+              AppFailureKind.unknown,
+              CurrentL10n.value.settingsUpdateFailedRetry,
+            );
       final cancelled =
           cancellation.isCancelled || failure.kind == AppFailureKind.cancelled;
       cancellation.cancel();

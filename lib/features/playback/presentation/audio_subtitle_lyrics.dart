@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/playback_session.dart';
 import '../domain/playback_repository.dart';
 
@@ -279,7 +280,9 @@ class _AudioSubtitleLyricsState extends State<AudioSubtitleLyrics>
   @override
   Widget build(BuildContext context) {
     if (!_subscribed) return const SizedBox.expand();
-    if (_cues.isEmpty) return const Center(child: Text('暂无可用字幕'));
+    if (_cues.isEmpty) {
+      return Center(child: Text(context.l10n.playbackNoSubtitleAvailable));
+    }
     final scheme = Theme.of(context).colorScheme;
     return RepaintBoundary(
       child: LayoutBuilder(
@@ -343,7 +346,10 @@ class _AudioSubtitleLyricsState extends State<AudioSubtitleLyrics>
                       return Semantics(
                         selected: selected,
                         button: true,
-                        label: '跳转到 ${_time(cue.start)}，${cue.text}',
+                        label: context.l10n.playbackJumpTo(
+                          _time(cue.start),
+                          cue.text,
+                        ),
                         excludeSemantics: true,
                         onTap: () => unawaited(_seek(index)),
                         child: InkWell(

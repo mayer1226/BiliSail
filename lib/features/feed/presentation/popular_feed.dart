@@ -16,6 +16,8 @@ import '../../../shared/ui/workspace_link.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_repository.dart';
 import '../domain/popular_feed.dart';
+import 'home_channel_label.dart';
+import '../../../l10n/l10n.dart';
 
 class PopularFeed extends ConsumerStatefulWidget {
   const PopularFeed({
@@ -95,7 +97,7 @@ class _PopularFeedState extends ConsumerState<PopularFeed> {
           ContentSectionTabs<PopularSection>(
             entries: [
               for (final section in PopularSection.values)
-                (section, section.label),
+                (section, section.localized(context.l10n)),
             ],
             value: _selected,
             onSelected: _select,
@@ -161,13 +163,15 @@ class _PopularPaneState extends ConsumerState<_PopularPane> {
       ),
       error: (error, _) => SliverToBoxAdapter(
         child: StateView.error(
-          message: error is AppFailure ? error.message : '热门内容加载失败',
+          message: error is AppFailure
+              ? error.message
+              : context.l10n.browsePopularLoadFailed,
           onAction: controller.refresh,
         ),
       ),
       data: (items) => items.isEmpty
-          ? const SliverToBoxAdapter(
-              child: StateView.empty(message: '这里暂时没有内容'),
+          ? SliverToBoxAdapter(
+              child: StateView.empty(message: context.l10n.browseNothingHere),
             )
           // Footer/activity changes must not replace the row delegate. The
           // cache owns only this pane's current immutable list and widget.
@@ -263,7 +267,7 @@ class _PopularPaneState extends ConsumerState<_PopularPane> {
                 child: Row(
                   children: [
                     for (final category in [
-                      const VideoCategory(id: '0', name: '全站'),
+                      VideoCategory(id: '0', name: context.l10n.browseAllSite),
                       ...?categories?.asData?.value,
                     ])
                       TextButton(
@@ -302,7 +306,7 @@ class _PopularPaneState extends ConsumerState<_PopularPane> {
               }
             },
             onRefresh: controller.refresh,
-            refreshTooltip: '刷新视频',
+            refreshTooltip: context.l10n.browseRefreshVideos,
             builder: (scrollController) => AppRefreshIndicator(
               onRefresh: controller.refresh,
               child: CustomScrollView(
@@ -315,7 +319,7 @@ class _PopularPaneState extends ConsumerState<_PopularPane> {
                   if (categories?.hasError == true)
                     SliverToBoxAdapter(
                       child: StateView.error(
-                        message: '分区列表加载失败',
+                        message: context.l10n.browseCategoriesLoadFailed,
                         onAction: () =>
                             ref.invalidate(rankingCategoriesProvider),
                       ),
@@ -328,14 +332,14 @@ class _PopularPaneState extends ConsumerState<_PopularPane> {
                           ? const Center(child: CircularProgressIndicator())
                           : feed.pageError != null
                           ? StateView.error(
-                              message: '更多内容加载失败',
+                              message: context.l10n.browseMoreContentLoadFailed,
                               onAction: controller.loadMore,
                             )
                           : feed.hasMore
                           ? Center(
                               child: OutlinedButton(
                                 onPressed: controller.loadMore,
-                                child: const Text('加载更多'),
+                                child: Text(context.l10n.browseLoadMore),
                               ),
                             )
                           : const SizedBox.shrink(),

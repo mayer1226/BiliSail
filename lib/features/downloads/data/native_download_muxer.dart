@@ -1,6 +1,7 @@
 import 'package:bili_mux/bili_mux.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/download_muxer.dart';
 import '../domain/download_models.dart';
@@ -44,34 +45,35 @@ final class NativeDownloadMuxer implements DownloadMuxer {
         onProgress: onProgress,
       );
     } on MuxException catch (error) {
+      final l10n = CurrentL10n.value;
       throw switch (error.failure) {
-        MuxFailure.cancelled => const AppFailure(
+        MuxFailure.cancelled => AppFailure(
           AppFailureKind.cancelled,
-          '合并已取消',
+          l10n.downloadMuxCancelled,
         ),
-        MuxFailure.timeout => const AppFailure(
+        MuxFailure.timeout => AppFailure(
           AppFailureKind.timeout,
-          '合并超时，请重试',
+          l10n.downloadMuxTimeout,
         ),
-        MuxFailure.unavailable => const AppFailure(
+        MuxFailure.unavailable => AppFailure(
           AppFailureKind.storage,
-          '当前无法合并音视频',
+          l10n.downloadMuxUnavailable,
         ),
-        MuxFailure.input => const AppFailure(
+        MuxFailure.input => AppFailure(
           AppFailureKind.protocol,
-          '音视频格式不支持或文件不完整',
+          l10n.downloadMuxInputInvalid,
         ),
-        MuxFailure.verification => const AppFailure(
+        MuxFailure.verification => AppFailure(
           AppFailureKind.storage,
-          '合并文件校验失败，原分轨已保留',
+          l10n.downloadMuxVerificationFailed,
         ),
-        MuxFailure.output => const AppFailure(
+        MuxFailure.output => AppFailure(
           AppFailureKind.storage,
-          '合并文件写入失败，请检查剩余空间',
+          l10n.downloadMuxWriteFailed,
         ),
-        MuxFailure.internal => const AppFailure(
+        MuxFailure.internal => AppFailure(
           AppFailureKind.storage,
-          '合并失败，原分轨已保留，可重试',
+          l10n.downloadMuxFailed,
         ),
       };
     } finally {

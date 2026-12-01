@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide SearchController;
 
 import '../../../core/presentation/workspace_activity.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/smooth_scroll_behavior.dart';
 import '../application/search_controller.dart';
 import '../domain/search_result.dart';
+import 'search_labels.dart';
 
 final class SearchFilterToolbar extends ConsumerWidget {
   const SearchFilterToolbar({super.key, required this.result});
@@ -25,7 +27,10 @@ final class SearchFilterToolbar extends ConsumerWidget {
       (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const _SheetHeader(title: '排序方式', closeTooltip: '关闭排序'),
+          _SheetHeader(
+            title: sheetContext.l10n.searchSortTitle,
+            closeTooltip: sheetContext.l10n.searchSortClose,
+          ),
           const Divider(),
           Flexible(
             child: SingleChildScrollView(
@@ -34,7 +39,7 @@ final class SearchFilterToolbar extends ConsumerWidget {
                 children: [
                   for (final order in result.category.orders)
                     ListTile(
-                      title: Text(order.label),
+                      title: Text(order.localized(sheetContext.l10n)),
                       selected: result.order == order,
                       trailing: result.order == order
                           ? const Icon(Icons.check_rounded)
@@ -90,18 +95,20 @@ final class SearchFilterToolbar extends ConsumerWidget {
         );
   }
 
-  String _filterLabel(BuildContext context, SearchFilterField field) =>
-      switch (field) {
-        SearchFilterField.duration => result.duration.label,
-        SearchFilterField.videoZone => result.videoZone.label,
-        SearchFilterField.articleZone => result.articleZone.label,
-        SearchFilterField.userType => result.userType.label,
-        SearchFilterField.publicationPeriod => _publicationLabel(
-          context,
-          result.publicationPeriod,
-          result.publicationRange,
-        ),
-      };
+  String _filterLabel(BuildContext context, SearchFilterField field) {
+    final l10n = context.l10n;
+    return switch (field) {
+      SearchFilterField.duration => result.duration.localized(l10n),
+      SearchFilterField.videoZone => result.videoZone.localized(l10n),
+      SearchFilterField.articleZone => result.articleZone.localized(l10n),
+      SearchFilterField.userType => result.userType.localized(l10n),
+      SearchFilterField.publicationPeriod => _publicationLabel(
+        context,
+        result.publicationPeriod,
+        result.publicationRange,
+      ),
+    };
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -151,7 +158,7 @@ final class SearchFilterToolbar extends ConsumerWidget {
                                 size: 18,
                               ),
                               label: Text(
-                                result.order.label,
+                                result.order.localized(context.l10n),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -171,7 +178,7 @@ final class SearchFilterToolbar extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 6,
                       children: [
-                        const Text('筛选'),
+                        Text(context.l10n.searchFilterButton),
                         if (count > 0)
                           Badge(
                             backgroundColor: colors.primaryContainer,
@@ -229,7 +236,7 @@ final class _ActiveFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Tooltip(
-      message: '移除筛选：$label',
+      message: context.l10n.searchFilterRemove(label),
       child: TextButton.icon(
         onPressed: onRemove,
         iconAlignment: IconAlignment.end,
@@ -305,7 +312,7 @@ final class _SearchOrderStrip extends StatelessWidget {
           children: [
             for (final order in orders)
               _FilterOption(
-                label: order.label,
+                label: order.localized(context.l10n),
                 selected: order == selected,
                 onPressed: () => onSelected(order),
               ),
@@ -398,10 +405,10 @@ final class _SearchFilterEditorState extends State<_SearchFilterEditor> {
         initialEntryMode: widget.wide
             ? DatePickerEntryMode.input
             : DatePickerEntryMode.calendar,
-        helpText: '选择发布日期',
-        cancelText: '取消',
-        confirmText: '确定',
-        saveText: '确定',
+        helpText: context.l10n.searchDatePickHelp,
+        cancelText: context.l10n.actionCancel,
+        confirmText: context.l10n.searchDateConfirm,
+        saveText: context.l10n.searchDateConfirm,
       ),
     );
     if (selected == null || !mounted) return;
@@ -418,7 +425,10 @@ final class _SearchFilterEditorState extends State<_SearchFilterEditor> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _SheetHeader(title: '搜索筛选', closeTooltip: '关闭筛选'),
+        _SheetHeader(
+          title: context.l10n.searchFilterTitle,
+          closeTooltip: context.l10n.searchFilterClose,
+        ),
         const Divider(),
         Flexible(
           child: SingleChildScrollView(
@@ -429,23 +439,23 @@ final class _SearchFilterEditorState extends State<_SearchFilterEditor> {
               spacing: 10,
               children: [
                 _FilterGroup(
-                  title: '排序',
+                  title: context.l10n.searchFilterGroupSort,
                   choices: category.orders,
                   selected: _order,
-                  label: (order) => order.label,
+                  label: (order) => order.localized(context.l10n),
                   onSelected: (order) => setState(() => _order = order),
                 ),
                 if (category.hasVideoFilters) ...[
                   _FilterGroup(
-                    title: '内容时长',
+                    title: context.l10n.searchFilterGroupDuration,
                     choices: SearchDuration.values,
                     selected: _duration,
-                    label: (duration) => duration.label,
+                    label: (duration) => duration.localized(context.l10n),
                     onSelected: (duration) =>
                         setState(() => _duration = duration),
                   ),
                   _FilterGroup(
-                    title: '发布时间',
+                    title: context.l10n.searchFilterGroupPublished,
                     choices: SearchPublicationPeriod.values,
                     selected: _period,
                     label: (period) => _publicationLabel(
@@ -456,27 +466,27 @@ final class _SearchFilterEditorState extends State<_SearchFilterEditor> {
                     onSelected: _selectPeriod,
                   ),
                   _FilterGroup(
-                    title: '内容分区',
+                    title: context.l10n.searchFilterGroupVideoZone,
                     choices: SearchVideoZone.values,
                     selected: _videoZone,
-                    label: (zone) => zone.label,
+                    label: (zone) => zone.localized(context.l10n),
                     onSelected: (zone) => setState(() => _videoZone = zone),
                   ),
                 ],
                 if (category.hasArticleFilters)
                   _FilterGroup(
-                    title: '专栏分区',
+                    title: context.l10n.searchFilterGroupArticleZone,
                     choices: SearchArticleZone.values,
                     selected: _articleZone,
-                    label: (zone) => zone.label,
+                    label: (zone) => zone.localized(context.l10n),
                     onSelected: (zone) => setState(() => _articleZone = zone),
                   ),
                 if (category.hasUserFilters)
                   _FilterGroup(
-                    title: '用户类型',
+                    title: context.l10n.searchFilterGroupUserType,
                     choices: SearchUserType.values,
                     selected: _userType,
-                    label: (type) => type.label,
+                    label: (type) => type.localized(context.l10n),
                     onSelected: (type) => setState(() => _userType = type),
                   ),
               ],
@@ -491,8 +501,14 @@ final class _SearchFilterEditorState extends State<_SearchFilterEditor> {
             spacing: 8,
             runSpacing: 6,
             children: [
-              TextButton(onPressed: _reset, child: const Text('重置')),
-              FilledButton(onPressed: _apply, child: const Text('应用筛选')),
+              TextButton(
+                onPressed: _reset,
+                child: Text(context.l10n.searchFilterReset),
+              ),
+              FilledButton(
+                onPressed: _apply,
+                child: Text(context.l10n.searchFilterApply),
+              ),
             ],
           ),
         ),
@@ -603,7 +619,7 @@ String _publicationLabel(
   SearchPublicationRange? range,
 ) {
   if (period != SearchPublicationPeriod.customRange || range == null) {
-    return period.label;
+    return period.localized(context.l10n);
   }
   final localizations = MaterialLocalizations.of(context);
   return '${localizations.formatCompactDate(range.start)} – '

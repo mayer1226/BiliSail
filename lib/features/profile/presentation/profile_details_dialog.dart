@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../domain/profile_repository.dart';
 
@@ -11,7 +12,7 @@ Future<void> showProfileDetails(
 }) => showAppDialog<void>(
   context: context,
   builder: (context) => AlertDialog(
-    title: const Text('用户资料'),
+    title: Text(context.l10n.profileDetailsTitle),
     content: SizedBox(
       width: 480,
       child: SingleChildScrollView(
@@ -20,33 +21,48 @@ Future<void> showProfileDetails(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _Detail(label: '昵称', value: profile.name),
+              _Detail(label: context.l10n.profileNickname, value: profile.name),
               _Detail(label: 'UID', value: profile.id.value),
               if (profile.level case final level?)
-                _Detail(label: '等级', value: 'LV$level'),
+                _Detail(
+                  label: context.l10n.profileLevelLabel,
+                  value: 'LV$level',
+                ),
               if (profile.vipLabel case final value? when value.isNotEmpty)
-                _Detail(label: '会员', value: value),
+                _Detail(label: context.l10n.profileMember, value: value),
               if (profile.verifyDescription case final value?
                   when value.isNotEmpty)
-                _Detail(label: '认证', value: value),
+                _Detail(label: context.l10n.profileVerification, value: value),
               if (details case final value?) ...[
                 if (value.gender.isNotEmpty)
-                  _Detail(label: '性别', value: value.gender),
+                  _Detail(
+                    label: context.l10n.profileGender,
+                    value: value.gender,
+                  ),
                 if (value.birthday.isNotEmpty)
-                  _Detail(label: '生日', value: value.birthday),
+                  _Detail(
+                    label: context.l10n.profileBirthday,
+                    value: value.birthday,
+                  ),
               ],
               for (final (label, count) in [
-                ('关注', profile.followingCount),
-                ('粉丝', profile.followerCount),
-                ('获赞', profile.likeCount),
-                ('投稿', profile.videoCount),
+                (context.l10n.accountFollowing, profile.followingCount),
+                (context.l10n.accountFollowers, profile.followerCount),
+                (context.l10n.profileLikes, profile.likeCount),
+                (context.l10n.profileUploads, profile.videoCount),
               ])
-                _Detail(label: label, value: '${count ?? '未知'}'),
+                _Detail(
+                  label: label,
+                  value: '${count ?? context.l10n.profileUnknown}',
+                ),
               _Detail(
-                label: '简介',
-                value: profile.signature.isEmpty ? '暂无简介' : profile.signature,
+                label: context.l10n.profileBio,
+                value: profile.signature.isEmpty
+                    ? context.l10n.profileNoBio
+                    : profile.signature,
               ),
-              if (detailsMessage != null) Text('扩展资料：$detailsMessage'),
+              if (detailsMessage != null)
+                Text(context.l10n.profileExtendedInfo(detailsMessage)),
             ],
           ),
         ),
@@ -55,7 +71,7 @@ Future<void> showProfileDetails(
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('关闭'),
+        child: Text(context.l10n.accountClose),
       ),
     ],
   ),

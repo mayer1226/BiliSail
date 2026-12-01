@@ -8,6 +8,7 @@ import '../domain/live_repository.dart';
 import '../domain/live_preview_repository.dart';
 import '../domain/live_chat_repository.dart';
 import '../domain/live_room.dart';
+import '../../../l10n/current_l10n.dart';
 
 class ApiLiveRepository
     implements
@@ -43,13 +44,19 @@ class ApiLiveRepository
         if (cancellation.isCancelled ||
             scope != accountScope ||
             epoch != sessionEpoch) {
-          throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+          throw AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.browseRequestCancelled,
+          );
         }
       }
 
       checkCurrent();
       if (!scope.startsWith('user:')) {
-        throw const AppFailure(AppFailureKind.authentication, '请先登录');
+        throw AppFailure(
+          AppFailureKind.authentication,
+          CurrentL10n.value.browseLoginRequired,
+        );
       }
       await client.reportEntry(id.value, context: context);
       checkCurrent();
@@ -64,7 +71,10 @@ class ApiLiveRepository
   }) => requests.run((context) {
     _validate(id);
     if (!anchorId.isValid) {
-      throw const AppFailure(AppFailureKind.notFound, '主播账号无效');
+      throw AppFailure(
+        AppFailureKind.notFound,
+        CurrentL10n.value.browseStreamerInvalid,
+      );
     }
     return client.getViewerCount(id.value, anchorId.value, context: context);
   }, cancellation: cancellation);
@@ -128,11 +138,16 @@ class ApiLiveRepository
       LiveConnectionChanged(
         LiveConnectionPhase.values[phase.index],
         message: switch (failure) {
-          ApiLiveConnectionFailure.authentication => '实时弹幕鉴权失败，请刷新或重新登录',
-          ApiLiveConnectionFailure.limited => '实时弹幕请求受到限制，请稍后重试',
-          ApiLiveConnectionFailure.protocol => '实时弹幕数据暂不兼容，请重试',
-          ApiLiveConnectionFailure.timeout => '实时弹幕连接超时',
-          ApiLiveConnectionFailure.network => '实时弹幕连接暂时中断',
+          ApiLiveConnectionFailure.authentication =>
+            CurrentL10n.value.browseLiveAuthFailed,
+          ApiLiveConnectionFailure.limited =>
+            CurrentL10n.value.browseLiveLimited,
+          ApiLiveConnectionFailure.protocol =>
+            CurrentL10n.value.browseLiveProtocolIncompatible,
+          ApiLiveConnectionFailure.timeout =>
+            CurrentL10n.value.browseLiveConnectTimeout,
+          ApiLiveConnectionFailure.network =>
+            CurrentL10n.value.browseLiveConnectInterrupted,
           null => null,
         },
       ),
@@ -291,7 +306,10 @@ class ApiLiveRepository
 
   static void _validate(RoomId id) {
     if (!id.isValid) {
-      throw const AppFailure(AppFailureKind.notFound, '直播间号无效');
+      throw AppFailure(
+        AppFailureKind.notFound,
+        CurrentL10n.value.browseLiveRoomInvalid,
+      );
     }
   }
 }

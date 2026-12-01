@@ -1,4 +1,5 @@
 import '../../core/presentation/motion_preferences.dart';
+import '../../l10n/l10n.dart';
 
 import 'dart:async';
 
@@ -151,7 +152,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
     if (action != null) {
       action();
     } else {
-      showAppNotice(context, '请先登录后操作');
+      showAppNotice(context, context.l10n.sharedLoginFirst);
     }
   }
 
@@ -205,7 +206,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
       if (identical(_linkCancellation, cancellation)) _linkCancellation = null;
     }
     if (mounted && isCurrent() && !opened) {
-      showAppNotice(context, '无法打开浏览器，请稍后重试');
+      showAppNotice(context, context.l10n.sharedCannotOpenBrowser);
     }
   }
 
@@ -254,7 +255,9 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
           controller.isCurrentAccount(state.accountScope, state.sessionEpoch)) {
         showAppNotice(
           context,
-          error is AppFailure ? error.message : '无法读取图片，请重新选择 JPG、PNG 或 GIF 图片',
+          error is AppFailure
+              ? error.message
+              : context.l10n.sharedCommentImageReadFailed,
         );
       }
     } finally {
@@ -298,7 +301,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
   void _insertPosition() {
     final position = widget.playbackPosition?.call();
     if (position == null) {
-      showAppNotice(context, '播放器尚未就绪');
+      showAppNotice(context, context.l10n.sharedPlayerNotReady);
       return;
     }
     final seconds = position.inSeconds;
@@ -387,7 +390,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
   @override
   Widget build(BuildContext context) {
     if (widget.target.oid.isEmpty) {
-      return const Center(child: Text('暂无评论信息'));
+      return Center(child: Text(context.l10n.sharedCommentsUnavailable));
     }
     final rootId = ref.watch(_provider.select((state) => state.openRoot?.id));
     ref.listen(
@@ -513,9 +516,19 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Flexible(child: sortButton(CommentSort.hot, '最热')),
+                      Flexible(
+                        child: sortButton(
+                          CommentSort.hot,
+                          context.l10n.sharedCommentSortHot,
+                        ),
+                      ),
                       Text('|', style: theme.textTheme.bodySmall),
-                      Flexible(child: sortButton(CommentSort.latest, '最新')),
+                      Flexible(
+                        child: sortButton(
+                          CommentSort.latest,
+                          context.l10n.sharedCommentSortLatest,
+                        ),
+                      ),
                     ],
                   ),
                   Row(
@@ -524,12 +537,14 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                       if (state.totalCount != null)
                         Flexible(
                           child: Text(
-                            '${state.totalCount} 条',
+                            context.l10n.sharedCommentCount(
+                              '${state.totalCount}',
+                            ),
                             style: styles.metadata,
                           ),
                         ),
                       IconButton(
-                        tooltip: '刷新评论',
+                        tooltip: context.l10n.sharedCommentsRefresh,
                         onPressed: state.busy
                             ? null
                             : () => controller.load(refresh: true),
@@ -547,11 +562,16 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                 Row(
                   children: [
                     IconButton(
-                      tooltip: '返回评论',
+                      tooltip: context.l10n.sharedBackToComments,
                       onPressed: _closeDetail,
                       icon: const Icon(Icons.arrow_back),
                     ),
-                    Expanded(child: Text('评论详情', style: styles.detailTitle)),
+                    Expanded(
+                      child: Text(
+                        context.l10n.sharedCommentDetail,
+                        style: styles.detailTitle,
+                      ),
+                    ),
                   ],
                 ),
                 const Divider(height: 1),
@@ -627,7 +647,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: TextButton(
                   onPressed: controller.acknowledgeSend,
-                  child: const Text('我已核对结果，允许再次发送'),
+                  child: Text(context.l10n.sharedCommentAcknowledgeSend),
                 ),
               ),
             Container(
@@ -647,13 +667,15 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                       children: [
                         Expanded(
                           child: Text(
-                            '回复 @${state.replyTarget!.author}',
+                            context.l10n.sharedReplyToUser(
+                              state.replyTarget!.author,
+                            ),
                             style: styles.metadata,
                           ),
                         ),
                         if (!widget.composerOnly)
                           IconButton(
-                            tooltip: '取消回复',
+                            tooltip: context.l10n.sharedCancelReply,
                             style: iconStyle,
                             onPressed: state.busy
                                 ? null
@@ -685,9 +707,9 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                             : styles.disabledInput,
                         hintText: state.signedIn
                             ? root == null
-                                  ? '发一条友善的评论'
-                                  : '发一条友善的回复'
-                            : '登录后参与评论',
+                                  ? context.l10n.sharedCommentHintTop
+                                  : context.l10n.sharedCommentHintReply
+                            : context.l10n.sharedCommentHintSignedOut,
                         counterText: '',
                         isDense: true,
                         filled: true,
@@ -729,7 +751,9 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                                 top: 0,
                                 right: 0,
                                 child: IconButton.filledTonal(
-                                  tooltip: '移除图片 ${index + 1}',
+                                  tooltip: context.l10n.sharedRemoveImage(
+                                    index + 1,
+                                  ),
                                   style: iconStyle,
                                   onPressed: state.busy
                                       ? null
@@ -747,7 +771,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                     ),
                     if (state.openRoot != null || state.replyTarget != null)
                       Text(
-                        '图片仅支持主评论，请取消回复后发布',
+                        context.l10n.sharedCommentImagesRootOnly,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.error,
                         ),
@@ -806,7 +830,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
       spacing: 2,
       children: [
         IconButton(
-          tooltip: '选择表情',
+          tooltip: context.l10n.sharedChooseEmoticon,
           style: toolStyle,
           iconSize: 18,
           onPressed: canEdit ? _emotes : null,
@@ -814,7 +838,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
         ),
         if (!replying)
           IconButton(
-            tooltip: '添加图片（最多9张，每张10MB）',
+            tooltip: context.l10n.sharedCommentAddImages,
             style: toolStyle,
             iconSize: 18,
             onPressed: canEdit && _images.length < CommentLocalImage.maxCount
@@ -823,7 +847,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
             icon: const Icon(Icons.add_photo_alternate_outlined),
           ),
         IconButton(
-          tooltip: '@用户',
+          tooltip: context.l10n.sharedMentionUser,
           style: toolStyle,
           iconSize: 18,
           onPressed: canEdit ? _mention : null,
@@ -831,14 +855,14 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
         ),
         if (widget.playbackPosition != null)
           IconButton(
-            tooltip: '插入当前播放时间',
+            tooltip: context.l10n.sharedInsertPlaybackTime,
             style: toolStyle,
             iconSize: 18,
             onPressed: canEdit ? _insertPosition : null,
             icon: const Icon(Icons.schedule_outlined),
           ),
         IconButton(
-          tooltip: '同步到动态',
+          tooltip: context.l10n.sharedSyncToFeed,
           style: toolStyle,
           iconSize: 18,
           isSelected: _syncToDynamic,
@@ -884,7 +908,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                   dimension: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('发布'),
+              : Text(context.l10n.sharedPublish),
         ),
       ],
     );
@@ -897,7 +921,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
-                '发布时同步到动态',
+                context.l10n.sharedSyncToFeedOnPublish,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.primary,
                 ),
@@ -1086,11 +1110,11 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
               children: [
                 Text(
                   state.message != null
-                      ? '暂时无法加载评论'
+                      ? context.l10n.sharedCommentsLoadFailed
                       : (root?.replyCount ?? state.totalCount ?? 0) > 0 ||
                             (root == null && (widget.replyCount ?? 0) > 0)
-                      ? '当前会话未返回可展示的评论'
-                      : '还没有评论，来聊聊吧',
+                      ? context.l10n.sharedCommentsNoneDisplayable
+                      : context.l10n.sharedCommentsEmpty,
                   style: CommentTextStyles(Theme.of(context)).empty,
                 ),
                 if (more) _loadMore(root),
@@ -1103,7 +1127,9 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Text(
-              comments.length >= 500 ? '已显示 500 条评论' : '没有更多了',
+              comments.length >= 500
+                  ? context.l10n.sharedCommentsLimitReached
+                  : context.l10n.sharedNoMore,
               style: CommentTextStyles(Theme.of(context)).footer,
             ),
           ),
@@ -1118,7 +1144,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                 : Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      '原评论',
+                      context.l10n.sharedOriginalComment,
                       style: CommentTextStyles(Theme.of(context)).sectionTitle,
                     ),
                   );
@@ -1128,7 +1154,7 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
               : Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
-                    '全部回复 ${root.replyCount}',
+                    context.l10n.sharedAllReplies(root.replyCount),
                     style: CommentTextStyles(Theme.of(context)).sectionTitle,
                   ),
                 );
@@ -1232,8 +1258,8 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
                     root == null ? controller.load() : controller.loadReplies(),
           child: Text(
             (root == null ? state.loadFailed : state.replyLoadFailed)
-                ? '重试加载'
-                : '加载更多',
+                ? context.l10n.sharedRetryLoad
+                : context.l10n.sharedLoadMore,
             style: CommentTextStyles(Theme.of(context)).footer,
           ),
         ),
@@ -1253,10 +1279,10 @@ final class _CommentEmoteDialog extends ConsumerWidget {
         : commentsControllerProvider(target);
     final state = ref.watch(provider);
     return EmoticonPickerDialog(
-      title: '评论表情包',
+      title: context.l10n.sharedCommentEmoticons,
       loading: state.emotesLoading,
       message: state.emotesMessage,
-      emptyMessage: '暂无可用表情',
+      emptyMessage: context.l10n.sharedNoEmoticons,
       onRetry: ref.read(provider.notifier).loadEmotes,
       packageNames: [for (final package in state.emotePackages) package.name],
       packageBuilder: (context, packageIndex) {
@@ -1426,7 +1452,10 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
                 if (c.visibility == CommentVisibility.restricted)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('暂未公开', style: styles.metadata),
+                    child: Text(
+                      context.l10n.sharedNotPublic,
+                      style: styles.metadata,
+                    ),
                   ),
                 if (widget.layoutOnly)
                   CommentActions(
@@ -1494,7 +1523,7 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
                                             if (r.visibility ==
                                                 CommentVisibility.restricted)
                                               Text(
-                                                '暂未公开',
+                                                context.l10n.sharedNotPublic,
                                                 style: styles.metadata,
                                               ),
                                           ],
@@ -1512,7 +1541,7 @@ class _CommentTileState extends ConsumerState<_CommentTile> {
                                 ),
                               ),
                           Text(
-                            '共 ${c.replyCount} 条回复 ›',
+                            context.l10n.sharedViewAllReplies(c.replyCount),
                             style: styles.link.copyWith(
                               color: theme.colorScheme.primary,
                             ),

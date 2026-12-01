@@ -11,6 +11,7 @@ import '../domain/home_channel.dart';
 import '../domain/home_repository.dart';
 import 'watch_later_removal_controller.dart';
 import 'home_repository_provider.dart';
+import '../../../l10n/current_l10n.dart';
 export 'home_repository_provider.dart';
 
 final homeControllerProvider = NotifierProvider.autoDispose
@@ -88,7 +89,10 @@ final class HomeController extends Notifier<HomeState> {
     final author = authorId;
     if (author != null) {
       if (repository is! HomeDynamicRepository) {
-        throw const AppFailure(AppFailureKind.protocol, '当前无法按 UP 主筛选动态');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseDynamicFilterUnavailable,
+        );
       }
       return (repository as HomeDynamicRepository).loadAuthorFeed(
         query,
@@ -203,7 +207,10 @@ final class HomeController extends Notifier<HomeState> {
       _trackQueuePage(result.items, 1, result.nextCursor);
       final limitReached = _reachedFavoriteLimit(items.length);
       if (_isDynamic && result.hasMore && !_cursorAdvances(result.nextCursor)) {
-        throw const AppFailure(AppFailureKind.protocol, '动态分页游标没有前进，请重试');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseDynamicCursorStalled,
+        );
       }
       _page = 1;
       _cursor = result.nextCursor;
@@ -281,9 +288,15 @@ final class HomeController extends Notifier<HomeState> {
         pageError: limitReached || !result.hasMore
             ? null
             : cursorStalled
-            ? const AppFailure(AppFailureKind.protocol, '动态分页游标没有前进，请重试')
+            ? AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.browseDynamicCursorStalled,
+              )
             : _pagesWithoutNewItems >= _maxPagesWithoutNewItems
-            ? const AppFailure(AppFailureKind.protocol, '连续多页没有新内容，可重试继续加载')
+            ? AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.browseNoNewContentRetry,
+              )
             : null,
       );
     } catch (error) {
@@ -311,7 +324,10 @@ final class HomeController extends Notifier<HomeState> {
     }
     return _removeEntry(entry, (repository, cancellation) {
       if (repository is! HomeSubscriptionRepository) {
-        throw const AppFailure(AppFailureKind.protocol, '当前无法取消订阅');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseUnsubscribeUnavailable,
+        );
       }
       return (repository as HomeSubscriptionRepository).unsubscribeFavorite(
         entry,
@@ -336,7 +352,10 @@ final class HomeController extends Notifier<HomeState> {
     if (folderId == null) return false;
     return _removeEntry(entry, (repository, cancellation) {
       if (repository is! HomeFavoriteRepository) {
-        throw const AppFailure(AppFailureKind.protocol, '当前无法取消收藏');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseUnfavoriteUnavailable,
+        );
       }
       return (repository as HomeFavoriteRepository).removeFavorite(
         entry,
@@ -357,7 +376,10 @@ final class HomeController extends Notifier<HomeState> {
     }
     return _removeEntry(entry, (repository, cancellation) {
       if (repository is! HomeFavoriteRepository) {
-        throw const AppFailure(AppFailureKind.protocol, '当前无法删除收藏夹');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseDeleteFolderUnavailable,
+        );
       }
       return (repository as HomeFavoriteRepository).deleteFavoriteFolder(
         entry,

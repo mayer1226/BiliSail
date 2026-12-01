@@ -5,6 +5,7 @@ import '../../domain/dynamic_post.dart';
 import '../../domain/user.dart';
 import '../../domain/video.dart';
 import '../../features/dynamic/domain/dynamic_link.dart';
+import '../../l10n/l10n.dart';
 import 'image_viewer.dart';
 import 'dynamic_content_card.dart';
 import 'dynamic_post_text.dart';
@@ -170,7 +171,7 @@ class _PostBody extends StatelessWidget {
             Expanded(
               child: PostAuthorHeader(
                 name: post.authorName,
-                fallbackName: '动态',
+                fallbackName: context.l10n.navDynamic,
                 subtitle: [
                   time,
                   post.actionText,
@@ -183,13 +184,13 @@ class _PostBody extends StatelessWidget {
             ),
             if (depth == 0 && !inDetail)
               IconButton(
-                tooltip: '查看动态详情',
+                tooltip: context.l10n.dynamicuiViewPostDetail,
                 onPressed: onOpenDetail,
                 icon: const Icon(Icons.chevron_right, size: 20),
               ),
             if (depth == 0)
               IconButton(
-                tooltip: '更多动态操作',
+                tooltip: context.l10n.dynamicuiMorePostActions,
                 onPressed: onMore,
                 icon: const Icon(Icons.more_horiz, size: 20),
               ),
@@ -200,7 +201,7 @@ class _PostBody extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: Semantics(
-              label: '查看话题 ${topic.name}',
+              label: context.l10n.dynamicuiViewTopic(topic.name),
               button: true,
               // RawChip's Ink decoration requires a mounted render tree.
               // Keep this pill safe for the detached list extent measurement.
@@ -252,7 +253,10 @@ class _PostBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              [if (post.pinned) '置顶', if (post.onlySelf) '仅自己可见'].join(' · '),
+              [
+                if (post.pinned) context.l10n.dynamicuiPinned,
+                if (post.onlySelf) context.l10n.dynamicuiVisibleOnlyMe,
+              ].join(' · '),
               style: Theme.of(context).textTheme.labelMedium
                   ?.copyWith(color: scheme.primary),
             ),
@@ -285,13 +289,13 @@ class _PostBody extends StatelessWidget {
               onPressed: onOpenLink == null
                   ? null
                   : () => onOpenLink!(address.webUri),
-              child: const Text('阅读全文'),
+              child: Text(context.l10n.dynamicuiReadFullArticle),
             ),
           ),
         if (post.unavailable && post.text.isEmpty && post.spans.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Text('原动态已不可用'),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(context.l10n.dynamicuiOriginalUnavailable),
           ),
         if (video != null) ...[
           const SizedBox(height: 12),
@@ -337,7 +341,10 @@ class _PostBody extends StatelessWidget {
                               spacing: 8,
                               children: [
                                 Text(
-                                  '${compactCount(video.playCount)}播放 · ${compactCount(video.danmakuCount)}弹幕',
+                                  context.l10n.dynamicuiVideoStats(
+                                    compactCount(video.playCount),
+                                    compactCount(video.danmakuCount),
+                                  ),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
@@ -509,7 +516,7 @@ class _PostBody extends StatelessWidget {
                   : () => onOpenLink!(
                       Uri.https('t.bilibili.com', '/${original.id}'),
                     ),
-              child: const Text('更多转发内容请在原动态查看'),
+              child: Text(context.l10n.dynamicuiMoreRepostsHint),
             ),
           ),
         if (original != null && depth < 2) ...[
@@ -603,16 +610,25 @@ class _DynamicActions extends StatelessWidget {
       spacing: 12,
       runSpacing: 4,
       children: [
-        action(InteractionGlyph.share, '分享动态', repostCount, onShare),
+        action(
+          InteractionGlyph.share,
+          context.l10n.dynamicuiSharePost,
+          repostCount,
+          onShare,
+        ),
         action(
           InteractionGlyph.comment,
-          post.commentForbidden ? '评论已关闭' : '查看评论',
+          post.commentForbidden
+              ? context.l10n.dynamicuiCommentsClosed
+              : context.l10n.dynamicuiViewComments,
           post.commentCount,
           onComment,
         ),
         action(
           InteractionGlyph.like,
-          liked ? '取消点赞动态' : '点赞动态',
+          liked
+              ? context.l10n.dynamicuiUnlikePost
+              : context.l10n.dynamicuiLikePost,
           likeCount,
           onLike,
           selected: liked,
@@ -657,7 +673,7 @@ Widget _picture(
   int decodeWidth = 256,
   bool layoutOnly = false,
 }) => Semantics(
-  label: '查看动态图片',
+  label: context.l10n.dynamicuiViewPostImage,
   button: true,
   child: InkWell(
     onTap: () => showImageViewer(context, images, imageIndex),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/app_failure.dart';
 import '../../domain/request_cancellation.dart';
 import '../../features/comments/domain/comment_composer.dart';
+import '../../l10n/l10n.dart';
 import 'network_avatar.dart';
 
 class CommentMentionDialog extends StatefulWidget {
@@ -64,7 +65,9 @@ class _CommentMentionDialogState extends State<CommentMentionDialog> {
       if (!mounted || request.isCancelled) return;
       setState(() {
         _loading = false;
-        _error = error is AppFailure ? error.message : '暂时无法搜索用户';
+        _error = error is AppFailure
+            ? error.message
+            : context.l10n.sharedMentionSearchFailed;
       });
     }
   }
@@ -83,12 +86,12 @@ class _CommentMentionDialogState extends State<CommentMentionDialog> {
               children: [
                 Expanded(
                   child: Text(
-                    '@用户',
+                    context.l10n.sharedMentionUser,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 IconButton(
-                  tooltip: '关闭用户选择',
+                  tooltip: context.l10n.sharedMentionClose,
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close),
                 ),
@@ -99,9 +102,9 @@ class _CommentMentionDialogState extends State<CommentMentionDialog> {
               autofocus: true,
               maxLength: 50,
               onChanged: _changed,
-              decoration: const InputDecoration(
-                hintText: '搜索用户名',
-                prefixIcon: Icon(Icons.search),
+              decoration: InputDecoration(
+                hintText: context.l10n.sharedMentionSearchHint,
+                prefixIcon: const Icon(Icons.search),
                 counterText: '',
               ),
             ),
@@ -116,11 +119,13 @@ class _CommentMentionDialogState extends State<CommentMentionDialog> {
                           setState(() => _loading = true);
                           unawaited(_search());
                         },
-                        child: Text('$_error，点击重试'),
+                        child: Text(
+                          context.l10n.sharedErrorTapToRetry(_error!),
+                        ),
                       ),
                     )
                   : _users.isEmpty
-                  ? const Center(child: Text('没有找到用户，试试搜索用户名'))
+                  ? Center(child: Text(context.l10n.sharedMentionNoUsers))
                   : ListView.builder(
                       shrinkWrap: true,
                       itemCount: _users.length,

@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/download_models.dart';
 
 final class DownloadFileStore {
@@ -102,7 +103,10 @@ final class DownloadFileStore {
     if (!await part.exists() ||
         track.totalBytes == null ||
         await part.length() != track.totalBytes) {
-      throw const AppFailure(AppFailureKind.storage, '媒体文件长度不完整');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrMediaLengthIncomplete,
+      );
     }
     if (await finalFile.exists()) await finalFile.delete();
     await part.rename(finalFile.path);
@@ -164,7 +168,10 @@ final class DownloadFileStore {
       }),
     );
     if (body.length > 32 * 1024 * 1024) {
-      throw const AppFailure(AppFailureKind.storage, '离线附属内容超过容量限制');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrExtrasTooLarge,
+      );
     }
     await _atomicWrite(await taskFile(task, 'extras.json'), body);
     if (extras.cover case final bytes?) {
@@ -222,7 +229,10 @@ final class DownloadFileStore {
     await ownedDirectory(task);
     if (task.selection.output.isMerged) {
       if (!await verifyMerged(task)) {
-        throw const AppFailure(AppFailureKind.storage, '离线视频文件不存在或无法读取');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.downloadErrOfflineVideoUnreadable,
+        );
       }
       return true;
     }
@@ -233,7 +243,9 @@ final class DownloadFileStore {
       if (track == null || !await verifyTrack(task, track)) {
         throw AppFailure(
           AppFailureKind.storage,
-          kind == DownloadTrackKind.audio ? '离线音频文件不存在或无法读取' : '离线视频文件不存在或无法读取',
+          kind == DownloadTrackKind.audio
+              ? CurrentL10n.value.downloadErrOfflineAudioUnreadable
+              : CurrentL10n.value.downloadErrOfflineVideoUnreadable,
         );
       }
     }
@@ -377,7 +389,10 @@ final class DownloadFileStore {
       // not. Never use a DB path as the traversal boundary or the I/O prefix.
       if (await FileSystemEntity.type(boundary) !=
           FileSystemEntityType.directory) {
-        throw const AppFailure(AppFailureKind.storage, '应用下载目录不存在或无法访问');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.downloadErrAppDirUnavailable,
+        );
       }
       root = p.join(boundary, 'BiliSail', 'offline');
     }
@@ -418,7 +433,10 @@ final class DownloadFileStore {
       try {
         await Directory(path).create();
       } on FileSystemException {
-        throw const AppFailure(AppFailureKind.storage, '无法访问或创建下载目录');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.downloadErrDirCreateFailed,
+        );
       }
       type = await FileSystemEntity.type(path, followLinks: false);
     }
@@ -428,7 +446,10 @@ final class DownloadFileStore {
     }
     if (type == FileSystemEntityType.notFound) {
       // Dart also returns notFound for lookup errors (including access denial).
-      throw const AppFailure(AppFailureKind.storage, '下载目录不存在或无法访问');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrDirUnavailable,
+      );
     }
     throw const AppFailure(AppFailureKind.storage, '下载路径包含非目录节点');
   }

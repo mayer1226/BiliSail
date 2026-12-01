@@ -449,7 +449,10 @@ extension FeaturedSessionPreparation on PlaybackSession {
     standby.prepare((scope, epoch, id, cid), (cancel) async {
       void check() {
         if (cancel.isCancelled) {
-          throw const AppFailure(AppFailureKind.cancelled, '预加载已取消');
+          throw AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.playbackFailPreloadCancelled,
+          );
         }
       }
 
@@ -478,7 +481,10 @@ extension FeaturedSessionPreparation on PlaybackSession {
       // A passthrough/system Dolby route can reserve the hardware audio
       // device even while paused. Open it only when this card owns playback.
       if (_featuredDolby(resolved)) {
-        throw const AppFailure(AppFailureKind.playback, '杜比音频在切换后打开');
+        throw AppFailure(
+          AppFailureKind.playback,
+          CurrentL10n.value.playbackFailDolbyAfterSwitch,
+        );
       }
       if (_retiringEngine case final retired?) await retired;
       check();

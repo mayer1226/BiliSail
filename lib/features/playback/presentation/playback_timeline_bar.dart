@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/presentation/history_back_region.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/storyboard_thumbnail.dart';
 
 import '../domain/playback_timeline.dart';
@@ -271,7 +272,7 @@ class _PlaybackTimelineBarState extends State<PlaybackTimelineBar> {
                               width: 24,
                               child: PopupMenuButton<VideoChapter>(
                                 key: const ValueKey('playback-chapters-menu'),
-                                tooltip: '视频章节',
+                                tooltip: context.l10n.playbackChapters,
                                 padding: EdgeInsets.zero,
                                 icon: const Icon(
                                   Icons.segment,
@@ -537,9 +538,9 @@ class _PlaybackTimelineBarState extends State<PlaybackTimelineBar> {
                         ),
                         if (!showImage && widget.storyboardLoading) ...[
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              '加载预览…',
+                              context.l10n.playbackPreviewLoading,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

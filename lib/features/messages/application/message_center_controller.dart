@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/message_center_repository.dart';
 import '../domain/message_repository.dart';
+import 'message_result_text.dart';
 
 final messageCenterRepositoryProvider = Provider<MessageCenterRepository?>(
   (ref) => null,
@@ -164,11 +166,11 @@ class MessageCenterController extends Notifier<MessageCenterState> {
             : write &&
                   (error.kind == AppFailureKind.network ||
                       error.kind == AppFailureKind.timeout)
-            ? '操作结果尚未确认，请刷新核对后再决定是否重试'
+            ? CurrentL10n.value.inboxErrWriteUncertainRetry
             : error.message
       : write
-      ? '操作未完成，请刷新核对后再操作'
-      : '消息功能加载失败，请重试';
+      ? CurrentL10n.value.inboxErrWriteIncomplete
+      : CurrentL10n.value.inboxErrCenterLoadFailed;
 
   Future<void> loadSettings() async {
     final repo = ref.read(messageCenterRepositoryProvider);
@@ -221,7 +223,7 @@ class MessageCenterController extends Notifier<MessageCenterState> {
             Map.unmodifiable({...?state.settings?.values, setting: value}),
           ),
           loadingSettings: false,
-          message: '设置已保存',
+          message: CurrentL10n.value.inboxSettingsSaved,
         );
       },
     );
@@ -275,8 +277,10 @@ class MessageCenterController extends Notifier<MessageCenterState> {
         state.blockedWords.length >= state.blockedWordLimit ||
         state.blockedWords.contains(word)) {
       state = state.copy(
-        error:
-            '请输入不重复的屏蔽词，最多 ${state.blockedWordLength} 字、${state.blockedWordLimit} 个',
+        error: CurrentL10n.value.inboxWordInvalid(
+          state.blockedWordLength,
+          state.blockedWordLimit,
+        ),
       );
       return false;
     }
@@ -289,7 +293,7 @@ class MessageCenterController extends Notifier<MessageCenterState> {
         state = state.copy(
           blockedWords: List.unmodifiable([word, ...state.blockedWords]),
           loadingWords: false,
-          message: '已添加屏蔽词',
+          message: CurrentL10n.value.inboxWordAdded,
         );
       },
     );
@@ -313,7 +317,7 @@ class MessageCenterController extends Notifier<MessageCenterState> {
             state.blockedWords.where((e) => e != word),
           ),
           loadingWords: false,
-          message: '已删除屏蔽词',
+          message: CurrentL10n.value.inboxWordRemoved,
         );
       },
     );
@@ -401,7 +405,7 @@ class MessageCenterController extends Notifier<MessageCenterState> {
             state.people.where((item) => item.id != person.id),
           ),
           loadingPeople: false,
-          message: '已移出黑名单',
+          message: CurrentL10n.value.inboxBlacklistRemoved,
         );
       },
     );
@@ -534,10 +538,10 @@ class MessageCenterController extends Notifier<MessageCenterState> {
       ),
       loadingChat: false,
       message: contentPush != null
-          ? '内容推送设置已保存'
+          ? CurrentL10n.value.inboxContentPushSaved
           : blocked == true
-          ? '已加入黑名单'
-          : '已移出黑名单',
+          ? CurrentL10n.value.inboxBlacklistAdded
+          : CurrentL10n.value.inboxBlacklistRemoved,
     );
   }
 
@@ -584,7 +588,8 @@ class MessageCenterController extends Notifier<MessageCenterState> {
         text.trim(),
         cancellation: cancellation,
       ),
-      success: () => state = state.copy(message: '举报已提交'),
+      success: () =>
+          state = state.copy(message: CurrentL10n.value.inboxReportSubmitted),
     );
   }
 
@@ -593,12 +598,17 @@ class MessageCenterController extends Notifier<MessageCenterState> {
   ) async {
     if (entries.isEmpty || entries.length > 500) return null;
     MarkPrivateReadResult? result;
-    final ok = await _write((repo, cancellation) async {
-      result = await repo.markAllPrivateRead(
-        List.unmodifiable(entries),
-        cancellation: cancellation,
-      );
-    }, success: () => state = state.copy(message: result?.summary));
+    final ok = await _write(
+      (repo, cancellation) async {
+        result = await repo.markAllPrivateRead(
+          List.unmodifiable(entries),
+          cancellation: cancellation,
+        );
+      },
+      success: () => state = state.copy(
+        message: result?.localizedSummary(CurrentL10n.value),
+      ),
+    );
     return ok ? result : null;
   }
 
@@ -611,12 +621,17 @@ class MessageCenterController extends Notifier<MessageCenterState> {
       return null;
     }
     ClearConversationsResult? result;
-    final ok = await _write((repo, cancellation) async {
-      result = await repo.clearConversations(
-        List.unmodifiable(entries),
-        cancellation: cancellation,
-      );
-    }, success: () => state = state.copy(message: result?.summary));
+    final ok = await _write(
+      (repo, cancellation) async {
+        result = await repo.clearConversations(
+          List.unmodifiable(entries),
+          cancellation: cancellation,
+        );
+      },
+      success: () => state = state.copy(
+        message: result?.localizedSummary(CurrentL10n.value),
+      ),
+    );
     return ok ? result : null;
   }
 

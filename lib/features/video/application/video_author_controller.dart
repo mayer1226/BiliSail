@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/video_actions_repository.dart';
 import '../domain/video_author_repository.dart';
@@ -184,7 +185,7 @@ class VideoAuthorController extends Notifier<VideoAuthorState> {
         busy: false,
         uncertain: error is UnknownWriteOutcome,
         message: error is UnknownWriteOutcome
-            ? '关注结果暂时无法确认，请刷新状态后再操作'
+            ? CurrentL10n.value.videoFollowUncertain
             : _message(error),
       );
     }
@@ -216,7 +217,7 @@ class VideoAuthorController extends Notifier<VideoAuthorState> {
       if (!_current(generation, scope, epoch)) return;
       final groups = <FollowGroup>[
         if (!selection.groups.any((group) => group.id == '0'))
-          const FollowGroup(id: '0', name: '默认分组'),
+          FollowGroup(id: '0', name: CurrentL10n.value.profileDefaultGroup),
         ...selection.groups,
       ];
       final selected = {...selection.selectedIds};
@@ -309,7 +310,7 @@ class VideoAuthorController extends Notifier<VideoAuthorState> {
         groupsBusy: false,
         groupsUncertain: error is UnknownWriteOutcome,
         groupsMessage: error is UnknownWriteOutcome
-            ? '分组结果暂时无法确认，请刷新状态后再操作'
+            ? CurrentL10n.value.videoGroupUncertain
             : _message(error),
       );
       return false;
@@ -318,7 +319,7 @@ class VideoAuthorController extends Notifier<VideoAuthorState> {
 
   static String? _message(Object error) => error is AppFailure
       ? (error.kind == AppFailureKind.cancelled ? null : error.message)
-      : 'UP 主信息加载或操作失败，请重试';
+      : CurrentL10n.value.videoAuthorActionFailed;
 
   static bool _isCustomGroup(String id) => id != '0' && !id.startsWith('-');
 }

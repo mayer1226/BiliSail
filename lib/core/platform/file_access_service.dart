@@ -4,6 +4,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../../domain/app_failure.dart';
+import '../../l10n/current_l10n.dart';
 
 /// Desktop browsing and app-owned download staging; Android selects shared folders separately.
 final class FileAccessService {
@@ -34,7 +35,10 @@ final class FileAccessService {
     try {
       final folder = Directory(directory);
       if (!await folder.exists()) {
-        throw const AppFailure(AppFailureKind.storage, '下载目录已不存在');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.miscDownloadDirMissing,
+        );
       }
       final absolute = folder.absolute.path;
       if (Platform.isWindows) {
@@ -44,13 +48,22 @@ final class FileAccessService {
       } else {
         final result = await Process.run('open', [absolute]);
         if (result.exitCode != 0) {
-          throw const AppFailure(AppFailureKind.storage, '无法打开下载目录');
+          throw AppFailure(
+            AppFailureKind.storage,
+            CurrentL10n.value.miscDownloadDirOpenFailed,
+          );
         }
       }
     } on ProcessException {
-      throw const AppFailure(AppFailureKind.storage, '无法打开下载目录');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.miscDownloadDirOpenFailed,
+      );
     } on FileSystemException {
-      throw const AppFailure(AppFailureKind.storage, '无法访问下载目录');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.miscDownloadDirAccessFailed,
+      );
     }
   }
 }

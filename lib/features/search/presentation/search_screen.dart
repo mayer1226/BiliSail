@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart' hide SearchController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/paged_scroll_viewport.dart';
 import '../../../shared/ui/responsive_card_grid.dart';
 import '../../../shared/ui/state_view.dart';
 import '../application/search_controller.dart';
 import '../domain/search_result.dart';
 import 'search_filter_toolbar.dart';
+import 'search_labels.dart';
 import 'search_results.dart';
 
 final class SearchScreen extends ConsumerStatefulWidget {
@@ -114,7 +116,7 @@ final class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             onLoadMore: controller.loadMore,
             onRefresh: result.query.isEmpty ? null : controller.refresh,
-            refreshTooltip: '刷新搜索结果',
+            refreshTooltip: context.l10n.searchRefreshTooltip,
             builder: (scrollController) => CustomScrollView(
               controller: scrollController,
               slivers: [
@@ -122,11 +124,11 @@ final class _SearchScreenState extends ConsumerState<SearchScreen> {
                   desktopInset: 28,
                   bottom: 32,
                   sliver: result.query.isEmpty
-                      ? const SliverToBoxAdapter(
+                      ? SliverToBoxAdapter(
                           child: SizedBox(
                             height: 280,
                             child: StateView.empty(
-                              message: '输入关键词开始搜索',
+                              message: context.l10n.searchPromptEmpty,
                               icon: Icons.search_rounded,
                             ),
                           ),
@@ -144,7 +146,7 @@ final class _SearchScreenState extends ConsumerState<SearchScreen> {
                               child: StateView.error(
                                 message: error is AppFailure
                                     ? error.message
-                                    : '搜索失败，请重试',
+                                    : context.l10n.searchFailed,
                                 onAction: controller.refresh,
                               ),
                             ),
@@ -155,7 +157,14 @@ final class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     height: 280,
                                     child: StateView.empty(
                                       message:
-                                          '没有找到相关${result.category == SearchCategory.all ? '内容' : result.category.label}，试试其他关键词或筛选',
+                                          result.category == SearchCategory.all
+                                          ? context.l10n.searchNoResultsAll
+                                          : context.l10n
+                                                .searchNoResultsCategory(
+                                                  result.category.localized(
+                                                    context.l10n,
+                                                  ),
+                                                ),
                                     ),
                                   ),
                                 )
@@ -173,7 +182,9 @@ final class _SearchScreenState extends ConsumerState<SearchScreen> {
                                                     ? (result.pageError
                                                               as AppFailure)
                                                           .message
-                                                    : '下一页加载失败',
+                                                    : context
+                                                          .l10n
+                                                          .searchNextPageFailed,
                                                 onAction: controller.loadMore,
                                               )
                                             : result.loadingMore
@@ -186,12 +197,14 @@ final class _SearchScreenState extends ConsumerState<SearchScreen> {
                                                 child: OutlinedButton(
                                                   onPressed:
                                                       controller.loadMore,
-                                                  child: const Text('加载更多'),
+                                                  child: Text(
+                                                    context.l10n.searchLoadMore,
+                                                  ),
                                                 ),
                                               )
                                             : Center(
                                                 child: Text(
-                                                  '已经到底了',
+                                                  context.l10n.searchEndReached,
                                                   style:
                                                       theme.textTheme.bodySmall,
                                                 ),

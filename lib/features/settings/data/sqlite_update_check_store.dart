@@ -1,5 +1,6 @@
 import '../../../core/storage/app_database.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/app_update.dart';
 
 final class SqliteUpdateCheckStore implements UpdateCheckStore {
@@ -17,7 +18,10 @@ final class SqliteUpdateCheckStore implements UpdateCheckStore {
         return true;
       });
     } catch (_) {
-      throw const AppFailure(AppFailureKind.storage, '无法保存更新检查日期');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.settingsUpdateSaveDateFailed,
+      );
     }
   }
 
@@ -36,7 +40,10 @@ final class SqliteUpdateCheckStore implements UpdateCheckStore {
         return true;
       });
     } catch (_) {
-      throw const AppFailure(AppFailureKind.storage, '无法保存更新提醒记录');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.settingsUpdatePromptSaveFailed,
+      );
     }
   }
 }

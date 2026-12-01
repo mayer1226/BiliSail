@@ -8,6 +8,7 @@ import '../../../shared/ui/app_cover_image.dart';
 import '../../../shared/ui/live_room_tile.dart';
 import '../../live/domain/live_room.dart';
 import '../domain/home_repository.dart';
+import '../../../l10n/l10n.dart';
 
 final class VideoDynamicCard extends StatelessWidget {
   const VideoDynamicCard({
@@ -147,18 +148,20 @@ final class _FavoriteFolderCardState extends State<FavoriteFolderCard> {
                         url: widget.entry.coverUrl,
                         left: [
                           if (widget.entry.contentCount != null)
-                            '${widget.entry.contentCount}个内容',
+                            context.l10n.browseItemCount(
+                              '${widget.entry.contentCount}',
+                            ),
                           if (widget.showCreatedMetadata)
                             if (widget.entry.isPrivate == true)
-                              '私密'
+                              context.l10n.browsePrivate
                             else if (widget.entry.isPrivate == false)
-                              '公开',
+                              context.l10n.browsePublic,
                         ].join(' '),
                         right: widget.showCreatedMetadata
                             ? ''
                             : widget.entry.kind == HomeEntryKind.collection
-                            ? '合集'
-                            : '收藏夹',
+                            ? context.l10n.browseCollection
+                            : context.l10n.browseFavoriteFolder,
                       ),
                     ),
                   ),
@@ -171,10 +174,10 @@ final class _FavoriteFolderCardState extends State<FavoriteFolderCard> {
               children: [
                 if (widget.showCreatedMetadata &&
                     widget.entry.isPrivate == true) ...[
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 2),
                     child: Tooltip(
-                      message: '私密收藏夹',
+                      message: context.l10n.browsePrivateFolder,
                       child: Icon(Icons.lock, size: 16),
                     ),
                   ),
@@ -195,9 +198,9 @@ final class _FavoriteFolderCardState extends State<FavoriteFolderCard> {
                     key: _menuKey,
                     tooltip: widget.unsubscribing
                         ? widget.onDelete != null
-                              ? '删除中'
-                              : '取消订阅中'
-                        : '更多操作',
+                              ? context.l10n.browseDeleting
+                              : context.l10n.browseUnsubscribing
+                        : context.l10n.browseMoreActions,
                     enabled: !widget.unsubscribing,
                     padding: EdgeInsets.zero,
                     iconSize: 20,
@@ -234,17 +237,17 @@ final class _FavoriteFolderCardState extends State<FavoriteFolderCard> {
                     },
                     itemBuilder: (_) => [
                       if (widget.onDelete != null)
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'delete',
                           padding: EdgeInsets.symmetric(horizontal: 24),
-                          child: Text('删除收藏夹'),
+                          child: Text(context.l10n.browseDeleteFolder),
                         ),
                       if (widget.onEdit != null)
                         PopupMenuItem(
                           value: 'edit',
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Text(
-                            '编辑信息',
+                            context.l10n.browseEditInfo,
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ),
@@ -253,7 +256,7 @@ final class _FavoriteFolderCardState extends State<FavoriteFolderCard> {
                           value: 'unsubscribe',
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Text(
-                            '取消订阅',
+                            context.l10n.browseUnsubscribe,
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ),
@@ -265,8 +268,10 @@ final class _FavoriteFolderCardState extends State<FavoriteFolderCard> {
               const SizedBox(height: 12),
               Text(
                 switch (widget.entry.createdAt) {
-                  final date? => '创建于${_date(date.toLocal())}',
-                  null => '创建时间未知',
+                  final date? => context.l10n.browseCreatedOn(
+                    _date(date.toLocal()),
+                  ),
+                  null => context.l10n.browseCreatedUnknown,
                 },
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: scheme.onSurfaceVariant),
@@ -274,7 +279,7 @@ final class _FavoriteFolderCardState extends State<FavoriteFolderCard> {
             ] else if (widget.entry.viewCount != null) ...[
               const SizedBox(height: 12),
               Text(
-                '${compactCount(widget.entry.viewCount)}播放',
+                context.l10n.browsePlays(compactCount(widget.entry.viewCount)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

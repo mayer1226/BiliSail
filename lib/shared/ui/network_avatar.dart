@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/presentation/public_image_variant.dart';
+import '../../l10n/l10n.dart';
 import 'app_network_image.dart';
 import 'user_decoration_image.dart';
 
@@ -73,7 +74,9 @@ class NetworkAvatar extends StatelessWidget {
     );
     final pendantSize = avatarSize * 1.75;
     return Semantics(
-      label: name.isEmpty ? '用户头像' : '$name 的头像',
+      label: name.isEmpty
+          ? context.l10n.sharedUserAvatar
+          : context.l10n.sharedUserAvatarNamed(name),
       image: true,
       child: pendant == null
           ? avatar

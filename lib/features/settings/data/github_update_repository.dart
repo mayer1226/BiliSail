@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/app_update.dart';
 
 typedef ReleaseFetcher = Future<String> Function(
@@ -40,7 +41,10 @@ final class GitHubUpdateRepository implements AppUpdateRepository {
 
   void _checkCancellation(RequestCancellation cancellation) {
     if (_closed || cancellation.isCancelled) {
-      throw const AppFailure(AppFailureKind.cancelled, '更新检查已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.settingsUpdateCancelled,
+      );
     }
   }
 
@@ -69,22 +73,31 @@ final class GitHubUpdateRepository implements AppUpdateRepository {
         request.headers.set('X-GitHub-Api-Version', '2026-03-10');
         final response = await request.close();
         if (response.statusCode == 403 || response.statusCode == 429) {
-          throw const AppFailure(
+          throw AppFailure(
             AppFailureKind.rateLimited,
-            'GitHub 请求受限，请稍后重试',
+            CurrentL10n.value.settingsUpdateRateLimited,
           );
         }
         if (response.statusCode != 200) {
-          throw const AppFailure(AppFailureKind.network, '无法获取 GitHub 更新信息');
+          throw AppFailure(
+            AppFailureKind.network,
+            CurrentL10n.value.settingsUpdateInfoUnavailable,
+          );
         }
         if (response.contentLength > maxResponseBytes) {
-          throw const AppFailure(AppFailureKind.protocol, '更新信息超过容量限制');
+          throw AppFailure(
+            AppFailureKind.protocol,
+            CurrentL10n.value.settingsUpdateInfoTooLarge,
+          );
         }
         final bytes = <int>[];
         await for (final chunk in response) {
           _checkCancellation(cancellation);
           if (bytes.length + chunk.length > maxResponseBytes) {
-            throw const AppFailure(AppFailureKind.protocol, '更新信息超过容量限制');
+            throw AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.settingsUpdateInfoTooLarge,
+            );
           }
           bytes.addAll(chunk);
         }
@@ -94,12 +107,21 @@ final class GitHubUpdateRepository implements AppUpdateRepository {
       rethrow;
     } on TimeoutException {
       _checkCancellation(cancellation);
-      throw const AppFailure(AppFailureKind.timeout, '检查更新超时，请稍后重试');
+      throw AppFailure(
+        AppFailureKind.timeout,
+        CurrentL10n.value.settingsUpdateTimeout,
+      );
     } on FormatException {
-      throw const AppFailure(AppFailureKind.protocol, '更新信息格式异常');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.settingsUpdateInfoInvalid,
+      );
     } on IOException {
       _checkCancellation(cancellation);
-      throw const AppFailure(AppFailureKind.network, '检查更新失败，请检查网络连接');
+      throw AppFailure(
+        AppFailureKind.network,
+        CurrentL10n.value.settingsUpdateFailedNetwork,
+      );
     } finally {
       client.close(force: true);
       _clients.remove(client);
@@ -159,7 +181,9 @@ final class GitHubUpdateRepository implements AppUpdateRepository {
           prerelease: item['prerelease'] == true,
           url: url,
           notes: text.length > 12000
-              ? '${text.substring(0, 12000)}\n…完整说明请查看 Release 页面'
+              ? CurrentL10n.value.settingsUpdateNotesTruncated(
+                  text.substring(0, 12000),
+                )
               : text,
         );
         if (newest == null || version.compareTo(newest.version) > 0) {
@@ -178,7 +202,10 @@ final class GitHubUpdateRepository implements AppUpdateRepository {
       }
       return newest;
     } on FormatException {
-      throw const AppFailure(AppFailureKind.protocol, 'GitHub 更新信息格式异常');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.settingsUpdateGithubInfoInvalid,
+      );
     }
   }
 

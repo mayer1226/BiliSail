@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/presentation/public_image_variant.dart';
 import '../../domain/dynamic_post.dart';
+import '../../l10n/l10n.dart';
 import 'app_network_image.dart';
 import 'workspace_link.dart';
 
@@ -36,24 +37,52 @@ class DynamicContentCardView extends StatelessWidget {
     ].where((s) => s.isNotEmpty).join(' · ');
     final detail = [
       card.detail,
-      if (reserve != null) '${reserve.total}人预约',
+      if (reserve != null) context.l10n.dynamicuiReservedCount(reserve.total),
     ].where((s) => s.isNotEmpty).join(' · ');
+    final l10n = context.l10n;
     final (icon, label) = switch (card.kind) {
-      DynamicCardKind.article => (Icons.article_outlined, '专栏'),
-      DynamicCardKind.pgc => (Icons.movie_outlined, '影视'),
-      DynamicCardKind.course => (Icons.school_outlined, '课程'),
-      DynamicCardKind.season => (Icons.video_library_outlined, '合集'),
-      DynamicCardKind.music => (Icons.music_note_outlined, '音乐'),
-      DynamicCardKind.medialist => (Icons.playlist_play, '收藏列表'),
-      DynamicCardKind.live => (Icons.live_tv, '直播'),
-      DynamicCardKind.ugc => (Icons.play_circle_outline, '相关视频'),
-      DynamicCardKind.goods => (Icons.shopping_bag_outlined, '商品'),
-      DynamicCardKind.reservation => (Icons.event_outlined, '预约'),
-      DynamicCardKind.vote => (Icons.poll_outlined, '投票'),
-      DynamicCardKind.lottery => (Icons.redeem_outlined, '抽奖'),
-      DynamicCardKind.match => (Icons.sports_esports_outlined, '赛事'),
-      DynamicCardKind.common => (Icons.link, '相关内容'),
-      DynamicCardKind.unknown => (Icons.open_in_new, '更多内容'),
+      DynamicCardKind.article => (
+        Icons.article_outlined,
+        l10n.dynamicuiKindArticle,
+      ),
+      DynamicCardKind.pgc => (Icons.movie_outlined, l10n.dynamicuiKindPgc),
+      DynamicCardKind.course => (
+        Icons.school_outlined,
+        l10n.dynamicuiKindCourse,
+      ),
+      DynamicCardKind.season => (
+        Icons.video_library_outlined,
+        l10n.dynamicuiKindSeason,
+      ),
+      DynamicCardKind.music => (
+        Icons.music_note_outlined,
+        l10n.dynamicuiKindMusic,
+      ),
+      DynamicCardKind.medialist => (
+        Icons.playlist_play,
+        l10n.dynamicuiKindMedialist,
+      ),
+      DynamicCardKind.live => (Icons.live_tv, l10n.navLive),
+      DynamicCardKind.ugc => (Icons.play_circle_outline, l10n.dynamicuiKindUgc),
+      DynamicCardKind.goods => (
+        Icons.shopping_bag_outlined,
+        l10n.dynamicuiKindGoods,
+      ),
+      DynamicCardKind.reservation => (
+        Icons.event_outlined,
+        l10n.dynamicuiKindReservation,
+      ),
+      DynamicCardKind.vote => (Icons.poll_outlined, l10n.dynamicuiPoll),
+      DynamicCardKind.lottery => (
+        Icons.redeem_outlined,
+        l10n.dynamicuiKindLottery,
+      ),
+      DynamicCardKind.match => (
+        Icons.sports_esports_outlined,
+        l10n.dynamicuiKindMatch,
+      ),
+      DynamicCardKind.common => (Icons.link, l10n.dynamicuiKindCommon),
+      DynamicCardKind.unknown => (Icons.open_in_new, l10n.dynamicuiKindUnknown),
     };
     final panoramic = {
       DynamicCardKind.pgc,

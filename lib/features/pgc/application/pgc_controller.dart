@@ -7,6 +7,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/pgc_repository.dart';
 import '../domain/pgc_resume_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final pgcRepositoryProvider = Provider<PgcRepository>(
   (ref) => throw UnimplementedError('PgcRepository must be provided by app'),
@@ -124,8 +125,8 @@ final class PgcController extends Notifier<PgcState> {
               .timeout(const Duration(seconds: 3));
         } catch (_) {
           resumeMessage = locator.course
-              ? '学习记录读取失败，本次从首个可播课时开始'
-              : '观看记录读取失败，本次从首集播放';
+              ? CurrentL10n.value.browsePgcCourseHistoryFailed
+              : CurrentL10n.value.browsePgcHistoryFailed;
         }
       }
       if (!_isCurrent(generation, cancellation, repository, scope, epoch)) {
@@ -158,7 +159,9 @@ final class PgcController extends Notifier<PgcState> {
       state = PgcState(
         season: previous.season,
         selectedEpisodeId: previous.selectedEpisodeId,
-        message: locator.course ? '课程详情暂时无法加载，请重试' : '影视详情暂时无法加载，请重试',
+        message: locator.course
+            ? CurrentL10n.value.browsePgcCourseLoadFailed
+            : CurrentL10n.value.browsePgcLoadFailed,
       );
     }
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../application/download_controller.dart';
 import '../domain/public_download_storage.dart';
@@ -58,7 +59,7 @@ final class _DownloadDestinationDialogState
         final granted = await controller.requestDirectoryAccess();
         if (!mounted) return;
         if (!granted) {
-          setState(() => _error = '需要文件访问权限才能选择和保存下载。请允许访问后重试。');
+          setState(() => _error = context.l10n.downloadFolderAccessRequired);
           return;
         }
         _needsAccess = false;
@@ -73,7 +74,9 @@ final class _DownloadDestinationDialogState
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _error = '无法读取文件夹，请重试');
+      if (mounted) {
+        setState(() => _error = context.l10n.downloadFolderReadFailed);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -99,7 +102,9 @@ final class _DownloadDestinationDialogState
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _error = '无法保存到此文件夹，请重试');
+      if (mounted) {
+        setState(() => _error = context.l10n.downloadFolderSaveFailed);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -115,7 +120,7 @@ final class _DownloadDestinationDialogState
       canPop: !_busy,
       child: AlertDialog(
         icon: Icon(Icons.folder_open_rounded, color: colors.primary),
-        title: const Text('选择下载文件夹'),
+        title: Text(context.l10n.downloadFolderDialogTitle),
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         content: SizedBox(
           width: 440,
@@ -136,7 +141,7 @@ final class _DownloadDestinationDialogState
                   child: Row(
                     children: [
                       IconButton(
-                        tooltip: '上一级',
+                        tooltip: context.l10n.downloadFolderParent,
                         onPressed: !_busy && directory != null
                             ? () => _load(listing?.parent)
                             : null,
@@ -145,7 +150,8 @@ final class _DownloadDestinationDialogState
                       ),
                       Expanded(
                         child: Text(
-                          directory?.path ?? '选择存储位置',
+                          directory?.path ??
+                              context.l10n.downloadFolderChooseLocation,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -178,7 +184,11 @@ final class _DownloadDestinationDialogState
                           ? Icons.security_rounded
                           : Icons.refresh_rounded,
                     ),
-                    label: Text(_needsAccess ? '重新授权' : '重新加载'),
+                    label: Text(
+                      _needsAccess
+                          ? context.l10n.downloadFolderReauthorize
+                          : context.l10n.downloadFolderReload,
+                    ),
                   ),
                 ),
               Expanded(
@@ -187,7 +197,9 @@ final class _DownloadDestinationDialogState
                     : listing.folders.isEmpty
                     ? Center(
                         child: Text(
-                          directory == null ? '没有可用的存储设备' : '此文件夹中没有子文件夹',
+                          directory == null
+                              ? context.l10n.downloadFolderNoStorage
+                              : context.l10n.downloadFolderEmpty,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -214,10 +226,11 @@ final class _DownloadDestinationDialogState
                         },
                       ),
               ),
-              if (listing?.truncated == true) const Text('子文件夹过多，仅显示前 2000 项。'),
+              if (listing?.truncated == true)
+                Text(context.l10n.downloadFolderTruncated),
               const SizedBox(height: 8),
               Text(
-                '仅影响之后新增的任务。',
+                context.l10n.downloadFolderAffectsNewOnly,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -228,13 +241,13 @@ final class _DownloadDestinationDialogState
         actions: [
           TextButton(
             onPressed: _busy ? null : () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: _busy || directory == null || _needsAccess
                 ? null
                 : _choose,
-            child: const Text('选择此文件夹'),
+            child: Text(context.l10n.downloadFolderChooseThis),
           ),
         ],
       ),

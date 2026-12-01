@@ -4,6 +4,7 @@ import 'package:bili_player/bili_player.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../application/playback_information_controller.dart';
 import '../application/playback_session.dart';
@@ -78,16 +79,17 @@ class _PlayerInformationTabState extends State<PlayerInformationTab>
   }
 
   Future<void> _copyInformation(String text) async {
-    var message = '播放信息已复制';
+    final l10n = context.l10n;
+    var message = l10n.playbackInfoCopied;
     try {
       await Clipboard.setData(ClipboardData(text: text))
           .timeout(const Duration(seconds: 3));
     } on PlatformException {
-      message = '复制失败，请重试';
+      message = l10n.playbackInfoCopyFailed;
     } on MissingPluginException {
-      message = '复制失败，请重试';
+      message = l10n.playbackInfoCopyFailed;
     } on TimeoutException {
-      message = '复制失败，请重试';
+      message = l10n.playbackInfoCopyFailed;
     }
     if (mounted) showAppNotice(context, message);
   }
@@ -103,190 +105,257 @@ class _PlayerInformationTabState extends State<PlayerInformationTab>
   @override
   Widget build(BuildContext context) {
     final information = _information;
-    if (information == null) return const Center(child: Text('当前没有播放会话'));
+    if (information == null) {
+      return Center(child: Text(context.l10n.playbackInfoNoSession));
+    }
     return ValueListenableBuilder<PlaybackInformation?>(
       valueListenable: information,
       builder: (context, info, _) {
-        if (info == null) return const Center(child: Text('等待播放信息…'));
+        if (info == null) {
+          return Center(child: Text(context.l10n.playbackInfoWaiting));
+        }
         final snapshot = info.snapshot;
         final native = info.native;
         final diagnostics = native?.diagnostics;
         final dimensions = snapshot.videoDimensions;
         final bufferAhead = snapshot.buffered - snapshot.position;
-        final summary = info.hasSource ? '约每秒刷新 · 未提供的参数显示为 —' : '当前没有已加载的媒体';
-        const notes =
-            '帧率为播放器估算值；缓存速度不是总网速。音画差为音频时钟减视频时钟，正值表示音频领先。丢帧计数随媒体源重建而重置。';
+        final l10n = context.l10n;
+        final summary = info.hasSource
+            ? l10n.playbackInfoSummaryLoaded
+            : l10n.playbackInfoSummaryEmpty;
+        final notes = l10n.playbackInfoNotes;
         final sections = <(String, List<(String, String)>)>[
           (
-            '播放状态',
+            l10n.playbackInfoSectionPlayback,
             [
-              ('播放后端', native?.backend ?? '—'),
-              ('状态', _phase(snapshot.phase)),
-              ('播放意图', snapshot.desiredPlaying ? '播放' : '暂停'),
-              ('媒体类型', info.sourceType),
-              ('播放模式', info.audioOnly ? '听视频' : '音视频'),
-              ('当前清晰度', info.quality),
-              ('播放位置', _time(snapshot.position)),
-              ('媒体时长', info.isLive ? '直播' : _time(snapshot.duration)),
-              ('播放倍速', '${snapshot.rate.toStringAsFixed(2)}×'),
-              ('播放器音量', '${snapshot.volume.toStringAsFixed(0)}%'),
+              (l10n.playbackInfoBackend, native?.backend ?? '—'),
+              (l10n.playbackInfoStatus, _phase(l10n, snapshot.phase)),
               (
-                '缓冲 / 跳转',
-                '${_yes(snapshot.isBuffering)} / ${_yes(snapshot.isSeeking)}',
+                l10n.playbackInfoIntent,
+                snapshot.desiredPlaying
+                    ? l10n.playbackPlay
+                    : l10n.playbackPause,
+              ),
+              (l10n.playbackInfoMediaType, info.sourceType),
+              (
+                l10n.playbackPlayMode,
+                info.audioOnly
+                    ? l10n.playbackListenVideo
+                    : l10n.playbackAudioVideo,
+              ),
+              (l10n.playbackInfoCurrentQuality, info.quality),
+              (l10n.playbackInfoPosition, _time(snapshot.position)),
+              (
+                l10n.playbackInfoDuration,
+                info.isLive ? l10n.playbackLive : _time(snapshot.duration),
+              ),
+              (l10n.playbackInfoRate, '${snapshot.rate.toStringAsFixed(2)}×'),
+              (
+                l10n.playbackInfoVolume,
+                '${snapshot.volume.toStringAsFixed(0)}%',
+              ),
+              (
+                l10n.playbackInfoBufferSeek,
+                '${_yes(l10n, snapshot.isBuffering)} / ${_yes(l10n, snapshot.isSeeking)}',
               ),
             ],
           ),
           (
-            '视频与输出',
+            l10n.playbackInfoSectionVideo,
             [
               (
-                '视频编码',
+                l10n.playbackInfoVideoCodec,
                 native?.videoCodec ??
                     diagnostics?.videoCodec ??
                     info.videoCodec ??
                     '—',
               ),
               (
-                '实际硬解',
+                l10n.playbackInfoHwDecoder,
                 switch (native?.hardwareDecoder) {
-                  'no' => '软件解码',
+                  'no' => l10n.playbackInfoSoftwareDecode,
                   final decoder? => decoder,
                   null => '—',
                 },
               ),
               (
-                '解码尺寸',
+                l10n.playbackInfoDecodedSize,
                 _dimensions(diagnostics?.videoWidth, diagnostics?.videoHeight),
               ),
-              ('显示尺寸', _dimensions(dimensions?.width, dimensions?.height)),
               (
-                '输出尺寸',
+                l10n.playbackInfoDisplaySize,
+                _dimensions(dimensions?.width, dimensions?.height),
+              ),
+              (
+                l10n.playbackInfoOutputSize,
                 _dimensions(
                   diagnostics?.outputWidth,
                   diagnostics?.outputHeight,
                 ),
               ),
-              ('源帧率', _number(native?.sourceFps, ' fps')),
-              ('滤镜输出帧率（估算）', _number(native?.outputFps, ' fps')),
-              ('视频码率（实时）', _bitrate(native?.videoBitrate)),
+              (l10n.playbackInfoSourceFps, _number(native?.sourceFps, ' fps')),
+              (l10n.playbackInfoFilterFps, _number(native?.outputFps, ' fps')),
               (
-                '视频码率（标称）',
+                l10n.playbackInfoVideoBitrateLive,
+                _bitrate(native?.videoBitrate),
+              ),
+              (
+                l10n.playbackInfoVideoBitrateNominal,
                 _nominalBitrate(
                   info.videoBandwidth,
                   native?.videoNominalBitrate,
                 ),
               ),
-              ('像素格式', native?.pixelFormat ?? '—'),
-              ('硬解底层像素格式', native?.hardwarePixelFormat ?? '—'),
-              ('色彩矩阵', native?.colorMatrix ?? '—'),
-              ('色彩范围', native?.colorLevels ?? '—'),
-              ('色域原色', native?.colorPrimaries ?? '—'),
-              ('传递函数', native?.transferFunction ?? '—'),
-              ('视频输出', native?.videoOutput ?? '—'),
+              (l10n.playbackInfoPixelFormat, native?.pixelFormat ?? '—'),
               (
-                '视频已解码 / 已输出',
-                '${_optionalYes(diagnostics?.hasDecodedVideo)} / ${_optionalYes(diagnostics?.hasVideoOutput)}',
+                l10n.playbackInfoHwPixelFormat,
+                native?.hardwarePixelFormat ?? '—',
+              ),
+              (l10n.playbackInfoColorMatrix, native?.colorMatrix ?? '—'),
+              (l10n.playbackInfoColorLevels, native?.colorLevels ?? '—'),
+              (l10n.playbackInfoColorPrimaries, native?.colorPrimaries ?? '—'),
+              (l10n.playbackInfoTransfer, native?.transferFunction ?? '—'),
+              (l10n.playbackInfoVideoOutput, native?.videoOutput ?? '—'),
+              (
+                l10n.playbackInfoVideoDecodedOutput,
+                '${_optionalYes(l10n, diagnostics?.hasDecodedVideo)} / ${_optionalYes(l10n, diagnostics?.hasVideoOutput)}',
               ),
             ],
           ),
           (
-            '音频',
+            l10n.playbackInfoSectionAudio,
             [
               (
-                '音频编码',
+                l10n.playbackInfoAudioCodec,
                 native?.audioCodec ??
                     diagnostics?.audioCodec ??
                     info.audioCodec ??
                     '—',
               ),
-              ('音频码率（实时）', _bitrate(native?.audioBitrate)),
               (
-                '音频码率（标称）',
+                l10n.playbackInfoAudioBitrateLive,
+                _bitrate(native?.audioBitrate),
+              ),
+              (
+                l10n.playbackInfoAudioBitrateNominal,
                 _nominalBitrate(
                   info.audioBandwidth,
                   native?.audioNominalBitrate,
                 ),
               ),
               (
-                '采样率',
+                l10n.playbackInfoSampleRate,
                 diagnostics?.audioSampleRate == null
                     ? '—'
                     : '${diagnostics?.audioSampleRate} Hz',
               ),
-              ('声道数', diagnostics?.audioChannels?.toString() ?? '—'),
-              ('均衡增益', _number(native?.audioGainDb, ' dB')),
+              (
+                l10n.playbackInfoChannels,
+                diagnostics?.audioChannels?.toString() ?? '—',
+              ),
+              (l10n.playbackInfoEqGain, _number(native?.audioGainDb, ' dB')),
               if (native?.requestedAudioDriver case final driver?)
-                ('请求音频输出', driver.label),
-              ('音频输出', native?.audioOutput ?? '—'),
+                (l10n.playbackInfoRequestedAudioOutput, driver.label),
+              (l10n.playbackInfoAudioOutput, native?.audioOutput ?? '—'),
               if (native?.requestedOpenSlMode case final mode?) ...[
-                ('OpenSL ES 请求模式', mode.label),
+                (l10n.playbackInfoOpenSlRequested, mode.label),
                 (
-                  'OpenSL ES 实际模式',
+                  l10n.playbackInfoOpenSlActual,
                   native?.actualOpenSlMode?.label ??
                       (native?.audioOutput == null ||
                               native?.audioOutput == 'opensles'
                           ? '—'
-                          : '不适用'),
+                          : l10n.playbackInfoNotApplicable),
                 ),
               ],
               if (native case PlayerPlaybackInformation(
                 audioDecoder: final decoder?,
               ))
-                (native.encodedAudioOutput ? '音频处理器' : '音频解码器', decoder),
+                (
+                  native.encodedAudioOutput
+                      ? l10n.playbackInfoAudioProcessor
+                      : l10n.playbackInfoAudioDecoder,
+                  decoder,
+                ),
               if (native?.atmosSource == true)
-                ('音轨格式', 'Dolby Atmos（Dolby Digital Plus）'),
+                (
+                  l10n.playbackInfoTrackFormat,
+                  'Dolby Atmos（Dolby Digital Plus）',
+                ),
               if (native?.audioOutputFormat case final format?)
-                ('音频输出格式', format),
+                (l10n.playbackInfoAudioOutputFormat, format),
               if (native?.encodedAudioOutput == true)
                 (
-                  '音频传输',
+                  l10n.playbackInfoAudioTransport,
                   native?.audioOutput == 'apple-joc'
-                      ? 'Apple 系统渲染 JOC'
-                      : '压缩码流透传',
+                      ? l10n.playbackInfoAppleJoc
+                      : l10n.playbackInfoPassthrough,
                 )
               else
-                ('音频已解码', _optionalYes(diagnostics?.hasDecodedAudio)),
+                (
+                  l10n.playbackInfoAudioDecoded,
+                  _optionalYes(l10n, diagnostics?.hasDecodedAudio),
+                ),
             ],
           ),
           (
-            '缓存与同步',
+            l10n.playbackInfoSectionCache,
             [
-              ('缓冲至', _time(snapshot.buffered)),
+              (l10n.playbackInfoBufferedTo, _time(snapshot.buffered)),
               (
-                '前向缓冲（播放进度）',
+                l10n.playbackInfoBufferAhead,
                 _time(
                   bufferAhead < Duration.zero ? Duration.zero : bufferAhead,
                 ),
               ),
-              ('原生缓存时长', _number(native?.cacheSeconds, ' s')),
-              ('前向缓存大小', _bytes(native?.cacheBytes?.toDouble())),
               (
-                '缓存读取速度',
+                l10n.playbackInfoCacheDuration,
+                _number(native?.cacheSeconds, ' s'),
+              ),
+              (
+                l10n.playbackInfoCacheSize,
+                _bytes(native?.cacheBytes?.toDouble()),
+              ),
+              (
+                l10n.playbackInfoCacheSpeed,
                 native?.cacheSpeed == null
                     ? '—'
                     : '${_bytes(native?.cacheSpeed)}/s',
               ),
               (
-                '音画差（A−V）',
+                l10n.playbackInfoAvSync,
                 _number(switch (native?.avSyncSeconds) {
                   final seconds? => seconds * 1000,
                   null => null,
                 }, ' ms'),
               ),
-              ('音频时钟', _number(native?.audioPositionSeconds, ' s')),
-              ('视频时钟', _number(native?.videoPositionSeconds, ' s')),
-              ('输出丢帧（累计）', native?.frameDrops?.toString() ?? '—'),
-              ('解码丢帧（累计）', native?.decoderDrops?.toString() ?? '—'),
+              (
+                l10n.playbackInfoAudioClock,
+                _number(native?.audioPositionSeconds, ' s'),
+              ),
+              (
+                l10n.playbackInfoVideoClock,
+                _number(native?.videoPositionSeconds, ' s'),
+              ),
+              (
+                l10n.playbackInfoFrameDrops,
+                native?.frameDrops?.toString() ?? '—',
+              ),
+              (
+                l10n.playbackInfoDecoderDrops,
+                native?.decoderDrops?.toString() ?? '—',
+              ),
             ],
           ),
         ];
         final text = [
-          '实时播放信息',
+          l10n.playbackInfoTitle,
           summary,
           for (final (title, rows) in sections) ...[
             '',
             title,
-            for (final (label, value) in rows) '$label：$value',
+            for (final (label, value) in rows)
+              l10n.playbackInfoCopyRow(label, value),
           ],
           '',
           notes,
@@ -306,7 +375,7 @@ class _PlayerInformationTabState extends State<PlayerInformationTab>
                   TextButton.icon(
                     onPressed: () => _copyInformation(text),
                     icon: const Icon(Icons.copy_outlined),
-                    label: const Text('复制全部信息'),
+                    label: Text(l10n.playbackInfoCopyAll),
                   ),
                 ],
               ),
@@ -374,8 +443,10 @@ class _PlayerInformationTabState extends State<PlayerInformationTab>
   );
 }
 
-String _yes(bool value) => value ? '是' : '否';
-String _optionalYes(bool? value) => value == null ? '—' : _yes(value);
+String _yes(AppLocalizations l10n, bool value) =>
+    value ? l10n.playbackYes : l10n.playbackNo;
+String _optionalYes(AppLocalizations l10n, bool? value) =>
+    value == null ? '—' : _yes(l10n, value);
 String _number(double? value, String unit) =>
     value == null || !value.isFinite ? '—' : '${value.toStringAsFixed(2)}$unit';
 String _dimensions(int? width, int? height) =>
@@ -401,14 +472,14 @@ String _bytes(double? value) => value == null || !value.isFinite
     : value >= 1048576
     ? _number(value / 1048576, ' MiB')
     : _number(value / 1024, ' KiB');
-String _phase(PlaybackPhase phase) => switch (phase) {
-  PlaybackPhase.idle => '空闲',
-  PlaybackPhase.opening => '加载中',
-  PlaybackPhase.ready => '就绪',
-  PlaybackPhase.playing => '播放中',
-  PlaybackPhase.paused => '已暂停',
-  PlaybackPhase.buffering => '缓冲中',
-  PlaybackPhase.ended => '已结束',
-  PlaybackPhase.failed => '播放失败',
-  PlaybackPhase.disposed => '已关闭',
+String _phase(AppLocalizations l10n, PlaybackPhase phase) => switch (phase) {
+  PlaybackPhase.idle => l10n.playbackPhaseIdle,
+  PlaybackPhase.opening => l10n.playbackPhaseOpening,
+  PlaybackPhase.ready => l10n.playbackPhaseReady,
+  PlaybackPhase.playing => l10n.playbackPhasePlaying,
+  PlaybackPhase.paused => l10n.playbackPhasePaused,
+  PlaybackPhase.buffering => l10n.playbackPhaseBuffering,
+  PlaybackPhase.ended => l10n.playbackPhaseEnded,
+  PlaybackPhase.failed => l10n.playbackPhaseFailed,
+  PlaybackPhase.disposed => l10n.playbackPhaseClosed,
 };

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/external_links.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/video_access_badge.dart';
 
@@ -15,11 +16,12 @@ class VideoAccessNotice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final access = video.access;
     if (access.kind == VideoAccessKind.normal) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final text = access.canWatch == true
-        ? '当前账号已取得观看权限，播放内容以服务端返回为准。'
+        ? l10n.videoAccessGranted
         : access.kind == VideoAccessKind.chargingExclusive
-        ? '完整观看需要开通 UP 主指定的充电档位。已开通请登录对应账号；开通或试看可前往官网。'
-        : '完整观看需要购买。已购买请登录对应账号；购买或试看可前往官网。';
+        ? l10n.videoAccessCharging
+        : l10n.videoAccessPurchase;
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(10),
@@ -39,17 +41,19 @@ class VideoAccessNotice extends ConsumerWidget {
               TextButton.icon(
                 key: const ValueKey('video-access-official'),
                 icon: const Icon(Icons.open_in_new, size: 16),
-                label: const Text('前往哔哩哔哩'),
+                label: Text(l10n.videoGoToBilibili),
                 onPressed: () async {
                   try {
                     final opened = await ref.read(externalLinkOpenerProvider)(
                       Uri.https('www.bilibili.com', '/video/${video.id.value}'),
                     );
                     if (!opened && context.mounted) {
-                      showAppNotice(context, '无法打开官方页面');
+                      showAppNotice(context, l10n.videoOpenOfficialFailed);
                     }
                   } on Exception {
-                    if (context.mounted) showAppNotice(context, '无法打开官方页面');
+                    if (context.mounted) {
+                      showAppNotice(context, l10n.videoOpenOfficialFailed);
+                    }
                   }
                 },
               ),

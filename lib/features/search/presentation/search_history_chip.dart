@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
+
 final class SearchHistoryChip extends StatefulWidget {
   const SearchHistoryChip({
     super.key,
@@ -67,10 +69,10 @@ final class _SearchHistoryChipState extends State<SearchHistoryChip> {
                     top: 0,
                     right: 0,
                     child: Tooltip(
-                      message: '删除历史记录：${widget.query}',
+                      message: context.l10n.searchHistoryDelete(widget.query),
                       child: Semantics(
                         button: true,
-                        label: '删除历史记录：${widget.query}',
+                        label: context.l10n.searchHistoryDelete(widget.query),
                         child: SizedBox.square(
                           dimension: 24,
                           child: Center(

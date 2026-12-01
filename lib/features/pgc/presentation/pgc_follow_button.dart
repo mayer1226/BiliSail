@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../application/pgc_follow_controller.dart';
 import '../domain/pgc_repository.dart';
+import '../../../l10n/l10n.dart';
 
 final class PgcFollowButton extends ConsumerWidget {
   const PgcFollowButton({
@@ -23,18 +24,19 @@ final class PgcFollowButton extends ConsumerWidget {
     final state = ref.watch(provider);
     final colors = Theme.of(context).colorScheme;
     final drama = const {2, 3, 5, 7}.contains(seasonType);
-    final action = drama ? '追剧' : '追番';
+    final l10n = context.l10n;
+    final action = drama ? l10n.browseFollowDrama : l10n.browseFollowAnime;
     final followed = state.followed == true;
     final needsRefresh = state.signedIn && state.followed == null;
     final pending = state.loading || state.busy;
     final label = pending
         ? state.busy
-              ? '处理中'
-              : '加载中'
+              ? l10n.browseProcessing
+              : l10n.browseLoading
         : needsRefresh
-        ? '刷新状态'
+        ? l10n.browseRefreshStatus
         : followed
-        ? '已$action'
+        ? (drama ? l10n.browsePgcFollowedDrama : l10n.browsePgcFollowedAnime)
         : action;
     final muted = followed || needsRefresh;
     return Column(
@@ -43,11 +45,17 @@ final class PgcFollowButton extends ConsumerWidget {
       children: [
         Tooltip(
           message: !state.signedIn
-              ? '登录后$action'
+              ? (drama
+                    ? l10n.browsePgcSignInToFollowDrama
+                    : l10n.browsePgcSignInToFollowAnime)
               : needsRefresh
-              ? '刷新$action状态'
+              ? (drama
+                    ? l10n.browsePgcRefreshFollowDrama
+                    : l10n.browsePgcRefreshFollowAnime)
               : followed
-              ? '取消$action'
+              ? (drama
+                    ? l10n.browsePgcUnfollowDrama
+                    : l10n.browsePgcUnfollowAnime)
               : action,
           child: TextButton.icon(
             key: const ValueKey('pgc-follow-button'),
@@ -66,7 +74,12 @@ final class PgcFollowButton extends ConsumerWidget {
                       if (onLogin case final login?) {
                         login();
                       } else {
-                        showAppNotice(context, '请先登录后再$action');
+                        showAppNotice(
+                          context,
+                          drama
+                              ? l10n.browsePgcFollowLoginDrama
+                              : l10n.browsePgcFollowLogin,
+                        );
                       }
                       return;
                     }

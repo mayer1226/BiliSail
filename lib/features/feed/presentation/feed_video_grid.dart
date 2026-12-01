@@ -23,6 +23,7 @@ import '../../../shared/ui/workspace_link.dart';
 import '../application/feed_controller.dart';
 import '../application/recommendation_publication_time.dart';
 import '../domain/home_channel.dart';
+import '../../../l10n/l10n.dart';
 
 /// The grid observes list membership; each mounted card owns its feedback view.
 final class FeedVideoGrid extends ConsumerWidget {
@@ -77,7 +78,7 @@ final class FeedVideoGrid extends ConsumerWidget {
     return SliverMainAxisGroup(
       slivers: [
         if (boundary > 0) _grid(0, boundary, reporting),
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Row(
@@ -85,7 +86,7 @@ final class FeedVideoGrid extends ConsumerWidget {
                 Expanded(child: Divider()),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('上次看到这里'),
+                  child: Text(context.l10n.browseLastSeenHere),
                 ),
                 Expanded(child: Divider()),
               ],
@@ -216,7 +217,7 @@ final class _FeedVideoCardState extends ConsumerState<_FeedVideoCard> {
     }
     if (WorkspaceLinkScope.openingInBackground) return;
     if (url == null) {
-      showAppNotice(context, '暂不支持打开此推荐类型');
+      showAppNotice(context, context.l10n.browseRecommendationTypeUnsupported);
       return;
     }
     var opened = false;
@@ -225,7 +226,9 @@ final class _FeedVideoCardState extends ConsumerState<_FeedVideoCard> {
     } on PlatformException {
       opened = false;
     }
-    if (mounted && !opened) showAppNotice(context, '无法打开此推荐，请稍后重试');
+    if (mounted && !opened) {
+      showAppNotice(context, context.l10n.browseCannotOpenRecommendation);
+    }
   }
 
   @override

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_all/webview_all.dart';
 
 import '../../domain/request_cancellation.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/current_l10n.dart';
 import '../../shared/ui/app_dialog.dart';
 import '../presentation/app_input_host.dart';
 import 'passport_captcha_page.dart';
@@ -87,11 +89,11 @@ class _CaptchaDialogState extends State<_CaptchaDialog> {
       });
     });
     _timeout = Timer(const Duration(minutes: 3), () {
-      _failPage('验证已超时，请关闭后重试');
+      _failPage(CurrentL10n.value.miscCaptchaExpired);
     });
     _loadTimeout = Timer(
       const Duration(seconds: 30),
-      () => _failPage('验证码加载超时，请关闭后重试'),
+      () => _failPage(CurrentL10n.value.miscCaptchaLoadTimeout),
     );
     _initialization = _initialize();
     unawaited(_initialization);
@@ -130,7 +132,7 @@ class _CaptchaDialogState extends State<_CaptchaDialog> {
           },
           onWebResourceError: (error) {
             if (error.isForMainFrame != false) {
-              _failPage('无法加载人机验证，请关闭后重试');
+              _failPage(CurrentL10n.value.miscCaptchaLoadFailed);
             }
           },
         ),
@@ -139,7 +141,7 @@ class _CaptchaDialogState extends State<_CaptchaDialog> {
       setState(() => _controller = controller);
       await controller.loadHtmlString(html);
     } catch (_) {
-      _failPage('无法加载人机验证，请关闭后重试');
+      _failPage(CurrentL10n.value.miscCaptchaLoadFailed);
     }
   }
 
@@ -189,7 +191,7 @@ class _CaptchaDialogState extends State<_CaptchaDialog> {
             Row(
               children: [
                 const SizedBox(width: 16),
-                const Expanded(child: Text('安全验证')),
+                Expanded(child: Text(context.l10n.miscCaptchaTitle)),
                 if (_loading && _error == null)
                   const SizedBox(
                     width: 16,
@@ -197,7 +199,7 @@ class _CaptchaDialogState extends State<_CaptchaDialog> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                 IconButton(
-                  tooltip: '关闭安全验证',
+                  tooltip: context.l10n.miscCaptchaClose,
                   icon: const Icon(Icons.close),
                   onPressed: () => Navigator.pop(context),
                 ),

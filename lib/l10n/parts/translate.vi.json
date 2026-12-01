@@ -1,0 +1,4 @@
+{
+  "translateContentTitle": "Dịch tiêu đề video",
+  "translateContentDescription": "Dịch tiêu đề video tiếng Trung sang ngôn ngữ của ứng dụng khi chúng hiện trên màn hình. Văn bản được gửi đến Google Dịch, kết quả được lưu tạm trong phiên này và nếu dịch lỗi thì giữ nguyên tiêu đề gốc. Mặc định tắt."
+}

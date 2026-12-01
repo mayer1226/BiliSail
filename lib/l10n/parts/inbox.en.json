@@ -1,0 +1,665 @@
+{
+  "downloadErrIndexInitFailed": "Couldn't initialize the download index",
+  "downloadErrFolderPickerUnavailable": "Folder selection is unavailable",
+  "downloadErrServiceNotInitialized": "The download service isn't ready yet",
+  "downloadErrOfflineNotFound": "This offline download doesn't exist",
+  "downloadErrPublicLocationUnavailable": "The public download location is unavailable. Re-authorize it or connect the storage device.",
+  "downloadErrFolderInfoInvalid": "Invalid folder information",
+  "downloadErrFolderUnreadable": "Couldn't read the folder",
+  "downloadErrPickPublicLocationFirst": "Choose a public download location first",
+  "downloadErrSaveCancelled": "Saving was cancelled",
+  "downloadErrBackgroundUnavailable": "The background download service is unavailable",
+  "downloadErrBackgroundNotAllowed": "Background downloads aren't allowed by the system. Return to the app and try again.",
+  "downloadErrBackgroundResponseInvalid": "Invalid background download response",
+  "downloadErrCancelled": "Download cancelled",
+  "downloadErrBackgroundTempUnavailable": "The temporary file for the background download is unavailable",
+  "downloadErrBackgroundRequestInvalid": "Invalid background download request or response",
+  "downloadMuxCancelled": "Merge cancelled",
+  "downloadMuxTimeout": "Merge timed out. Please try again.",
+  "downloadMuxUnavailable": "Audio and video can't be merged right now",
+  "downloadMuxInputInvalid": "The audio/video format isn't supported or the file is incomplete",
+  "downloadMuxVerificationFailed": "Merged file verification failed. The separate tracks were kept.",
+  "downloadMuxWriteFailed": "Couldn't write the merged file. Check the remaining storage space.",
+  "downloadMuxFailed": "Merge failed. The separate tracks were kept; you can retry.",
+  "downloadErrNoMediaUrl": "No media download URL is available",
+  "downloadErrTimeLimit": "The download exceeded the time limit",
+  "downloadErrMediaUrlExpired": "The media URL has expired (HTTP {status})",
+  "@downloadErrMediaUrlExpired": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadErrMediaDownloadHttp": "Media download failed (HTTP {status})",
+  "@downloadErrMediaDownloadHttp": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadErrResumeRangeInvalid": "Invalid media resume range",
+  "downloadErrResponseLengthMissing": "The media response has no valid length",
+  "downloadErrResponseLengthMismatch": "The media response length doesn't match",
+  "downloadErrResponseTooLong": "The media response exceeded its declared length",
+  "downloadErrResponseEndedEarly": "The media response ended early",
+  "downloadErrSegmentValidatorMissing": "The media segment response has no resume validator",
+  "downloadErrMediaTimeout": "Media download timed out",
+  "downloadErrConnectionInterrupted": "The media connection was interrupted",
+  "downloadErrConnectionFailed": "The media connection failed",
+  "downloadErrMediaDownloadFailed": "Media download failed",
+  "downloadErrExtrasTooLarge": "Offline extras exceed the size limit",
+  "downloadErrOfflineVideoUnreadable": "The offline video file is missing or unreadable",
+  "downloadErrOfflineAudioUnreadable": "The offline audio file is missing or unreadable",
+  "downloadErrAppDirUnavailable": "The app download folder is missing or inaccessible",
+  "downloadErrDirCreateFailed": "Couldn't access or create the download folder",
+  "downloadErrDirUnavailable": "The download folder is missing or inaccessible",
+  "downloadErrMediaLengthIncomplete": "The media file length is incomplete",
+  "downloadErrPreviewOnly": "This account can only play preview clips and can't download the full episode",
+  "downloadErrNoAudioTrack": "No audio track is available to download",
+  "downloadErrQualityUnavailable": "The selected quality or video codec is currently unavailable",
+  "downloadWarnCoverInfoFailed": "Couldn't get cover info: {reason}",
+  "@downloadWarnCoverInfoFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadWarnCoverSaveFailed": "Couldn't save the cover: {reason}",
+  "@downloadWarnCoverSaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadWarnSubtitleTracksCapped": "More than 16 subtitle tracks; only the first 16 were saved",
+  "downloadWarnSubtitleTooLarge": "Subtitle content exceeds the offline limit; skipped \"{label}\"",
+  "@downloadWarnSubtitleTooLarge": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadWarnSubtitleSaveFailed": "Couldn't save subtitle \"{label}\": {reason}",
+  "@downloadWarnSubtitleSaveFailed": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadWarnSubtitleListFailed": "Couldn't get the subtitle list: {reason}",
+  "@downloadWarnSubtitleListFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadWarnDanmakuSegmentsCapped": "Danmaku spans more than 120 segments; only the first 120 were saved",
+  "downloadWarnDanmakuSegmentTooMany": "Danmaku segment {segment} has more than 6000 entries; only the first 6000 were saved",
+  "@downloadWarnDanmakuSegmentTooMany": {
+    "placeholders": {
+      "segment": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadWarnDanmakuLongSkipped": "Danmaku segment {segment} has overly long entries; they were skipped",
+  "@downloadWarnDanmakuLongSkipped": {
+    "placeholders": {
+      "segment": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadWarnDanmakuCapacity": "Danmaku exceeds the offline storage limit; the rest weren't saved",
+  "downloadWarnDanmakuCapped": "More than 60000 danmaku; only the first 60000 were saved",
+  "downloadWarnDanmakuSegmentFailed": "Couldn't get danmaku segment {segment}: {reason}",
+  "@downloadWarnDanmakuSegmentFailed": {
+    "placeholders": {
+      "segment": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadErrContentFormat": "Network or content format error",
+  "downloadErrCoverUrlInvalid": "Invalid cover URL",
+  "downloadErrCoverResponseInvalid": "The cover response is invalid or larger than 4 MiB",
+  "downloadErrCoverTooLarge": "The cover is larger than 4 MiB",
+  "downloadErrCoverTimeout": "Reading the cover timed out",
+  "downloadErrCoverRedirects": "Too many cover redirects",
+  "downloadErrPublicOpenUnsupported": "This platform can't open this public download",
+  "downloadErrOfflineFileUnreadable": "The offline file is missing or unreadable",
+  "downloadErrOfflineDirUnavailable": "The offline folder is unavailable",
+  "downloadErrServiceClosed": "The download service has been closed",
+  "downloadErrMergeUnavailableChooseSeparate": "Audio and video can't be merged right now. Choose to save separate tracks.",
+  "downloadErrQueueLimit": "The download queue keeps at most 500 items",
+  "downloadErrTrackUnavailable": "The selected quality or audio/video tracks are unavailable",
+  "downloadErrRefreshedTrackUnavailable": "The selected tracks are unavailable after refresh",
+  "downloadErrIndexWriteFailed": "Couldn't write the download index",
+  "downloadErrFileIoFailed": "Couldn't read or write the offline file",
+  "downloadErrGeneric": "Download failed. Please try again.",
+  "downloadErrMediaFileUnreadable": "The media file is missing or unreadable",
+  "downloadWarnExtrasFailedWith": "Couldn't download extras: {reason}",
+  "@downloadWarnExtrasFailedWith": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadWarnExtrasFailed": "Couldn't download extras",
+  "downloadErrPublicDeleteUnsupported": "This platform can't delete this public download",
+  "downloadErrIndexSwitchFailed": "Couldn't switch the download index",
+  "downloadErrAccountSwitched": "The account has changed",
+  "downloadFolderAccessRequired": "File access permission is required to choose and save downloads. Allow access and try again.",
+  "downloadFolderReadFailed": "Couldn't read the folder. Please try again.",
+  "downloadFolderSaveFailed": "Couldn't save to this folder. Please try again.",
+  "downloadFolderDialogTitle": "Choose Download Folder",
+  "downloadFolderParent": "Up one level",
+  "downloadFolderChooseLocation": "Choose a storage location",
+  "downloadFolderReauthorize": "Re-authorize",
+  "downloadFolderReload": "Reload",
+  "downloadFolderNoStorage": "No storage device available",
+  "downloadFolderEmpty": "This folder has no subfolders",
+  "downloadFolderTruncated": "Too many subfolders; showing only the first 2000.",
+  "downloadFolderAffectsNewOnly": "Only affects tasks added afterwards.",
+  "downloadFolderChooseThis": "Choose This Folder",
+  "downloadDialogNoVideoTrack": "This episode has no video track available to download",
+  "downloadDialogNoAudioTrack": "This episode has no audio track available to download",
+  "downloadDialogOptionsFailed": "Couldn't load download options. Please try again.",
+  "downloadDialogAccountChanged": "The account has changed. Reopen the download dialog.",
+  "downloadDialogAdded": "Added {count} download tasks",
+  "@downloadDialogAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadDialogAddFailed": "Couldn't add the tasks. Please try again.",
+  "downloadDialogTitle": "Download Video",
+  "downloadDialogSelectHint": "Choose parts or episodes · {selected} / {total} selected",
+  "@downloadDialogSelectHint": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadDialogSelectAll": "Select All",
+  "downloadDialogClear": "Clear",
+  "downloadEpisodeNumber": "Episode {number}",
+  "@downloadEpisodeNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadDialogNotDownloadable": "Not downloadable",
+  "downloadDialogLoadingOptions": "Loading available video and audio qualities…",
+  "downloadDialogQuality": "Video Quality",
+  "downloadDialogCodec": "Video Codec",
+  "downloadDialogAudioQuality": "Audio Quality",
+  "downloadDialogAudioFallbackHint": "If another episode lacks the selected audio quality, an available tier is chosen automatically",
+  "downloadDialogOutput": "Save Format",
+  "downloadDialogMergeHint": "Keeps the original quality; subtitles and danmaku are saved separately",
+  "downloadDialogMergeUnavailableHint": "Merging isn't available right now; save as separate tracks",
+  "downloadDialogSaveDanmaku": "Save Danmaku",
+  "downloadDialogSaveSubtitles": "Save Subtitles",
+  "downloadDialogReloadOptions": "Reload Download Options",
+  "downloadDialogAdding": "Adding…",
+  "downloadDialogStart": "Start Download",
+  "downloadOutputSeparate": "Separate audio/video tracks",
+  "downloadOutputMp4": "Merge to MP4",
+  "downloadOutputMkv": "Merge to MKV",
+  "downloadCategoryAll": "All",
+  "downloadCategoryVideo": "Video",
+  "downloadCategoryBangumi": "Anime",
+  "downloadCategoryGuochuang": "Chinese Animation",
+  "downloadCategoryCinema": "Movies & Series",
+  "downloadGroupSeason": "This Season",
+  "downloadGroupCollection": "Video Collection",
+  "downloadGroupVideo": "Video Parts",
+  "downloadCountEpisodes": "{count} episodes",
+  "@downloadCountEpisodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadCountCollection": "{posts} videos · {parts} P",
+  "@downloadCountCollection": {
+    "placeholders": {
+      "posts": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadCountParts": "{count} P",
+  "@downloadCountParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadCountOneVideo": "1 video",
+  "downloadDolbyVision": "Dolby Vision",
+  "downloadQuality1080p60": "1080P 60 fps",
+  "downloadQuality720p60": "720P 60 fps",
+  "downloadQualityFallback": "Quality {quality}",
+  "@downloadQualityFallback": {
+    "placeholders": {
+      "quality": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadNoticeFailed": "Operation failed. Please try again.",
+  "downloadScreenRefresh": "Refresh downloads",
+  "downloadScreenSettings": "Download Settings",
+  "downloadTabCompleted": "Completed",
+  "downloadTabQueue": "Queue",
+  "downloadSearchHint": "Search titles or episodes",
+  "downloadPauseAll": "Pause All",
+  "downloadResumeAll": "Resume All",
+  "downloadEmptyNoMatch": "No matching download tasks",
+  "downloadEmptyNoCompleted": "No completed downloads yet",
+  "downloadEmptyNoCompletedCategory": "No completed {category} downloads yet",
+  "@downloadEmptyNoCompletedCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadEmptyNone": "No download tasks yet",
+  "downloadTransferred": "Transferred {bytes}",
+  "@downloadTransferred": {
+    "placeholders": {
+      "bytes": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadStatusQueued": "Waiting",
+  "downloadStatusResolving": "Resolving",
+  "downloadStatusDownloading": "Downloading",
+  "downloadStatusVerifying": "Saving",
+  "downloadStatusMuxing": "Merging",
+  "downloadStatusPaused": "Paused",
+  "downloadStatusFailed": "Failed",
+  "downloadStatusCompleted": "Completed",
+  "downloadActionPlay": "Play",
+  "downloadActionPause": "Pause",
+  "downloadActionRetry": "Retry",
+  "downloadActionResume": "Resume",
+  "downloadActionOpenFolder": "Open Folder",
+  "downloadActionDeleteTask": "Delete Task",
+  "downloadWarningPrefix": "Note: {warning}",
+  "@downloadWarningPrefix": {
+    "placeholders": {
+      "warning": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadDeleteTitle": "Delete Download Task",
+  "downloadDeleteFilesToo": "Also delete downloaded files",
+  "downloadSettingsAbsolutePath": "Enter an absolute path",
+  "downloadSettingsSaveFailed": "Couldn't save. Please try again.",
+  "downloadSettingsConcurrency": "Simultaneous downloads",
+  "downloadSettingsPublicLocation": "Public download location (changes only affect new tasks)",
+  "downloadSettingsDefaultLocationHint": "Downloads are saved by default in the offline folder of the app documents directory. Folder changes only affect tasks added afterwards.",
+  "downloadSettingsCustomDirectory": "Custom download folder",
+  "downloadSettingsCustomDirectoryHint": "Leave empty to use the default folder",
+  "downloadSettingsSaving": "Saving…",
+  "downloadSettingsSave": "Save",
+  "downloadLocalLabel": "Local",
+  "downloadSummaryCollapse": "Collapse description",
+  "downloadSummaryExpand": "Expand description",
+  "downloadOfflineExtrasWarning": "Offline extras note: {warning}",
+  "@downloadOfflineExtrasWarning": {
+    "placeholders": {
+      "warning": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadUnsectioned": "Uncategorized",
+  "downloadBackToDownloads": "Back to Downloads",
+  "downloadAllDownloads": "All Downloads",
+  "downloadGroupDownloaded": "Downloaded {count}",
+  "@downloadGroupDownloaded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadGroupDownloadedWithTitle": "{title} · Downloaded {count}",
+  "@downloadGroupDownloadedWithTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadNowPlaying": "Now playing",
+  "downloadLocalVersionsTooltip": "{count} local versions",
+  "@downloadLocalVersionsTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadVersionsCount": "{count} versions",
+  "@downloadVersionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadLocalFileUnavailable": "The local file is unavailable",
+  "downloadOpeningLocal": "Opening the local file…",
+  "downloadOfflineUnavailable": "This offline download is no longer available. It may have been deleted or the account switched.",
+  "downloadInfoCollapse": "Collapse offline info",
+  "downloadInfoExpand": "Expand offline info",
+  "inboxErrWriteUncertainRetry": "The result of the action hasn't been confirmed. Refresh to check before deciding whether to retry.",
+  "inboxErrWriteIncomplete": "The action didn't complete. Refresh to check, then try again.",
+  "inboxErrCenterLoadFailed": "Couldn't load message features. Please try again.",
+  "inboxSettingsSaved": "Settings saved",
+  "inboxWordInvalid": "Enter a unique blocked word of up to {length} characters; at most {limit} words are allowed",
+  "@inboxWordInvalid": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxWordAdded": "Blocked word added",
+  "inboxWordRemoved": "Blocked word deleted",
+  "inboxBlacklistRemoved": "Removed from the blocklist",
+  "inboxContentPushSaved": "Content push settings saved",
+  "inboxBlacklistAdded": "Added to the blocklist",
+  "inboxReportSubmitted": "Report submitted",
+  "inboxMarkReadAll": "Marked {count} loaded private conversations as read",
+  "@inboxMarkReadAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxMarkReadPartialUncertain": "Confirmed {acknowledged}/{requested} conversations as read and stopped further actions. The result of the last action hasn't been confirmed; refresh to check.",
+  "@inboxMarkReadPartialUncertain": {
+    "placeholders": {
+      "acknowledged": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxMarkReadPartial": "Confirmed {acknowledged}/{requested} conversations as read and stopped further actions. Refresh to check before continuing.",
+  "@inboxMarkReadPartial": {
+    "placeholders": {
+      "acknowledged": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxClearAll": "Removed {count} confirmed conversations",
+  "@inboxClearAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxClearPartialUncertain": "Confirmed removal of {removed}/{requested} conversations and stopped further actions. The result of the last action hasn't been confirmed; refresh to check.",
+  "@inboxClearPartialUncertain": {
+    "placeholders": {
+      "removed": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxClearPartial": "Confirmed removal of {removed}/{requested} conversations and stopped further actions. Refresh to check before continuing.",
+  "@inboxClearPartial": {
+    "placeholders": {
+      "removed": {
+        "type": "int"
+      },
+      "requested": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxErrLoadFailed": "Couldn't load messages. Please try again.",
+  "inboxErrWriteIncompleteRetry": "The action didn't complete. Refresh to check before trying again.",
+  "inboxUserFallback": "User {id}",
+  "@inboxUserFallback": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxEmotesEmpty": "No emotes available",
+  "inboxMessageLengthInvalid": "Enter a message of 1–1000 characters",
+  "inboxConversationRemoved": "Conversation removed",
+  "inboxConversationPinned": "Conversation pinned",
+  "inboxConversationUnpinned": "Unpinned",
+  "inboxMuteOn": "Do Not Disturb turned on",
+  "inboxMuteOff": "Do Not Disturb turned off",
+  "inboxSent": "Sent",
+  "inboxMarkedRead": "Marked as read",
+  "inboxErrLoginToManage": "Log in to manage messages",
+  "inboxErrChatSettingsUnsupported": "Chat settings aren't supported for this conversation",
+  "inboxErrLoginToView": "Log in to view your messages",
+  "inboxErrMessageInaccessible": "This message is inaccessible, or the account can't perform this action right now",
+  "inboxErrSendUnsupported": "Sending isn't supported for this conversation",
+  "inboxErrManageUnsupported": "Managing isn't supported for this conversation",
+  "inboxComposerImageReadFailed": "Couldn't read the image. Please choose it again.",
+  "inboxComposerTooLong": "Private messages can be at most 1000 characters",
+  "inboxEmotesTitle": "Message Emotes",
+  "inboxPickImageTooltip": "Choose an image to send",
+  "inboxImageSendSeparately": "The image will be sent separately",
+  "inboxImageRemove": "Remove Image",
+  "inboxImageSend": "Send Image",
+  "inboxComposerHint": "Type a private message",
+  "inboxSending": "Sending",
+  "inboxSend": "Send",
+  "inboxImageNoPreview": "No preview",
+  "inboxEmotesDialogEmpty": "No message emotes available",
+  "inboxVoiceMessage": "Voice message",
+  "inboxVoiceSeconds": "Voice {seconds} s",
+  "@inboxVoiceSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxViewPrivateImage": "View private message image",
+  "inboxViewMessageImage": "View message image",
+  "inboxViewDetails": "View Details",
+  "inboxViewSharedContent": "View Shared Content",
+  "inboxViewContent": "View Content",
+  "inboxImageLoadFailed": "The image can't be loaded right now",
+  "inboxReplyTo": "Reply to @{author}",
+  "@inboxReplyTo": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxReplyClose": "Close reply",
+  "inboxReplyViewOriginal": "View Original Video or Content",
+  "inboxSectionPrivate": "Private Messages",
+  "inboxSectionReplies": "Replies to Me",
+  "inboxSectionMentions": "@Me",
+  "inboxSectionLikes": "Likes Received",
+  "inboxSectionSystem": "System Notifications",
+  "inboxSettingNotification": "Message notifications",
+  "inboxSettingReceiveUnfollowed": "Receive messages from people I don't follow",
+  "inboxSettingFoldUnfollowed": "Fold messages from people I don't follow",
+  "inboxSettingReply": "Reply notifications",
+  "inboxSettingMention": "@Me notifications",
+  "inboxSettingLike": "Like notifications",
+  "inboxSettingSmartIntercept": "Smart private message filtering",
+  "inboxOptionOn": "On",
+  "inboxOptionOff": "Off",
+  "inboxOptionEveryone": "Everyone",
+  "inboxOptionFollowing": "People I follow",
+  "inboxOptionNone": "Don't receive",
+  "inboxPeopleFans": "New Followers",
+  "inboxReadAllTooltip": "Mark loaded private messages as read",
+  "inboxReadAllNone": "No unread conversations to confirm among the loaded private messages",
+  "inboxReadAllConfirmTitle": "Mark loaded private messages as read?",
+  "inboxReadAllConfirmBody": "This confirms the last known message of {count} loaded conversations. New messages that haven't loaded and other message categories aren't included.",
+  "@inboxReadAllConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxMoreTooltip": "More message actions",
+  "inboxMenuSettings": "Message Settings",
+  "inboxMenuContacts": "Contacts",
+  "inboxMenuUpAssistant": "Uploader Assistant",
+  "inboxMenuFanGroups": "Fan Group Assistant",
+  "inboxMenuReload": "Reload Messages",
+  "inboxMenuClear": "Clear Loaded Private Conversations",
+  "inboxClearNone": "Load the conversations to remove in the private message list first",
+  "inboxClearConfirmTitle": "Clear loaded private conversations?",
+  "inboxClearConfirmBody": "This removes {count} loaded one-on-one conversations. Messages already sent aren't recalled, and conversations that haven't loaded aren't affected.",
+  "@inboxClearConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxChatSettingsTitle": "Chat Settings",
+  "inboxClose": "Close",
+  "inboxBlacklist": "Blocklist",
+  "inboxBlockedWords": "Blocked Words",
+  "inboxBlockedWordsTitle": "Private Message Blocked Words",
+  "inboxBlockedWordAdd": "Add a blocked word",
+  "inboxAdd": "Add",
+  "inboxBlockedWordDelete": "Delete blocked word",
+  "inboxPeopleEmpty": "No records yet",
+  "inboxUnblockConfirmTitle": "Remove from the blocklist?",
+  "inboxUnblockConfirmBody": "This user will be able to contact you according to your message settings.",
+  "inboxUnblock": "Unblock",
+  "inboxSendMessage": "Message",
+  "inboxLoadMore": "Load More",
+  "inboxAssistantsEmpty": "No conversations available for this account",
+  "inboxReload": "Reload",
+  "inboxChatPin": "Pin Conversation",
+  "inboxChatMute": "Do Not Disturb",
+  "inboxChatContentPush": "Receive content pushes",
+  "inboxChatBlock": "Add to Blocklist",
+  "inboxBlockConfirmTitle": "Add to the blocklist?",
+  "inboxBlockConfirmBody": "This unfollows the user and removes collection subscriptions, and restricts the user from interacting with you or viewing your space.",
+  "inboxChatMarkRead": "Mark as Read",
+  "inboxChatReload": "Reload Conversation",
+  "inboxChatReport": "Report Conversation",
+  "inboxChatRemove": "Remove This Conversation",
+  "inboxChatRemoveSubtitle": "Removes it from the list; sent messages aren't recalled",
+  "inboxChatRemoveConfirmTitle": "Remove this conversation?",
+  "inboxChatRemoveConfirmBody": "Messages already sent aren't recalled.",
+  "inboxReportReasonPorn": "Pornographic or vulgar",
+  "inboxReportReasonPolitical": "Politically sensitive",
+  "inboxReportReasonIllegal": "Illegal or harmful",
+  "inboxReportReasonSpam": "Ads or harassment",
+  "inboxReportReasonAbuse": "Personal attacks",
+  "inboxReportReasonFraud": "Fraud",
+  "inboxReportReasonOther": "Other",
+  "inboxReportDetails": "Additional details",
+  "inboxReportOtherRequired": "Add details when choosing Other",
+  "inboxReportSubmit": "Submit Report",
+  "inboxRetry": "Retry",
+  "inboxConfirm": "Confirm",
+  "inboxMyMessages": "My Messages",
+  "inboxLogin": "Log In",
+  "inboxSelectConversation": "Select a conversation to view messages",
+  "inboxTabReplies": "Replies",
+  "inboxTabMentions": "Mine",
+  "inboxTabMentionsShort": "@Me",
+  "inboxBackToHome": "Back to messages home",
+  "inboxEmpty": "No messages yet",
+  "inboxNoMatches": "No matches among the loaded conversations",
+  "inboxSearchClose": "Close conversation search",
+  "inboxSearch": "Search conversations",
+  "inboxUnread": "Unread",
+  "inboxSearchHint": "Search loaded conversations",
+  "inboxConvPin": "Pin Conversation",
+  "inboxConvUnpin": "Unpin",
+  "inboxConvMute": "Do Not Disturb",
+  "inboxConvUnmute": "Turn off Do Not Disturb",
+  "inboxConvRemove": "Remove Conversation",
+  "inboxConvRemoveTitle": "Remove conversation?",
+  "inboxConvRemoveBody": "This removes “{title}” from the conversation list. Messages already sent aren't recalled.",
+  "@inboxConvRemoveBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxConvRemoveConfirm": "Remove",
+  "inboxConvPinnedTooltip": "Pinned",
+  "inboxConvMutedTooltip": "Do Not Disturb",
+  "inboxConvManage": "Manage conversation",
+  "inboxNotificationReply": "Reply",
+  "inboxViewOriginal": "View Original",
+  "inboxEndSystem": "Showing the latest 20 system notifications. Open the official messages page for more",
+  "inboxEndLoaded500": "500 messages loaded",
+  "inboxEndNoMore": "No more messages",
+  "inboxBackToList": "Back to conversation list",
+  "inboxViewOnly": "This conversation is view-only",
+  "inboxThreadEmpty": "No messages in this conversation",
+  "inboxMe": "Me",
+  "inboxLoadEarlier": "Load earlier messages",
+  "inboxEndNoEarlier": "No earlier messages"
+}

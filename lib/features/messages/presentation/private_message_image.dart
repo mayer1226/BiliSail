@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/image_viewer.dart';
 
 /// Private media uses credential-free memory decoding and never the disk cache.
@@ -13,13 +14,13 @@ class PrivateMessageImage extends StatefulWidget {
     this.preview = true,
     this.compact = false,
     this.fallbackText,
-    this.label = '查看消息图片',
+    this.label,
   });
   final Uri url;
   final double? aspectRatio, width, height;
   final bool preview, compact;
   final String? fallbackText;
-  final String label;
+  final String? label;
 
   @override
   State<PrivateMessageImage> createState() => _PrivateMessageImageState();
@@ -63,6 +64,7 @@ class _PrivateMessageImageState extends State<PrivateMessageImage> {
   @override
   Widget build(BuildContext context) {
     final ratio = widget.aspectRatio;
+    final label = widget.label ?? context.l10n.inboxViewMessageImage;
     final image = Image(
       image: _previewImage,
       width: widget.compact ? 26 : widget.width ?? 280,
@@ -75,16 +77,19 @@ class _PrivateMessageImageState extends State<PrivateMessageImage> {
       fit: BoxFit.contain,
       errorBuilder: (_, _, _) => widget.compact
           ? Text(
-              widget.fallbackText ?? widget.label,
+              widget.fallbackText ?? label,
               style: Theme.of(context).textTheme.bodySmall,
             )
-          : const Padding(padding: EdgeInsets.all(12), child: Text('图片暂时无法加载')),
+          : Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(context.l10n.inboxImageLoadFailed),
+            ),
     );
     if (!widget.preview) return image;
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: widget.label,
+      label: label,
       button: true,
       child: InkWell(
         onTap: () => showImageViewer(context, [widget.url], 0),

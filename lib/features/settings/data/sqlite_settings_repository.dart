@@ -173,6 +173,7 @@ class SqliteSettingsRepository implements SettingsRepository {
               .where((item) => item.name == decoded['language'])
               .firstOrNull ??
           AppLanguagePreference.system,
+      translateContent: boolean('translateContent', false),
       orientation:
           AppOrientationPreference.values
               .where((item) => item.name == decoded['orientation'])
@@ -442,6 +443,7 @@ class SqliteSettingsRepository implements SettingsRepository {
         'shortcuts': value.shortcuts.toJson(),
         'theme': value.theme.name,
         'language': value.language.name,
+        'translateContent': value.translateContent,
         'orientation': value.orientation.name,
         'font': value.font.name,
         'interfaceScalePercent': value.interfaceScale.percent,

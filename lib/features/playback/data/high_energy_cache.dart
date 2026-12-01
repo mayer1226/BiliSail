@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/high_energy_trend.dart';
 
@@ -22,7 +23,10 @@ final class HighEnergyCache {
     Future<HighEnergyTrend?> Function(RequestCancellation) read,
   ) async {
     if (consumer.isCancelled) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.playbackFailRequestCancelled,
+      );
     }
     if (_lifetime == null || _lifetime!.isCancelled) {
       final lifetime = RequestCancellation();
@@ -77,14 +81,20 @@ final class HighEnergyCache {
     consumer.onCancel(() {
       if (!cancelled.isCompleted) {
         cancelled.completeError(
-          const AppFailure(AppFailureKind.cancelled, '请求已取消'),
+          AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.playbackFailRequestCancelled,
+          ),
         );
       }
     });
     try {
       final result = await Future.any([active.future, cancelled.future]);
       if (consumer.isCancelled || active.token.isCancelled) {
-        throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.playbackFailRequestCancelled,
+        );
       }
       return result;
     } finally {

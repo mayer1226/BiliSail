@@ -7,6 +7,7 @@ import '../../../domain/recommendation_settings.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
 import '../domain/feed_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 /// One bounded feed per viewing session. Positions stay stable when old cards expire.
 class FeaturedFeedController extends ChangeNotifier {
@@ -140,7 +141,9 @@ class FeaturedFeedController extends ChangeNotifier {
             hasMore = page.hasMore;
           }
           if (!page.hasMore || attempt == 1) {
-            if (replacing || page.hasMore) error = '本批没有符合条件的视频';
+            if (replacing || page.hasMore) {
+              error = CurrentL10n.value.browseFeaturedNoMatch;
+            }
             break;
           }
           continue;
@@ -169,7 +172,9 @@ class FeaturedFeedController extends ChangeNotifier {
     } on AppFailure catch (failure) {
       if (!request.isCancelled) error = failure.message;
     } catch (_) {
-      if (!request.isCancelled) error = '精选加载失败，请重试';
+      if (!request.isCancelled) {
+        error = CurrentL10n.value.browseFeaturedLoadFailed;
+      }
     } finally {
       if (identical(_request, request)) {
         _request = null;

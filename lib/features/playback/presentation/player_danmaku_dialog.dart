@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
+
 class PlayerDanmakuDialog extends StatelessWidget {
   const PlayerDanmakuDialog({
     super.key,
@@ -29,12 +31,12 @@ class PlayerDanmakuDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '发送弹幕',
+                    context.l10n.playbackSendDanmaku,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 IconButton(
-                  tooltip: '关闭发送窗口',
+                  tooltip: context.l10n.playbackCloseSendWindow,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close),
                 ),

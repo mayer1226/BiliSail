@@ -55,6 +55,19 @@ void main() {
   test(
     'language preference persists, defaults to system and recovers',
     () async {
+      expect((await repository.load()).translateContent, isFalse);
+      await repository.save(
+        (await repository.load()).copyWith(translateContent: true),
+      );
+      expect(
+        (await SqliteSettingsRepository(database).load()).translateContent,
+        isTrue,
+      );
+      await database.writeSetting(
+        'preferences.v1',
+        '{"schemaVersion":60,"translateContent":"yes"}',
+      );
+      expect((await repository.load()).translateContent, isFalse);
       expect((await repository.load()).language, AppLanguagePreference.system);
       for (final language in AppLanguagePreference.values) {
         await repository.save(

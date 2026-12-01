@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../core/storage/app_database.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/audio_quality.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
@@ -212,7 +213,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
       if (task.publicFiles.isNotEmpty) {
         await _files.ownedDirectory(task);
         if (_publicStorage == null) {
-          throw const AppFailure(AppFailureKind.storage, '当前平台不能打开此公共下载');
+          throw AppFailure(
+            AppFailureKind.storage,
+            CurrentL10n.value.downloadErrPublicOpenUnsupported,
+          );
         }
         await _publicStorage.verify(task);
         return task.copyWith(
@@ -242,7 +246,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
         if (!await _files.verifyCompleted(task)) {
           return task.copyWith(
             status: DownloadStatus.failed,
-            failure: const AppFailure(AppFailureKind.storage, '离线文件不存在或无法读取'),
+            failure: AppFailure(
+              AppFailureKind.storage,
+              CurrentL10n.value.downloadErrOfflineFileUnreadable,
+            ),
             updatedAt: _clock(),
           );
         }
@@ -272,7 +279,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
     } catch (_) {
       return task.copyWith(
         status: DownloadStatus.failed,
-        failure: const AppFailure(AppFailureKind.storage, '离线目录不可用'),
+        failure: AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.downloadErrOfflineDirUnavailable,
+        ),
         updatedAt: _clock(),
       );
     }
@@ -283,7 +293,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
   Future<void> enqueue(List<DownloadItem> items, DownloadSelection selection) {
     if (_closing || _closed) {
       return Future.error(
-        const AppFailure(AppFailureKind.cancelled, '下载服务已关闭'),
+        AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.downloadErrServiceClosed,
+        ),
       );
     }
     final scope = sources.accountScope;
@@ -320,7 +333,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
       throw ArgumentError.value(selection.quality, 'quality');
     }
     if (selection.output.isMerged && !_muxer.available) {
-      throw const AppFailure(AppFailureKind.storage, '当前无法合并音视频，请选择分轨保存');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrMergeUnavailableChooseSeparate,
+      );
     }
     final unique = <String, DownloadItem>{};
     for (final item in items) {
@@ -347,7 +363,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
         )
         .length;
     if (occupied + pending.length > 500) {
-      throw const AppFailure(AppFailureKind.storage, '下载队列最多保留 500 项');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrQueueLimit,
+      );
     }
     if (pending.isEmpty) return;
     final requestAccess = requestMergedDownloadAccess;
@@ -456,7 +475,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
       if (setBackgroundActive case final start?) {
         await (_backgroundStart ??= start(true));
         if (!_valid(id, run)) {
-          throw const AppFailure(AppFailureKind.cancelled, '下载已取消');
+          throw AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.downloadErrCancelled,
+          );
         }
       }
       var task = _tasks[id]!;
@@ -489,7 +511,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
       if (resolved.quality != task.selection.quality ||
           resolved.video.urls.isEmpty ||
           resolved.audio.urls.isEmpty) {
-        throw const AppFailure(AppFailureKind.protocol, '所选画质或音视频轨道不可用');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.downloadErrTrackUnavailable,
+        );
       }
       task = task.copyWith(duration: resolved.duration);
       task = await _resetChangedSources(task, resolved);
@@ -549,7 +574,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
           if (resolved.quality != task.selection.quality ||
               resolved.video.urls.isEmpty ||
               resolved.audio.urls.isEmpty) {
-            throw const AppFailure(AppFailureKind.protocol, '刷新后所选轨道不可用');
+            throw AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.downloadErrRefreshedTrackUnavailable,
+            );
           }
           final currentTask = _tasks[id]!;
           final changed = currentTask.tracks.any(
@@ -585,12 +613,21 @@ final class SqliteDownloadRepository implements DownloadRepository {
           (run.cancel.isCancelled ||
               error is AppFailure && error.kind == AppFailureKind.cancelled);
       final failure = _backgroundFailed.contains(id)
-          ? const AppFailure(AppFailureKind.storage, '下载索引写入失败')
+          ? AppFailure(
+              AppFailureKind.storage,
+              CurrentL10n.value.downloadErrIndexWriteFailed,
+            )
           : error is AppFailure
           ? error
           : error is FileSystemException
-          ? const AppFailure(AppFailureKind.storage, '离线文件读写失败')
-          : const AppFailure(AppFailureKind.unknown, '下载失败，请重试');
+          ? AppFailure(
+              AppFailureKind.storage,
+              CurrentL10n.value.downloadErrFileIoFailed,
+            )
+          : AppFailure(
+              AppFailureKind.unknown,
+              CurrentL10n.value.downloadErrGeneric,
+            );
       // The transfer has closed its handle before this catch completes. Use the
       // real part length, including a write interrupted between callbacks.
       final reconciled = await _reconcile(task);
@@ -621,7 +658,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
     final reusedOutput =
         task.selection.output.isMerged && await _files.verifyMerged(task);
     if (!reusedOutput && !await _verifiedTracks(task)) {
-      throw const AppFailure(AppFailureKind.storage, '媒体文件不存在或无法读取');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrMediaFileUnreadable,
+      );
     }
     if (!_valid(id, run)) return;
     var warnings = task.warnings;
@@ -638,10 +678,12 @@ final class SqliteDownloadRepository implements DownloadRepository {
         warnings = extras.warnings;
       } on AppFailure catch (error) {
         if (error.kind == AppFailureKind.cancelled || !_valid(id, run)) return;
-        warnings = ['附属内容下载失败：${error.message}'];
+        warnings = [
+          CurrentL10n.value.downloadWarnExtrasFailedWith(error.message),
+        ];
       } catch (_) {
         if (!_valid(id, run)) return;
-        warnings = ['附属内容下载失败'];
+        warnings = [CurrentL10n.value.downloadWarnExtrasFailed];
       }
     }
     if (!_valid(id, run)) return;
@@ -813,7 +855,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
       return;
     }
     _storageFault = true;
-    _failure = const AppFailure(AppFailureKind.storage, '下载索引写入失败');
+    _failure = AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.downloadErrIndexWriteFailed,
+    );
     _backgroundFailed.add(id);
     _runs[id]?.cancel.cancel();
     final task = _tasks[id];
@@ -1015,7 +1060,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
           await _files.ownedDirectory(current);
           if (current.publicDestination != null) {
             if (_publicStorage == null) {
-              throw const AppFailure(AppFailureKind.storage, '当前平台不能删除公共下载');
+              throw AppFailure(
+                AppFailureKind.storage,
+                CurrentL10n.value.downloadErrPublicDeleteUnsupported,
+              );
             }
             await _publicStorage.delete(current);
           }
@@ -1138,7 +1186,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
         await initialize();
       } catch (_) {
         _storageFault = true;
-        _failure = const AppFailure(AppFailureKind.storage, '下载索引切换失败');
+        _failure = AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.downloadErrIndexSwitchFailed,
+        );
         _emit();
         rethrow;
       } finally {
@@ -1159,7 +1210,10 @@ final class SqliteDownloadRepository implements DownloadRepository {
     if (task == null ||
         task.scope != _scope ||
         task.status != DownloadStatus.completed) {
-      throw const AppFailure(AppFailureKind.notFound, '离线下载不存在');
+      throw AppFailure(
+        AppFailureKind.notFound,
+        CurrentL10n.value.downloadErrOfflineNotFound,
+      );
     }
     final reconciled = await _reconcile(task);
     if (scope != _scope ||
@@ -1168,14 +1222,20 @@ final class SqliteDownloadRepository implements DownloadRepository {
         epoch != sources.sessionEpoch ||
         !identical(_tasks[id], task) ||
         _removing.contains(id)) {
-      throw const AppFailure(AppFailureKind.cancelled, '账号已切换');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.downloadErrAccountSwitched,
+      );
     }
     if (reconciled.status != DownloadStatus.completed) {
       _tasks[id] = reconciled;
       await _save(reconciled);
       _emit();
       throw reconciled.failure ??
-          const AppFailure(AppFailureKind.storage, '离线文件不存在或无法读取');
+          AppFailure(
+            AppFailureKind.storage,
+            CurrentL10n.value.downloadErrOfflineFileUnreadable,
+          );
     }
     return reconciled;
   }
@@ -1443,6 +1503,9 @@ final class _UnavailableDownloadMuxer implements DownloadMuxer {
     required RequestCancellation cancellation,
     required void Function(double) onProgress,
   }) async {
-    throw const AppFailure(AppFailureKind.storage, '当前无法合并音视频');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.downloadMuxUnavailable,
+    );
   }
 }

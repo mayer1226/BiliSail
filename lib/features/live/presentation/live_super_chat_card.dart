@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../domain/live_room.dart';
 
@@ -24,15 +25,18 @@ class LiveSuperChatBubble extends StatelessWidget {
   Widget build(BuildContext context) => _SuperChatCountdown(
     message: message,
     clock: clock,
-    builder: (seconds) => _bubble(seconds),
+    builder: (seconds) => _bubble(context, seconds),
   );
 
-  Widget _bubble(int? seconds) {
+  Widget _bubble(BuildContext context, int? seconds) {
     final palette = _SuperChatPalette.from(message);
     return Semantics(
       button: true,
       selected: selected,
-      label: '${message.userName}，醒目留言 ${message.price} 元',
+      label: context.l10n.browseSuperChatSemantics(
+        message.userName,
+        '${message.price}',
+      ),
       child: Material(
         color: palette.bubble,
         shape: StadiumBorder(
@@ -177,7 +181,7 @@ class LiveSuperChatCard extends StatelessWidget {
                       if (seconds != null) ...[
                         const SizedBox(width: 8),
                         Semantics(
-                          label: '剩余 $seconds 秒',
+                          label: context.l10n.browseSecondsLeft('$seconds'),
                           excludeSemantics: true,
                           child: Text(
                             '${seconds}s',

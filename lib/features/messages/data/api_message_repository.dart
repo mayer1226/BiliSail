@@ -4,6 +4,7 @@ import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/message_repository.dart';
 import '../domain/message_management.dart';
 import '../domain/message_composer.dart';
@@ -31,15 +32,18 @@ class ApiMessageRepository
     RequestCancellation cancellation,
   ) async {
     if (!accountScope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '登录后查看我的消息');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.inboxErrLoginToView,
+      );
     }
     try {
       return await requests.run(action, cancellation: cancellation);
     } on AppFailure catch (error) {
       if (error.kind == AppFailureKind.permission) {
-        throw const AppFailure(
+        throw AppFailure(
           AppFailureKind.permission,
-          '当前消息不可访问或账号暂时无法执行此操作',
+          CurrentL10n.value.inboxErrMessageInaccessible,
         );
       }
       rethrow;
@@ -179,7 +183,10 @@ class ApiMessageRepository
     required RequestCancellation cancellation,
   }) {
     if (!entry.canSend) {
-      throw const AppFailure(AppFailureKind.permission, '此会话暂不支持发送');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.inboxErrSendUnsupported,
+      );
     }
     final receiver = entry.userId;
     if (receiver == null) throw ArgumentError('Missing receiver');
@@ -215,7 +222,10 @@ class ApiMessageRepository
     required RequestCancellation cancellation,
   }) {
     if (!entry.canSend) {
-      throw const AppFailure(AppFailureKind.permission, '此会话暂不支持发送');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.inboxErrSendUnsupported,
+      );
     }
     final receiver = entry.userId;
     if (receiver == null) throw ArgumentError('Missing receiver');
@@ -264,7 +274,10 @@ class ApiMessageRepository
   String _managedMid(InboxEntry entry) {
     final mid = entry.userId;
     if (!entry.canSend || mid == null || !mid.isValid) {
-      throw const AppFailure(AppFailureKind.permission, '此会话暂不支持管理');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.inboxErrManageUnsupported,
+      );
     }
     return mid.value;
   }

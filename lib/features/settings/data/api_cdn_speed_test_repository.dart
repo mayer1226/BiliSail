@@ -6,6 +6,7 @@ import 'package:bili_api/bili_api.dart';
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/cdn_speed_test_repository.dart';
 
 final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
@@ -31,7 +32,10 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
     );
     final track = info.dashVideo.firstOrNull;
     if (track == null) {
-      throw const AppFailure(AppFailureKind.playback, '无法获取测速视频，请重试');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.settingsCdnSampleFailed,
+      );
     }
     return CdnSpeedSample([
       track.url,
@@ -46,7 +50,10 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
     required RequestCancellation cancellation,
   }) async {
     if (sessionEpoch != requests.sessionEpoch) {
-      throw const AppFailure(AppFailureKind.cancelled, '测速已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.settingsCdnCancelled,
+      );
     }
     return requests.run((context) async {
       final client = HttpClient()
@@ -60,7 +67,10 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
       final cancelled = context.cancellation?.whenCancelled
           .then<CdnSpeedMeasurement>((_) {
             if (!finished) client.close(force: true);
-            throw const AppFailure(AppFailureKind.cancelled, '测速已取消');
+            throw AppFailure(
+              AppFailureKind.cancelled,
+              CurrentL10n.value.settingsCdnCancelled,
+            );
           });
       try {
         final download = () async {
@@ -68,7 +78,10 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
           for (var redirects = 0; redirects <= 3; redirects++) {
             if (!_isHttpUrl(target) ||
                 url.scheme == 'https' && target.scheme != 'https') {
-              throw const AppFailure(AppFailureKind.protocol, '不支持此测速地址');
+              throw AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.settingsCdnUnsupportedUrl,
+              );
             }
             final request = await client.getUrl(target);
             request.followRedirects = false;
@@ -91,19 +104,27 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
             if (response.statusCode != 200 && response.statusCode != 206) {
               throw AppFailure(
                 AppFailureKind.network,
-                '不可用（HTTP ${response.statusCode}）',
+                CurrentL10n.value.settingsCdnHttpUnavailable(
+                  response.statusCode,
+                ),
               );
             }
             final contentType = response.headers.contentType?.mimeType ?? '';
             if (contentType.startsWith('text/') ||
                 contentType.contains('json') ||
                 contentType.contains('xml')) {
-              throw const AppFailure(AppFailureKind.protocol, '此线路未返回视频数据');
+              throw AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.settingsCdnNoVideoDataRoute,
+              );
             }
             if (response.statusCode == 206 &&
                 !(response.headers.value(HttpHeaders.contentRangeHeader) ?? '')
                     .startsWith('bytes 0-')) {
-              throw const AppFailure(AppFailureKind.protocol, '测速分段响应无效');
+              throw AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.settingsCdnInvalidSegment,
+              );
             }
             measuredHost = target.host;
             await for (final chunk in response) {
@@ -111,7 +132,10 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
               if (bytes >= maxBytes) break;
             }
             if (bytes == 0) {
-              throw const AppFailure(AppFailureKind.network, '未收到视频数据');
+              throw AppFailure(
+                AppFailureKind.network,
+                CurrentL10n.value.settingsCdnNoVideoData,
+              );
             }
             return CdnSpeedMeasurement(
               bytes: bytes,
@@ -119,7 +143,10 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
               host: target.host,
             );
           }
-          throw const AppFailure(AppFailureKind.network, '测速重定向失败');
+          throw AppFailure(
+            AppFailureKind.network,
+            CurrentL10n.value.settingsCdnRedirectFailed,
+          );
         }();
         return await Future.any([download, ?cancelled]).timeout(probeTimeout);
       } on TimeoutException {
@@ -130,11 +157,17 @@ final class ApiCdnSpeedTestRepository implements CdnSpeedTestRepository {
             host: measuredHost,
           );
         }
-        throw const AppFailure(AppFailureKind.timeout, '连接超时');
+        throw AppFailure(
+          AppFailureKind.timeout,
+          CurrentL10n.value.settingsCdnTimeout,
+        );
       } on AppFailure {
         rethrow;
       } on IOException {
-        throw const AppFailure(AppFailureKind.network, '连接失败');
+        throw AppFailure(
+          AppFailureKind.network,
+          CurrentL10n.value.settingsCdnConnectFailed,
+        );
       } finally {
         finished = true;
         client.close(force: true);

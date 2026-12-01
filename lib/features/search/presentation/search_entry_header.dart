@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/window_size_policy.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/bili_icons.dart';
 import '../application/search_discovery_controller.dart';
 import 'search_discovery_panel.dart';
@@ -169,7 +170,7 @@ final class _SearchEntryHeaderState extends State<SearchEntryHeader> {
                           style: const TextStyle(fontSize: 13),
                           onSubmitted: _submit,
                           decoration: InputDecoration(
-                            hintText: '搜索视频、UP 主、番剧',
+                            hintText: context.l10n.searchHint,
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -179,7 +180,7 @@ final class _SearchEntryHeaderState extends State<SearchEntryHeader> {
                               children: [
                                 if (value.text.isNotEmpty)
                                   IconButton(
-                                    tooltip: '清空输入',
+                                    tooltip: context.l10n.searchClearInput,
                                     onPressed: () {
                                       widget.controller.clear();
                                       if (!useSearchPage) _focus.requestFocus();
@@ -187,7 +188,7 @@ final class _SearchEntryHeaderState extends State<SearchEntryHeader> {
                                     icon: const Icon(Icons.close, size: 18),
                                   ),
                                 IconButton(
-                                  tooltip: '搜索',
+                                  tooltip: context.l10n.searchAction,
                                   onPressed: useSearchPage
                                       ? _openSearchPage
                                       : () =>
@@ -437,11 +438,11 @@ final class _SearchPageState extends State<_SearchPage> {
           textInputAction: TextInputAction.search,
           onSubmitted: _submit,
           decoration: InputDecoration(
-            hintText: '搜索视频、UP 主、番剧',
+            hintText: context.l10n.searchHint,
             suffixIcon: value.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: '清空输入',
+                    tooltip: context.l10n.searchClearInput,
                     onPressed: _text.clear,
                     icon: const Icon(Icons.close, size: 18),
                   ),
@@ -451,7 +452,7 @@ final class _SearchPageState extends State<_SearchPage> {
       actions: [
         TextButton(
           onPressed: () => _submit(_text.text),
-          child: const Text('搜索'),
+          child: Text(context.l10n.searchAction),
         ),
       ],
     ),

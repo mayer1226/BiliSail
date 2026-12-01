@@ -2,6 +2,7 @@ import 'package:bili_api/bili_api.dart';
 
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../auth/domain/app_session_credentials.dart';
 import '../domain/casting.dart';
@@ -26,7 +27,10 @@ final class ApiCastMediaRepository implements CastMediaRepository {
       final info = await LiveClient(api)
           .getPlayInfo(roomId, qn: request.quality, context: context);
       if (info.liveStatus != 1) {
-        throw const AppFailure(AppFailureKind.playback, '主播当前未开播');
+        throw AppFailure(
+          AppFailureKind.playback,
+          CurrentL10n.value.playbackFailNotLive,
+        );
       }
       if (receiverResolves) {
         return CastMedia(
@@ -46,7 +50,10 @@ final class ApiCastMediaRepository implements CastMediaRepository {
               .toList()
             ..sort((a, b) => _livePriority(a).compareTo(_livePriority(b)));
       if (streams.isEmpty) {
-        throw const AppFailure(AppFailureKind.playback, '未取得可投屏的 H.264 直播流');
+        throw AppFailure(
+          AppFailureKind.playback,
+          CurrentL10n.value.playbackFailNoCastLiveStream,
+        );
       }
       return CastMedia(
         request: request,
@@ -62,7 +69,10 @@ final class ApiCastMediaRepository implements CastMediaRepository {
       )).aid;
     }
     if (objectId == null) {
-      throw const AppFailure(AppFailureKind.playback, '当前内容暂不支持投屏');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.playbackCastUnsupported,
+      );
     }
     final aid = request.episodeId == null ? objectId : request.aid;
     if (receiverResolves) {
@@ -70,7 +80,10 @@ final class ApiCastMediaRepository implements CastMediaRepository {
     }
     final cid = request.cid;
     if (cid == null) {
-      throw const AppFailure(AppFailureKind.playback, '当前内容缺少投屏所需的视频标识');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.playbackFailCastMissingId,
+      );
     }
     final credential = credentials();
     final token =
@@ -91,9 +104,9 @@ final class ApiCastMediaRepository implements CastMediaRepository {
       return CastMedia(request: request, aid: aid, uri: uri);
     } on ApiFailure catch (error) {
       if (error.category == ApiFailureCategory.unavailable) {
-        throw const AppFailure(
+        throw AppFailure(
           AppFailureKind.playback,
-          '当前内容没有可投屏的完整音视频地址，请尝试其他视频',
+          CurrentL10n.value.playbackFailCastNoFullMedia,
         );
       }
       rethrow;

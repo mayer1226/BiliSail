@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/local_image.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/dynamic_composer_repository.dart';
 import '../domain/dynamic_repository.dart';
@@ -247,7 +248,9 @@ class DynamicComposerController extends Notifier<DynamicComposerState> {
         ) ||
         state.images.length + state.existingPictures.length + images.length >
             DynamicComposerState.maxImages) {
-      state = state.copy(message: '最多添加18张图片，每张不超过10 MB');
+      state = state.copy(
+        message: CurrentL10n.value.dynamicuiComposerImageLimit,
+      );
       return;
     }
     state = state.copy(images: List.unmodifiable([...state.images, ...images]));
@@ -340,7 +343,9 @@ class DynamicComposerController extends Notifier<DynamicComposerState> {
                     !state.reserve!.startsAt.isAfter(
                       state.options.publishAt!,
                     ))))) {
-      state = state.copy(message: '请检查定时发布时间（6分钟至7天）、投票截止或预约时间；附件时间须晚于发布时间。');
+      state = state.copy(
+        message: CurrentL10n.value.dynamicuiComposerTimeInvalid,
+      );
       return false;
     }
     final repository = ref.read(dynamicComposerRepositoryProvider);
@@ -403,7 +408,10 @@ class DynamicComposerController extends Notifier<DynamicComposerState> {
       }
       if (draft.editId case final editId?) {
         if (repository is! DynamicEditRepository) {
-          throw const AppFailure(AppFailureKind.permission, '编辑服务暂不可用');
+          throw AppFailure(
+            AppFailureKind.permission,
+            CurrentL10n.value.dynamicuiEditUnavailable,
+          );
         }
         await (repository as DynamicEditRepository).edit(
           mid: mid,
@@ -457,12 +465,12 @@ class DynamicComposerController extends Notifier<DynamicComposerState> {
         busy: false,
         uncertain: uncertain,
         message: uncertain
-            ? '动态或附件的创建结果暂时无法确认，请先核对自己的动态、投票和预约，确认未创建后再继续。'
+            ? CurrentL10n.value.dynamicuiComposerUncertain
             : error is AppFailure
             ? error.kind == AppFailureKind.cancelled
                   ? null
                   : error.message
-            : '发布失败，草稿已保留，请稍后重试',
+            : CurrentL10n.value.dynamicuiComposerPublishFailed,
       );
       return false;
     } finally {
@@ -504,7 +512,10 @@ class DynamicComposeTopicsController
     final repository = ref.read(dynamicComposerRepositoryProvider);
     if (repository == null) {
       state = AsyncError(
-        const AppFailure(AppFailureKind.unknown, '话题服务暂不可用'),
+        AppFailure(
+          AppFailureKind.unknown,
+          CurrentL10n.value.dynamicuiTopicServiceUnavailable,
+        ),
         StackTrace.current,
       );
       return;

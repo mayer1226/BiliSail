@@ -8,6 +8,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
 import '../domain/library_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final class ApiLibraryRepository
     implements LibraryRepository, WatchHistoryMutations {
@@ -34,13 +35,19 @@ final class ApiLibraryRepository
     final scope = accountScope;
     return requests.run((context) async {
       if (!scope.startsWith('user:')) {
-        throw const AppFailure(AppFailureKind.authentication, '请先登录后查看云端观看历史');
+        throw AppFailure(
+          AppFailureKind.authentication,
+          CurrentL10n.value.browseHistoryLoginRequired,
+        );
       }
       void checkCurrent() {
         if (cancellation.isCancelled ||
             scope != accountScope ||
             context.sessionEpoch != requests.sessionEpoch) {
-          throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+          throw AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.browseRequestCancelled,
+          );
         }
       }
 
@@ -175,13 +182,19 @@ final class ApiLibraryRepository
         if (cancellation.isCancelled ||
             scope != accountScope ||
             context.sessionEpoch != requests.sessionEpoch) {
-          throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+          throw AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.browseRequestCancelled,
+          );
         }
       }
 
       checkCurrent();
       if (!scope.startsWith('user:')) {
-        throw const AppFailure(AppFailureKind.authentication, '请先登录');
+        throw AppFailure(
+          AppFailureKind.authentication,
+          CurrentL10n.value.browseLoginRequired,
+        );
       }
       try {
         await operation(context);

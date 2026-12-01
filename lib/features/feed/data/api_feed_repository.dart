@@ -17,6 +17,7 @@ import 'app_recommendation_identity_store.dart';
 import '../../video/domain/video_actions_repository.dart';
 import '../domain/feed_repository.dart';
 import '../domain/popular_feed.dart';
+import '../../../l10n/current_l10n.dart';
 
 class ApiFeedRepository
     implements
@@ -131,9 +132,9 @@ class ApiFeedRepository
           throw const ApiFailure(ApiFailureCategory.cancelled, 'app_feedback');
         }
         if (token == null) {
-          throw const AppFailure(
+          throw AppFailure(
             AppFailureKind.authentication,
-            '请在账号菜单重新登录后再反馈 App 推荐',
+            CurrentL10n.value.browseRelogForFeedback,
           );
         }
         final reason = feedback.selectedReason;
@@ -488,20 +489,23 @@ class ApiFeedRepository
   @override
   Future<List<VideoCategory>> loadCategories({
     required RequestCancellation cancellation,
-  }) async => const [
-    VideoCategory(id: '1', name: '动画'),
-    VideoCategory(id: '3', name: '音乐'),
-    VideoCategory(id: '4', name: '游戏'),
-    VideoCategory(id: '5', name: '娱乐'),
-    VideoCategory(id: '36', name: '知识'),
-    VideoCategory(id: '188', name: '科技'),
-    VideoCategory(id: '160', name: '生活'),
-    VideoCategory(id: '211', name: '美食'),
-    VideoCategory(id: '217', name: '动物圈'),
-    VideoCategory(id: '119', name: '鬼畜'),
-    VideoCategory(id: '155', name: '时尚'),
-    VideoCategory(id: '181', name: '影视'),
-  ];
+  }) async {
+    final l10n = CurrentL10n.value;
+    return [
+      VideoCategory(id: '1', name: l10n.browseCategoryAnimation),
+      VideoCategory(id: '3', name: l10n.browseCategoryMusic),
+      VideoCategory(id: '4', name: l10n.browseCategoryGaming),
+      VideoCategory(id: '5', name: l10n.browseCategoryEntertainment),
+      VideoCategory(id: '36', name: l10n.browseCategoryKnowledge),
+      VideoCategory(id: '188', name: l10n.browseCategoryTech),
+      VideoCategory(id: '160', name: l10n.browseCategoryLifestyle),
+      VideoCategory(id: '211', name: l10n.browseCategoryFood),
+      VideoCategory(id: '217', name: l10n.browseCategoryAnimals),
+      VideoCategory(id: '119', name: l10n.browseCategoryKichiku),
+      VideoCategory(id: '155', name: l10n.browseCategoryFashion),
+      VideoCategory(id: '181', name: l10n.browseCategoryFilmTv),
+    ];
+  }
 
   @override
   Future<List<VideoCategory>> loadRankingCategories({

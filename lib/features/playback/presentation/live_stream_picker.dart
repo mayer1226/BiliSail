@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/playback_session.dart';
 import '../domain/playback_repository.dart';
+import '../application/playback_domain_labels.dart';
 
-String liveStreamLabel(LiveStreamPreference preference) => preference.label;
+String liveStreamLabel(
+  AppLocalizations l10n,
+  LiveStreamPreference preference,
+) => preference.localized(l10n);
 
 Future<void> showLiveStreamPicker(
   BuildContext context, {
@@ -73,7 +78,7 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
 
   Future<void> _apply() async {
     if (_generation != widget.session.sourceGeneration) {
-      setState(() => _error = '播放内容已变化，请关闭后重新选择');
+      setState(() => _error = context.l10n.playbackLiveContentChanged);
       return;
     }
     setState(() {
@@ -90,7 +95,7 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = '偏好保存失败，请重试';
+          _error = context.l10n.playbackLivePreferenceSaveFailed;
         });
       }
       return;
@@ -99,7 +104,7 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
     if (_generation != widget.session.sourceGeneration) {
       setState(() {
         _saving = false;
-        _error = '播放内容已变化，请关闭后重新选择';
+        _error = context.l10n.playbackLiveContentChanged;
       });
       return;
     }
@@ -159,12 +164,12 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '直播流与线路',
+                      context.l10n.playbackLiveStreamAndLine,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   IconButton(
-                    tooltip: '关闭',
+                    tooltip: context.l10n.playbackClose,
                     onPressed: _saving
                         ? null
                         : () => Navigator.of(context).pop(),
@@ -180,10 +185,16 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '当前 ${media.qualityLabels[media.quality] ?? media.quality} · ${liveStreamLabel(media.liveStream ?? LiveStreamPreference.automatic)}',
+                      context.l10n.playbackLiveCurrent(
+                        '${media.qualityLabels[media.quality] ?? media.quality}',
+                        liveStreamLabel(
+                          context.l10n,
+                          media.liveStream ?? LiveStreamPreference.automatic,
+                        ),
+                      ),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    _heading('1', '清晰度'),
+                    _heading('1', context.l10n.playbackVideoQuality),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -192,7 +203,7 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                           ChoiceChip(
                             label: Text(
                               quality == 0
-                                  ? '自动'
+                                  ? context.l10n.optionAutomatic
                                   : media.qualityLabels[quality] ?? '$quality',
                             ),
                             selected: _quality == quality,
@@ -202,8 +213,8 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                           ),
                       ],
                     ),
-                    _heading('2', '直播流'),
-                    const Text('H.264 兼容性较好；HEVC / AV1 可尝试节省带宽，实际解码效果取决于设备。'),
+                    _heading('2', context.l10n.playbackLiveStream),
+                    Text(context.l10n.playbackLiveStreamHint),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
@@ -216,7 +227,9 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                               .toSet(),
                         ])
                           ChoiceChip(
-                            label: Text(liveStreamLabel(preference)),
+                            label: Text(
+                              liveStreamLabel(context.l10n, preference),
+                            ),
                             selected: _preference == preference,
                             onSelected: _saving
                                 ? null
@@ -224,7 +237,7 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                           ),
                       ],
                     ),
-                    _heading('3', 'CDN 线路'),
+                    _heading('3', context.l10n.playbackLiveCdn),
                     for (var i = 0; i < urls.length; i++)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
@@ -234,7 +247,11 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                               ? Icons.radio_button_checked
                               : Icons.radio_button_off,
                         ),
-                        title: Text('直播线路 ${liveLineLabel(i)}'),
+                        title: Text(
+                          context.l10n.playbackMoreLiveLine(
+                            localizedLiveLine(context.l10n, i),
+                          ),
+                        ),
                         subtitle: Text(
                           urls[i].host,
                           maxLines: 1,
@@ -245,18 +262,20 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                     const Divider(),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('记住直播流偏好'),
+                      title: Text(context.l10n.playbackLiveRemember),
                       subtitle: Text(
                         saved == null || saved.isAutomatic
-                            ? '新房间优先使用所选组合；缺少时自动回退'
-                            : '已保存：${liveStreamLabel(saved)}',
+                            ? context.l10n.playbackLiveRememberHint
+                            : context.l10n.playbackLiveSaved(
+                                liveStreamLabel(context.l10n, saved),
+                              ),
                       ),
                       value: _remember,
                       onChanged: _saving
                           ? null
                           : (value) => setState(() => _remember = value),
                     ),
-                    const Text('仅保存协议、格式和编码。清晰度沿用独立默认设置，CDN 线路由每个房间实时提供。'),
+                    Text(context.l10n.playbackLiveRememberNote),
                     if (_error case final error?)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
@@ -280,12 +299,16 @@ class _LiveStreamPickerState extends ConsumerState<LiveStreamPicker> {
                         ? null
                         : () =>
                               _selectPreference(LiveStreamPreference.automatic),
-                    child: const Text('恢复自动'),
+                    child: Text(context.l10n.playbackRestoreAuto),
                   ),
                   const Spacer(),
                   FilledButton(
                     onPressed: _saving ? null : _apply,
-                    child: Text(_saving ? '保存中…' : '应用'),
+                    child: Text(
+                      _saving
+                          ? context.l10n.playbackSaving
+                          : context.l10n.playbackApply,
+                    ),
                   ),
                 ],
               ),

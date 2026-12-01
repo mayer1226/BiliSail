@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../l10n/l10n.dart';
+
 class BiliLevelBadge extends StatelessWidget {
   const BiliLevelBadge({super.key, required this.level, this.size = 22});
   final int level;
@@ -7,7 +9,7 @@ class BiliLevelBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '等级 $level',
+    label: context.l10n.sharedLevelBadge(level),
     child: Image.asset(
       'assets/icons/lv${level.clamp(0, 6)}.png',
       width: size,
@@ -26,7 +28,9 @@ class BiliVerifyBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     if (type != 0 && type != 1) return const SizedBox.shrink();
     return Semantics(
-      label: type == 0 ? '个人认证' : '机构认证',
+      label: type == 0
+          ? context.l10n.sharedVerifyPersonal
+          : context.l10n.sharedVerifyOrganization,
       child: Image.asset(
         'assets/icons/verify$type.png',
         width: size,
@@ -42,7 +46,7 @@ class BiliUpBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'UP主',
+    label: context.l10n.sharedUploaderBadge,
     child: Image.asset(
       'assets/icons/up.png',
       width: size,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../application/account_overview_controller.dart';
 import '../application/auth_controller.dart';
@@ -87,11 +88,14 @@ class AccountMenu extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('我的账号', style: theme.textTheme.titleMedium),
+                  child: Text(
+                    context.l10n.accountMyAccount,
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
                 if (!embedded)
                   IconButton(
-                    tooltip: '关闭',
+                    tooltip: context.l10n.accountClose,
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
@@ -110,11 +114,11 @@ class AccountMenu extends ConsumerWidget {
                           children: [
                             const Icon(Icons.account_circle_outlined, size: 48),
                             const SizedBox(height: 12),
-                            const Text('登录后同步收藏、动态和观看记录'),
+                            Text(context.l10n.accountLoginToSync),
                             const SizedBox(height: 12),
                             FilledButton(
                               onPressed: onLogin,
-                              child: const Text('登录账号'),
+                              child: Text(context.l10n.accountSignInAction),
                             ),
                           ],
                         ),
@@ -131,7 +135,7 @@ class AccountMenu extends ConsumerWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              auth.userName ?? '我的账号',
+                              auth.userName ?? context.l10n.accountMyAccount,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: theme.colorScheme.primary,
                               ),
@@ -153,10 +157,16 @@ class AccountMenu extends ConsumerWidget {
                               spacing: 12,
                               runSpacing: 4,
                               children: [
-                                Text('等级 ${data?.level ?? '—'}'),
+                                Text(
+                                  context.l10n.accountLevel(
+                                    '${data?.level ?? '—'}',
+                                  ),
+                                ),
                                 Text(
                                   data?.level != null && (data?.level ?? 0) >= 6
-                                      ? '已满级 · ${data?.currentExperience ?? '—'}'
+                                      ? context.l10n.accountMaxLevel(
+                                          '${data?.currentExperience ?? '—'}',
+                                        )
                                       : '${data?.currentExperience ?? '—'} / ${data?.nextExperience ?? '—'}',
                                   style: theme.textTheme.bodySmall,
                                 ),
@@ -173,7 +183,7 @@ class AccountMenu extends ConsumerWidget {
                               Padding(
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Text(
-                                  '硬币 $coins',
+                                  context.l10n.accountCoins('$coins'),
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ),
@@ -184,7 +194,7 @@ class AccountMenu extends ConsumerWidget {
                                 child: Text(
                                   overview.error is AppFailure
                                       ? (overview.error as AppFailure).message
-                                      : '资料加载失败，点击重试',
+                                      : context.l10n.accountProfileLoadRetry,
                                   textAlign: TextAlign.center,
                                 ),
                               ),
@@ -194,21 +204,33 @@ class AccountMenu extends ConsumerWidget {
                     if (auth.isSignedIn)
                       Row(
                         children: [
-                          statistic('关注', data?.following, 'following'),
-                          statistic('粉丝', data?.followers, 'followers'),
-                          statistic('动态', data?.dynamics, 'dynamics'),
+                          statistic(
+                            context.l10n.accountFollowing,
+                            data?.following,
+                            'following',
+                          ),
+                          statistic(
+                            context.l10n.accountFollowers,
+                            data?.followers,
+                            'followers',
+                          ),
+                          statistic(
+                            context.l10n.navDynamic,
+                            data?.dynamics,
+                            'dynamics',
+                          ),
                         ],
                       ),
                     const Divider(height: 12),
                     if (id != null)
                       item(
-                        '个人中心',
+                        context.l10n.accountPersonalCenter,
                         Icons.person_outline,
                         '/user/${id.value}',
                         profile: true,
                       ),
                     item(
-                      '我的消息',
+                      context.l10n.accountMyMessages,
                       Icons.mail_outline,
                       '/messages',
                       trailing: count > 0
@@ -220,24 +242,40 @@ class AccountMenu extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: TextButton(
                           onPressed: unread.refresh,
-                          child: const Text('未读数量获取失败，重试'),
+                          child: Text(context.l10n.accountUnreadRetry),
                         ),
                       ),
                     item(
-                      '稍后再看',
+                      context.l10n.channelWatchLater,
                       Icons.play_circle_outline,
                       '/me?section=watchLater',
                     ),
-                    item('我的收藏', Icons.star_border, '/me?section=favorites'),
-                    item('历史记录', Icons.history, '/me?section=history'),
-                    if (embedded)
-                      item('下载管理', Icons.download_outlined, '/downloads'),
                     item(
-                      '直播中心',
+                      context.l10n.channelFavorites,
+                      Icons.star_border,
+                      '/me?section=favorites',
+                    ),
+                    item(
+                      context.l10n.accountHistory,
+                      Icons.history,
+                      '/me?section=history',
+                    ),
+                    if (embedded)
+                      item(
+                        context.l10n.accountDownloadManager,
+                        Icons.download_outlined,
+                        '/downloads',
+                      ),
+                    item(
+                      context.l10n.accountLiveCenter,
                       Icons.flag_outlined,
                       '/?channel=live&section=我的关注',
                     ),
-                    item('设置', Icons.settings_outlined, '/settings'),
+                    item(
+                      context.l10n.navSettings,
+                      Icons.settings_outlined,
+                      '/settings',
+                    ),
                     const Divider(height: 12),
                     if (auth.isSignedIn)
                       ListTile(
@@ -246,7 +284,7 @@ class AccountMenu extends ConsumerWidget {
                           horizontal: 20,
                         ),
                         leading: const Icon(Icons.logout, size: 20),
-                        title: const Text('退出登录'),
+                        title: Text(context.l10n.accountSignOut),
                         onTap: () {
                           if (!embedded) Navigator.pop(context);
                           ref.read(authControllerProvider.notifier).signOut();
@@ -272,7 +310,7 @@ class AccountMenu extends ConsumerWidget {
     }
     return Drawer(
       width: math.min(360, MediaQuery.sizeOf(context).width * 0.8),
-      semanticLabel: '我的账号',
+      semanticLabel: context.l10n.accountMyAccount,
       backgroundColor: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 16,

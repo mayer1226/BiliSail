@@ -1,0 +1,717 @@
+{
+  "settingsActionSave": "Save",
+  "settingsActionClose": "Close",
+  "settingsActionDone": "Done",
+  "settingsActionRestoreDefault": "Restore Default",
+  "settingsSaving": "Saving…",
+  "settingsAppIconTitle": "App Icon",
+  "settingsAppIconSwitchFailed": "Couldn't change the app icon. Please try again.",
+  "settingsAppIconBiliSail": "BiliSail",
+  "settingsAppIconBilibili": "Pink Little TV",
+  "settingsAppIconLauncherHint": "Changes the launcher icon. The system may show a prompt, and the home screen may take a moment to refresh.",
+  "settingsAppIconWindowsHint": "Changes the window icon. EXE/MSI installs also update the running taskbar entry and existing Start menu entries. For MSIX, the system decides the taskbar icon; the Start menu and pinned icons stay unchanged. Other shortcuts are unchanged.",
+  "settingsAppIconWindowHint": "Changes the icon of the running window; the system decides the taskbar icon. Installers, existing shortcuts and pinned icons stay unchanged.",
+  "settingsAppIconDockHint": "Changes the running Dock icon and is reapplied after a restart. Finder and Launchpad icons stay unchanged.",
+  "settingsAppIconRestoreFailed": "The icon couldn't be restored last time. Please choose an icon again.",
+  "settingsLogExportedTitle": "Logs Exported",
+  "settingsLogExportedPath": "Archive saved to:\n{path}",
+  "@settingsLogExportedPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLogLocationCopied": "Location copied",
+  "settingsLogCopyLocation": "Copy Location",
+  "settingsLogExporting": "Exporting…",
+  "settingsLogExport": "Export Logs",
+  "settingsLogExportFailedRetry": "Couldn't export logs. Please try again later.",
+  "settingsLogExportFailedLocation": "Couldn't export logs. Check the save location or storage permission and try again.",
+  "settingsLogExportFailedSpace": "Couldn't export logs. Check the storage space and folder permissions and try again.",
+  "settingsCdnTileTitle": "Video CDN",
+  "settingsCdnTileCurrent": "Current: {name} · Tap to choose and test speed",
+  "@settingsCdnTileCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnDialogTitle": "CDN Routes and Speed Test",
+  "settingsCdnDialogHint": "Speed tests start automatically and use a little data. Each address reads at most 1 MiB and results are for reference only. Your choice applies the next time a playback source loads.",
+  "settingsCdnTestingProgress": "Testing {completed}/{total}",
+  "@settingsCdnTestingProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCdnWaiting": "Waiting to test",
+  "settingsCdnStopTest": "Stop Test",
+  "settingsCdnRetest": "Test Again",
+  "settingsCdnStopped": "Stopped",
+  "settingsCdnTestStopped": "Speed test stopped",
+  "settingsCdnFetchingSample": "Getting the test video…",
+  "settingsCdnUnsupportedRoute": "This video doesn't support this route",
+  "settingsCdnTesting": "Testing…",
+  "settingsCdnDone": "Speed test complete",
+  "settingsCdnAccountChanged": "Account changed. Please test again.",
+  "settingsCdnFailed": "Speed test failed. Please try again.",
+  "settingsCdnNotTested": "Not tested",
+  "settingsCdnSampleFailed": "Couldn't get the test video. Please try again.",
+  "settingsCdnCancelled": "Speed test cancelled",
+  "settingsCdnUnsupportedUrl": "This test address isn't supported",
+  "settingsCdnHttpUnavailable": "Unavailable (HTTP {status})",
+  "@settingsCdnHttpUnavailable": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCdnNoVideoDataRoute": "This route returned no video data",
+  "settingsCdnInvalidSegment": "Invalid speed test segment response",
+  "settingsCdnNoVideoData": "No video data received",
+  "settingsCdnRedirectFailed": "Speed test redirect failed",
+  "settingsCdnTimeout": "Connection timed out",
+  "settingsCdnConnectFailed": "Connection failed",
+  "settingsCdnAutomatic": "Automatic (default)",
+  "settingsCdnPreferRegular": "Prefer regular CDN",
+  "settingsCdnPreferTencent": "Prefer Tencent Cloud",
+  "settingsCdnPreferHuawei": "Prefer Huawei Cloud",
+  "settingsCdnPreferAlibaba": "Prefer Alibaba Cloud",
+  "settingsCdnPreferBaidu": "Prefer Baidu Cloud",
+  "settingsCdnNodeAlibaba": "{node} (Alibaba Cloud)",
+  "@settingsCdnNodeAlibaba": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeTencent": "{node} (Tencent Cloud)",
+  "@settingsCdnNodeTencent": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeTencentVod": "{node} (Tencent Cloud VOD)",
+  "@settingsCdnNodeTencentVod": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeHuawei": "{node} (Huawei Cloud)",
+  "@settingsCdnNodeHuawei": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeOverseas": "{node} (Overseas)",
+  "@settingsCdnNodeOverseas": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeAlibabaOverseas": "{node} (Alibaba Cloud Overseas)",
+  "@settingsCdnNodeAlibabaOverseas": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeTencentOverseas": "{node} (Tencent Cloud Overseas)",
+  "@settingsCdnNodeTencentOverseas": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeHuaweiOverseas": "{node} (Huawei Cloud Overseas)",
+  "@settingsCdnNodeHuaweiOverseas": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCdnNodeBilibiliOverseas": "{node} (Bilibili Overseas)",
+  "@settingsCdnNodeBilibiliOverseas": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPlaybackCacheTitle": "Playback Cache Size",
+  "settingsPlaybackCacheSummary": "On-demand ahead {videoForward} MiB · behind {videoBackward} MiB\nLive ahead {liveForward} MiB",
+  "@settingsPlaybackCacheSummary": {
+    "placeholders": {
+      "videoForward": {
+        "type": "int"
+      },
+      "videoBackward": {
+        "type": "int"
+      },
+      "liveForward": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsPlaybackCacheVideoForward": "On-demand Forward Cache",
+  "settingsPlaybackCacheVideoBackward": "On-demand Backward Cache",
+  "settingsPlaybackCacheLiveForward": "Live Forward Cache",
+  "settingsPlaybackCacheRange": "Enter a whole number from {min} to {max}",
+  "@settingsPlaybackCacheRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsPlaybackModePause": "Pause After Ending",
+  "settingsPlaybackModeContinuous": "Continuous Play",
+  "settingsPlaybackModeListLoop": "Loop List",
+  "settingsPlaybackModeSingleLoop": "Loop Single",
+  "settingsAudioLossless": "Hi-Res / FLAC Lossless",
+  "settingsAudioDolby": "Dolby Audio",
+  "settingsAudioDefaultLabel": "{label} (default)",
+  "@settingsAudioDefaultLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLiveStreamAutomatic": "Automatic (API order)",
+  "settingsDolbyVision": "Dolby Vision",
+  "settingsDolby": "Dolby",
+  "settingsLiveQualityNetwork": "Follow network (default)",
+  "settingsLiveQualityAuto": "Auto",
+  "settingsLiveQualitySmooth": "Smooth",
+  "settingsLiveQualityHd": "HD",
+  "settingsLiveQualityUhd": "Ultra HD",
+  "settingsLiveQualityBluRay": "Blu-ray",
+  "settingsLiveQualityOriginal": "Original",
+  "settingsAudioDriverHintAuto": "Tries OpenSL ES, AAudio and AudioTrack in order.",
+  "settingsAudioDriverHintOpenSl": "Always uses OpenSL ES; you can adjust the performance mode below.",
+  "settingsAudioDriverHintAAudio": "Always uses Android's native AAudio output.",
+  "settingsAudioDriverHintAudioTrack": "Always uses the system AudioTrack output.",
+  "settingsAudioModeHintLatency": "Prioritizes low latency; system audio effects may be limited.",
+  "settingsAudioModeHintNone": "Allows device audio effects; try this if the speaker lacks bass.",
+  "settingsAudioModeHintLatencyEffects": "Balances low latency and system audio effects, depending on device support.",
+  "settingsAudioModeHintPowerSaving": "Prioritizes power saving and allows system audio effects.",
+  "settingsAudioModeHintInactive": "Only applies when OpenSL ES is actually used.",
+  "settingsShortcutActionPlayPause": "Play / Pause",
+  "settingsShortcutActionFullscreen": "Toggle Fullscreen",
+  "settingsShortcutActionExitFullscreen": "Exit Fullscreen",
+  "settingsShortcutActionFullWindow": "Collapse / Expand Video Info",
+  "settingsShortcutActionSeekBack": "Rewind",
+  "settingsShortcutActionSeekForward": "Forward (hold for temporary speed)",
+  "settingsShortcutActionSeekLarge": "Forward 90 Seconds",
+  "settingsShortcutActionVolumeUp": "Volume Up",
+  "settingsShortcutActionVolumeDown": "Volume Down",
+  "settingsShortcutActionVolumeUpTen": "Volume Up 10%",
+  "settingsShortcutActionVolumeDownTen": "Volume Down 10%",
+  "settingsShortcutActionMute": "Mute / Unmute",
+  "settingsShortcutActionDanmaku": "Show / Hide Danmaku",
+  "settingsShortcutActionComposeDanmaku": "Type / Send Danmaku",
+  "settingsShortcutActionSubtitles": "Turn Subtitles On / Off",
+  "settingsShortcutActionSlower": "Slower Playback",
+  "settingsShortcutActionFaster": "Faster Playback",
+  "settingsShortcutActionToggleRate": "Toggle 1x / 2x Speed",
+  "settingsShortcutActionNormalRate": "Set Speed to 1x",
+  "settingsShortcutActionDoubleRate": "Set Speed to 2x",
+  "settingsShortcutActionPreviousPart": "Previous Part",
+  "settingsShortcutActionNextPart": "Next Part",
+  "settingsShortcutActionLikeVideo": "Like / Unlike Video",
+  "settingsShortcutActionCoinVideo": "Give Coins to Video",
+  "settingsShortcutActionFavoriteVideo": "Favorite Video",
+  "settingsShortcutActionShareVideo": "Share Video (Copy Link)",
+  "settingsShortcutActionToggleVideoDescription": "Expand / Collapse Video Description",
+  "settingsShortcutActionToggleVideoComments": "Open / Close Video Comments",
+  "settingsShortcutActionPreviousPlayback": "Previous in Playback History",
+  "settingsShortcutActionNextPlayback": "Next in Playback History",
+  "settingsShortcutActionReturnToBrowser": "Return to Browsing from Playback",
+  "settingsShortcutActionSwitchPlaybackWindow": "Switch Between Browse and Playback Windows",
+  "settingsShortcutActionToggleMaximized": "Maximize / Restore Window",
+  "settingsShortcutActionToggleMiniPlayer": "Enter / Exit Mini Player",
+  "settingsShortcutActionToggleSidebar": "Collapse / Expand Sidebar",
+  "settingsShortcutActionBossKey": "Boss Key",
+  "settingsShortcutActionNewTab": "New Browse Tab",
+  "settingsShortcutActionCloseTab": "Close Current Tab",
+  "settingsShortcutActionNextTab": "Switch to Next Tab",
+  "settingsShortcutActionPreviousTab": "Switch to Previous Tab",
+  "settingsShortcutActionRefresh": "Refresh Current Page",
+  "settingsUpdateTimeout": "Update check timed out. Please try again later.",
+  "settingsUpdateFailedRetry": "Couldn't check for updates. Please try again later.",
+  "settingsUpdateFailedNetwork": "Couldn't check for updates. Please check your network connection.",
+  "settingsUpdateCancelled": "Update check cancelled",
+  "settingsUpdateRateLimited": "GitHub requests are limited. Please try again later.",
+  "settingsUpdateInfoUnavailable": "Couldn't get update info from GitHub",
+  "settingsUpdateInfoTooLarge": "The update info exceeds the size limit",
+  "settingsUpdateInfoInvalid": "The update info has an unexpected format",
+  "settingsUpdateGithubInfoInvalid": "The GitHub update info has an unexpected format",
+  "settingsUpdateNotesTruncated": "{notes}\n…See the Release page for the full notes",
+  "@settingsUpdateNotesTruncated": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateBuildVersionInvalid": "Invalid build version format",
+  "settingsUpdateVersionUnreadable": "Couldn't read the current app version",
+  "settingsUpdateSaveDateFailed": "Couldn't save the update check date",
+  "settingsUpdatePromptSaveFailed": "Couldn't save the update reminder record",
+  "settingsUpdateNewVersion": "New version {version} available",
+  "@settingsUpdateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateNoRelease": "No releases published yet",
+  "settingsUpdateNoStableRelease": "No stable releases published yet",
+  "settingsUpdateLatest": "You're on the latest version ({version})",
+  "@settingsUpdateLatest": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdatePreview": "This is a preview version; features are still being refined.",
+  "settingsUpdateNotesEmpty": "A new version has been released. Visit the Release page for details and downloads.",
+  "settingsUpdateImageFailed": "Image failed to load",
+  "settingsUpdateLater": "Not Now",
+  "settingsUpdateOpenRelease": "Go to Release",
+  "settingsUpdateBrowserFailed": "Couldn't open the browser. Please try again later.",
+  "settingsUpdateBrowserFailedAbout": "Couldn't open the browser. See the GitHub address on the About page.",
+  "settingsListSeparator": ", ",
+  "settingsSecondsSuffix": " s",
+  "settingsRecommendSource": "Recommendation Source",
+  "settingsRecommendSourceWeb": "Web Recommendations",
+  "settingsRecommendSourceApp": "App Recommendations",
+  "settingsRecommendSourceDesktop": "Desktop / PC",
+  "settingsRecommendFeaturedSource": "Featured Video Feed Source",
+  "settingsRecommendFeaturedAuto": "Follow Platform",
+  "settingsRecommendFeaturedDesktop": "Desktop Featured API",
+  "settingsRecommendFeaturedMobile": "Mobile Story API",
+  "settingsRecommendStoryTitle": "Open Home Story Cards in Swipe Mode",
+  "settingsRecommendStoryDescription": "On Android and iOS, when turned off, tapping a Home Story card opens the regular video details.",
+  "settingsRecommendReportTitle": "Report Recommendation Card Impressions and Clicks",
+  "settingsRecommendReportDescription": "Sends Bilibili the cards you actually saw and clicked in Home recommendations, for recommendation feedback.",
+  "settingsRecommendKeepTitle": "Keep Previous Home Recommendations on Refresh",
+  "settingsRecommendKeepDescription": "After refreshing, new items come first and up to 200 items from before are kept.",
+  "settingsRecommendMarkerTitle": "Show Last-Seen Position Marker",
+  "settingsRecommendMarkerDescription": "Shows a marker between the new recommendations and the kept items.",
+  "settingsRecommendLikeRatio": "Minimum Like Ratio",
+  "settingsRecommendLikeRatioHint": "Applies to recommended, popular, ranking, category and related videos with filtering enabled. Videos without like or play counts are not filtered by like ratio.",
+  "settingsRecommendTitleKeywords": "Title Keyword Filter",
+  "settingsRecommendNotSet": "Not set",
+  "settingsRecommendCategoryKeywords": "Category Keyword Filter",
+  "settingsRecommendCategoryKeywordsEmpty": "Not set; only videos that provide a category name are filtered",
+  "settingsRecommendMinDuration": "Minimum Video Duration",
+  "settingsRecommendDurationHint": "Applies only to recommendations and related videos with filtering enabled. Videos with unknown duration are not filtered.",
+  "settingsRecommendMinPlays": "Minimum Play Count",
+  "settingsRecommendFollowedExempt": "Exempt Followed Uploaders from Recommendation Filters",
+  "settingsRecommendFollowedExemptDescription": "When Home recommendations mark an uploader as followed, their videos are kept; other lists are still filtered by the rules.",
+  "settingsRecommendFilterRelated": "Apply Filters to Related Videos on Detail Pages",
+  "settingsRecommendFilterRelatedDescription": "Affects only the related videos list; search, feed, history, favorites and downloads keep their original content.",
+  "settingsRecommendFilterHint": "Changing filters immediately re-filters loaded videos without refetching. Keywords match as plain text and ignore case.",
+  "settingsRecommendRestoreDefaults": "Restore Recommendation Defaults",
+  "settingsRecommendUnlimited": "No limit",
+  "settingsRecommendCustom": "Custom",
+  "settingsRecommendCustomTitle": "Custom: {title}",
+  "@settingsRecommendCustomTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRecommendCustomHelper": "0 means no limit, max {maximum}",
+  "@settingsRecommendCustomHelper": {
+    "placeholders": {
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRecommendCustomInvalid": "Enter a whole number from 0 to {maximum}",
+  "@settingsRecommendCustomInvalid": {
+    "placeholders": {
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRecommendKeywordsHelper": "One plain-text keyword per line, up to 32\nUp to 64 characters each; clear the field to turn this filter off",
+  "settingsRecommendKeywordsTooMany": "Set at most 32 keywords",
+  "settingsRecommendKeywordTooLong": "Each keyword can have at most 64 characters",
+  "settingsLayoutUnit": "logical px",
+  "settingsLayoutRange": "Range {min}–{max}",
+  "@settingsLayoutRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLayoutEnterInteger": "Enter a whole number between {min} and {max}",
+  "@settingsLayoutEnterInteger": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLayoutGridTitle": "Video Card Column Thresholds",
+  "settingsLayoutGridDefaultSummary": "Default rules: 2 columns from 300, 3 from 492, 4 from 1100",
+  "settingsLayoutGridCustomSummary": "Custom: 2 columns from {two}, 3 from {three}, 4 from {four}",
+  "@settingsLayoutGridCustomSummary": {
+    "placeholders": {
+      "two": {
+        "type": "int"
+      },
+      "three": {
+        "type": "int"
+      },
+      "four": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLayoutGridDescription": "Drag the sliders to set the minimum width for entering 2–12 columns, based on the grid width after subtracting the sidebar and margins. Home, search and history update together; thresholds scale up with larger title text, and restoring defaults uses the original rules.",
+  "settingsLayoutColumnsFrom": "From {count} columns",
+  "@settingsLayoutColumnsFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLayoutNavTitle": "Navigation Bar Auto-Switch Thresholds",
+  "settingsLayoutNavSummary": "Sidebar from {sidebar}, full sidebar from {expanded} logical pixels",
+  "@settingsLayoutNavSummary": {
+    "placeholders": {
+      "sidebar": {
+        "type": "int"
+      },
+      "expanded": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLayoutNavDescription": "Adjusts by the window width available inside the safe area. The first threshold switches between the bottom bar and sidebar when Navigation Bar Mode is “Automatic”; the second expands the full sidebar when Sidebar Style is “Follow window width”. The small-screen bottom bar protection on phones still applies.",
+  "settingsLayoutNavLabelBottomToSidebar": "Bottom bar → Sidebar",
+  "settingsLayoutNavLabelSidebarToFull": "Sidebar → Full sidebar",
+  "settingsLayoutPlaybackTitle": "Playback Side-by-Side Layout Threshold",
+  "settingsLayoutPlaybackSummary": "{width} logical pixels (shared by video, anime and live rooms)",
+  "@settingsLayoutPlaybackSummary": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLayoutPlaybackDescription": "The side-by-side layout is used when the available width of the playback page reaches this value; otherwise the stacked layout is used.",
+  "settingsLayoutPlaybackLabel": "Side-by-Side Layout Width",
+  "settingsLayoutGridOrderError": "More columns need a larger switching threshold",
+  "settingsGridEditorTitle": "Column Switch Widths",
+  "settingsGridEditorScale": "Scale {maximum}",
+  "@settingsGridEditorScale": {
+    "placeholders": {
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGridEditorThresholdLabel": "Threshold from {columns} columns",
+  "@settingsGridEditorThresholdLabel": {
+    "placeholders": {
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGridEditorValue": "{width} logical pixels",
+  "@settingsGridEditorValue": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGridEditorColumns": "{columns} columns",
+  "@settingsGridEditorColumns": {
+    "placeholders": {
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGridEditorTooltip": "{columns} columns: from {width} logical pixels",
+  "@settingsGridEditorTooltip": {
+    "placeholders": {
+      "columns": {
+        "type": "int"
+      },
+      "width": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGridEditorExactLabel": "Exact width from {columns} columns",
+  "@settingsGridEditorExactLabel": {
+    "placeholders": {
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGridEditorHelper": "Range {lower}–{upper}; sliders increase from left to right",
+  "@settingsGridEditorHelper": {
+    "placeholders": {
+      "lower": {
+        "type": "int"
+      },
+      "upper": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGridEditorHint": "Drag a slider to adjust, or select a column count first. Arrow keys adjust by 1; Shift + arrow keys adjust by 10.",
+  "settingsShortcutUnbound": "Unbound",
+  "settingsShortcutMacLogoutHint": "{keys}\nSame as the macOS log-out shortcut; you can rebind it",
+  "@settingsShortcutMacLogoutHint": {
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShortcutEdit": "Edit Shortcut",
+  "settingsShortcutEnable": "Enable Shortcuts",
+  "settingsShortcutEnableDescription": "Shortcuts work inside the app window. While typing, text editing is preserved; explicitly bound tab-switch combos, side buttons or Ctrl / Command close combos can still operate tabs. Dialogs isolate the layer beneath; image controls are not affected by the master switch.",
+  "settingsShortcutIssueInvalid": "{action}: Invalid key bindings were disabled",
+  "@settingsShortcutIssueInvalid": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShortcutIssueConflict": "{key}: The conflicting key was disabled. Please set it again.",
+  "@settingsShortcutIssueConflict": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShortcutTabsAndPages": "Tabs and Pages",
+  "settingsShortcutPlaybackControls": "Playback Controls",
+  "settingsShortcutSeekStep": "Forward / Back Step (seconds)",
+  "settingsShortcutHoldDelay": "Hold Trigger Delay (ms)",
+  "settingsShortcutSliderValue": "{label}: {value}",
+  "@settingsShortcutSliderValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShortcutHoldRate": "Temporary Speed on Hold",
+  "settingsShortcutHoldRateDescription": "Touch and hold the video, or hold the forward key; release to return to the original speed.",
+  "settingsShortcutRestoreDefaults": "Restore Default Shortcuts",
+  "settingsShortcutInvalidKeyName": "Invalid key name, for example Space, Ctrl+K, Command+K, MouseBack",
+  "settingsShortcutConflictInvalidName": "{key} is not a valid key name",
+  "@settingsShortcutConflictInvalidName": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShortcutConflictInUse": "{key} is already used by {action}",
+  "@settingsShortcutConflictInUse": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShortcutSaveFailedInactive": "Couldn't save settings. Please try again; the current keys are not in effect yet.",
+  "settingsShortcutEditorHint": "Enter key names separated by commas; leave empty to unbind. Mouse side buttons are MouseBack / MouseForward; you can also use the record button.",
+  "settingsShortcutFieldLabel": "Shortcut",
+  "settingsShortcutHintApple": "e.g. Command+W, MouseBack",
+  "settingsShortcutHintDefault": "e.g. Ctrl+W, MouseBack",
+  "settingsShortcutRecord": "Record Combination",
+  "settingsShortcutRecorderTitle": "Press a Key or Mouse Side Button",
+  "settingsShortcutRecorderPrompt": "Press a keyboard key or a mouse side button. Ctrl / Alt / Shift / Meta combinations are supported; side buttons can be recorded anywhere in the app client area.",
+  "settingsShortcutRecorderRecognized": "Recognized {key}. Release the key to finish recording.",
+  "@settingsShortcutRecorderRecognized": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsShortcutDiagnosticsTitle": "Shortcut Diagnostics (this run)",
+  "settingsShortcutDiagnosticsDescription": "Keeps up to 256 input and dispatch results. Text fields only record the protection reason. Cleared when turned off.",
+  "settingsShortcutDiagnosticsCaptured": "{count} captured",
+  "@settingsShortcutDiagnosticsCaptured": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShortcutDiagnosticsInputProtected": "input protection",
+  "settingsShortcutDiagnosticsFallback": "physical fallback",
+  "settingsShortcutDiagnosticsLogical": "logical match",
+  "settingsUsageNoticeThirdParty": "This app is a third-party Bilibili client. Videos, shows, live streams, courses and related content all come from Bilibili, and the app is not affiliated with the official service.",
+  "settingsUsageNoticeLearning": "This program is for learning, exchange and programming research only.",
+  "settingsUsageNoticeContact": "If it infringes your legal rights, please contact the developer promptly. We will handle it and remove the related content right away.",
+  "settingsRecommendSection": "Recommendation Settings",
+  "settingsCacheImagesTitle": "Cache Images",
+  "settingsCacheImagesDescription": "Shares the cover and avatar cache to reduce repeated loading when switching pages. When off, image cache reads and writes stop, and images already shown stay.",
+  "settingsPlaybackPinchShrinkTitle": "Pinch to Shrink Video",
+  "settingsPlaybackPinchShrinkDescription": "Pinch to zoom and pan the picture; it can shrink to 0.75x and enlarge up to 2x",
+  "settingsPlaybackSwipeFullscreenTitle": "Swipe in the Middle to Toggle Fullscreen",
+  "settingsPlaybackSwipeFullscreenDescription": "Touch the middle third of the video: swipe up to enter fullscreen, swipe down to exit",
+  "settingsPlaybackGestureReverseTitle": "Reverse Fullscreen Gesture",
+  "settingsPlaybackGestureReverseDescription": "When on, swiping down in the middle enters fullscreen and swiping up exits",
+  "settingsPlaybackSwipeAdjustTitle": "Swipe to Adjust Brightness and Volume",
+  "settingsPlaybackSwipeAdjustDescription": "Works in both normal and fullscreen views: touch the left third to adjust brightness and the right third to adjust volume",
+  "settingsPlaybackFeaturedOpacityTitle": "Featured / Swipe Page Background Opacity",
+  "settingsPlaybackCollapsedProgressTitle": "Show Bottom Progress Bar When Controls Are Hidden",
+  "settingsPlaybackCollapsedProgressDescription": "While playing videos and shows, display a thin progress bar at the bottom of the picture",
+  "settingsPlaybackDefaultCommentsTitle": "Show Comments by Default on the Playback Page",
+  "settingsPlaybackDefaultCommentsDescription": "Opening a video, show or course shows the comments first; when off, the description is shown by default",
+  "settingsPlaybackAutoCollapseTitle": "Auto-Collapse Playback Page Sidebar",
+  "settingsPlaybackAutoCollapseDescription": "Collapses the info on the right or below the picture when entering the playback page; you can expand it manually",
+  "settingsPlaybackAutoPlayTitle": "Autoplay",
+  "settingsPlaybackAutoPlayDescription": "Starts playing after opening on-demand content; entering a new live room starts playback automatically",
+  "settingsPlaybackAutoSkipTitle": "Auto-Skip Official Intro / Outro",
+  "settingsPlaybackAutoSkipDescription": "Applies to anime, Chinese animation and series, using the ranges provided by Bilibili. When SponsorBlock auto-skips intros / outros it also prefers the official ranges and uses SponsorBlock data when they are missing.",
+  "settingsPlaybackBackgroundTitle": "Background Playback",
+  "settingsPlaybackBackgroundDescription": "Lets mobile keep playing in the background; when off, playback pauses automatically in the background and must be resumed manually after returning",
+  "settingsPlaybackHoverTitle": "Hover to Play on Cards",
+  "settingsPlaybackHoverDescription": "A muted preview plays while the mouse rests on a video or live card; turn it off to reduce resource and data usage",
+  "settingsPlaybackAudioOutput": "Audio Output",
+  "settingsPlaybackOpenSlMode": "OpenSL ES Performance Mode",
+  "settingsPlaybackHighEnergyTitle": "High-Energy Progress Bar",
+  "settingsPlaybackHighEnergyDescription": "Shows the video heat curve; chapters take priority when available",
+  "settingsPlaybackModeTitle": "Playback Mode",
+  "settingsPlaybackModeDescription": "List loop plays parts, the play queue, a collection or the current show group in their original order. The Featured page always loops a single item.",
+  "settingsPlaybackContinuousRelatedTitle": "Continuously Play Related Videos",
+  "settingsPlaybackContinuousRelatedDescription": "In continuous play mode, related videos keep playing after parts / collections finish; the play queue and shows still stop at the end",
+  "settingsPlaybackConcurrentTitle": "Allow Multiple Tabs to Play at Once",
+  "settingsPlaybackConcurrentDescription": "Only applies in multi-tab mode; when off, switching playback tabs pauses the other tabs",
+  "settingsPlaybackResumeTitle": "Remember Playback Position",
+  "settingsPlaybackResumeDescription": "Resumes from the local record first, and uses cloud progress when there is no local record",
+  "settingsPlaybackDefaultQuality": "Default Video Quality",
+  "settingsPlaybackDefaultQualityHint": "Chosen from the qualities the API reports as available; permission and source limits still apply",
+  "settingsPlaybackDefaultLiveQuality": "Default Live Quality",
+  "settingsPlaybackLiveStream": "Live Stream Preference",
+  "settingsPlaybackLiveStreamSubtitle": "{preference}; you can choose and remember a combination on the live playback page",
+  "@settingsPlaybackLiveStreamSubtitle": {
+    "placeholders": {
+      "preference": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPlaybackLiveStreamReset": "Restore Automatic",
+  "settingsPlaybackLiveStreamHint": "Applies to newly opened live rooms; automatic lets the server pick the quality, and permission and stream-source limits still apply. Manual choices in the current live room stay unchanged.",
+  "settingsPlaybackDefaultRate": "Default Playback Speed",
+  "settingsPlaybackDefaultRateHint": "The default speed is used at startup; when speed memory is off, every new video, part and episode uses this speed",
+  "settingsPlaybackRememberRateTitle": "Remember Playback Speed",
+  "settingsPlaybackRememberRateDescription": "When on, later videos in this run inherit the speed you last picked manually; after restarting the app the default speed is used",
+  "settingsPlaybackRememberVolumeTitle": "Remember Volume Globally",
+  "settingsPlaybackRememberVolumeDescription": "When on, the default volume is ignored and the last used volume is remembered, including after restarting the app",
+  "settingsPlaybackDefaultVolume": "Default Volume",
+  "settingsPlaybackVolumeGlobalHint": "Global volume memory is on, so the default volume is not in effect for now; after turning it off, the app uses the default volume on next launch",
+  "settingsPlaybackVolumeDefaultHint": "The default volume is used at startup; after changing it on the playback page, later playback in this run inherits the new volume",
+  "settingsCdnSection": "CDN Routes",
+  "settingsCdnSectionHint": "Automatic follows the scheduling returned by the API; carrier preferences prefer the returned routes, or you can pick a specific CDN node. If a connection fails, the original backup address is tried.",
+  "settingsCdnSectionScope": "Applies to videos, shows, courses and hover previews, and takes effect the next time a playback source loads.",
+  "settingsCodecSection": "Video Codecs",
+  "settingsCodecDecoding": "Video Decoding",
+  "settingsCodecSoftware": "Software Decoding",
+  "settingsCodecHardware": "Hardware Decoding (Preferred)",
+  "settingsCodecHardwareHint": "Prefers hardware decoding and falls back to software decoding when the current codec is not supported.",
+  "settingsCodecSoftwareHint": "Uses media_kit for software decoding, which may increase CPU usage and power consumption.",
+  "settingsCodecAndroidOutput": "Android Video Output",
+  "settingsCodecRendered": "Compatible Rendering (Default)",
+  "settingsCodecDirect": "Direct Decoder Texture (Experimental)",
+  "settingsCodecSoftwareOutputHint": "Software decoding uses compatible rendering; the saved output preference is restored after switching back to hardware decoding.",
+  "settingsCodecDirectHint": "Danmaku, subtitles and controls are kept. Direct output needs device hardware decoding support; HDR / Dolby Vision automatically use compatible rendering, and you can switch back if the picture misbehaves otherwise.",
+  "settingsCodecScopeHint": "Decoding settings apply to videos, shows, live streams, courses, offline playback and hover previews, and take effect the next time a playback source is opened or reloaded.",
+  "settingsCodecPreferredVideo": "Preferred Video Codec",
+  "settingsCodecH264": "H.264 / AVC (Default)",
+  "settingsCodecDolbyVision": "Dolby Vision / dvh1",
+  "settingsCodecPreferredVideoHint": "For videos and shows: pick an available quality first, then the codec. Live streams choose protocol, format and codec separately on the playback page; the actual Dolby result depends on the device and output.",
+  "settingsCodecPreferredAudio": "Preferred Audio Quality",
+  "settingsCodecPreferredAudioHint": "Applies to videos and shows; the selected quality is preferred and falls back to regular AAC when missing. Takes effect the next time a playback source loads.",
+  "settingsSubtitlesDefaultTitle": "Show Subtitles by Default",
+  "settingsSubtitlesDefaultDescription": "Selects subtitles automatically when available",
+  "settingsSubtitleFontSize": "Subtitle Font Size",
+  "settingsSubtitleBackgroundOpacity": "Subtitle Background Opacity",
+  "settingsSubtitleBottomPadding": "Subtitle Bottom Distance",
+  "settingsSponsorIntro": "When on, the current video's segments are queried from the third-party bsbsb.top without sending your account. By default it prompts manually with all categories selected; you can also turn it off or switch to auto-skip.",
+  "settingsSponsorMode": "Mode",
+  "settingsSponsorModeDisabled": "Off",
+  "settingsSponsorModeManual": "Manual Prompt",
+  "settingsSponsorModeAutomatic": "Auto-Skip",
+  "settingsSponsorBottomPadding": "Skip Button Bottom Distance",
+  "settingsSponsorCategorySponsor": "Sponsor",
+  "settingsSponsorCategoryIntro": "Intro",
+  "settingsSponsorCategoryOutro": "Outro",
+  "settingsSponsorCategorySelfPromo": "Self-Promotion",
+  "settingsSponsorCategoryInteraction": "Interaction Reminder",
+  "settingsSponsorCategoryPreview": "Preview",
+  "settingsAboutPrerelease": "Check for Pre-release Updates",
+  "settingsAboutPrereleaseDescription": "When on, both manual and automatic update checks include pre-release versions.",
+  "settingsAboutTagline": "A cross-platform third-party Bilibili client focused on the viewing experience",
+  "settingsAboutVersionUnavailable": "Version info is unavailable",
+  "settingsAboutVersionLoading": "Reading version…",
+  "settingsAboutBrowserFailed": "Couldn't open the browser. Please copy the GitHub address and visit it.",
+  "settingsAboutChecking": "Checking for updates…",
+  "settingsAboutCheckUpdates": "Check for Updates",
+  "settingsAboutAutoCheckHint": "Updates are checked automatically the first time the app opens each day, and each new version (including its build number) is announced automatically only once."
+}

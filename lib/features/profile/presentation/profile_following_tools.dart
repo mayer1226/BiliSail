@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/user_follow_button.dart';
 import '../application/profile_controller.dart';
@@ -149,8 +150,10 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
         if (action == 'rename' && selected?.isEditable != true) return;
         final name = await _dialog<String>(
           (_) => _TextDialog(
-            title: action == 'create' ? '新建分组' : '重命名分组',
-            label: '分组名称',
+            title: action == 'create'
+                ? context.l10n.profileNewGroup
+                : context.l10n.profileRenameGroup,
+            label: context.l10n.profileGroupName,
             initial: action == 'create' ? '' : selected!.name,
             maxLength: 16,
           ),
@@ -168,16 +171,18 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
         if (selected?.isEditable != true) return;
         final confirmed = await _dialog<bool>(
           (context) => AlertDialog(
-            title: const Text('删除分组'),
-            content: Text('删除“${selected!.name}”？分组中的关注关系会保留。'),
+            title: Text(context.l10n.profileDeleteGroup),
+            content: Text(
+              context.l10n.profileDeleteGroupMessage(selected!.name),
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('取消'),
+                child: Text(context.l10n.actionCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('删除'),
+                child: Text(context.l10n.profileDelete),
               ),
             ],
           ),
@@ -199,9 +204,9 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
         if (ids != null && current()) await controller.sortFollowGroups(ids);
       case 'addBlocked':
         final value = await _dialog<String>(
-          (_) => const _TextDialog(
-            title: '加入黑名单',
-            label: '用户 UID',
+          (_) => _TextDialog(
+            title: context.l10n.profileAddToBlocklist,
+            label: context.l10n.profileUserUid,
             numeric: true,
             maxLength: 20,
           ),
@@ -259,11 +264,11 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
           children: [
             if (blacklist) ...[
               IconButton(
-                tooltip: '返回关注',
+                tooltip: context.l10n.profileBackToFollowing,
                 onPressed: () => controller.showFollowingBlacklist(false),
                 icon: const Icon(Icons.arrow_back),
               ),
-              const Expanded(child: Text('黑名单管理')),
+              Expanded(child: Text(context.l10n.profileBlocklistManage)),
             ] else
               Expanded(
                 child: TextField(
@@ -274,10 +279,12 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
                   decoration: InputDecoration(
                     isDense: true,
                     counterText: '',
-                    hintText: '搜索全部关注',
+                    hintText: context.l10n.profileSearchAllFollowing,
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: IconButton(
-                      tooltip: keyword.isEmpty ? '搜索关注' : '清除搜索',
+                      tooltip: keyword.isEmpty
+                          ? context.l10n.profileSearchFollowing
+                          : context.l10n.profileClearSearch,
                       onPressed: () {
                         if (keyword.isNotEmpty) _search.clear();
                         controller.searchFollowing(_search.text);
@@ -294,33 +301,45 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
             const SizedBox(width: 4),
             if (!blacklist)
               PopupMenuButton<String>(
-                tooltip: '关注排序',
+                tooltip: context.l10n.profileFollowingSort,
                 icon: const Icon(Icons.sort),
                 initialValue: order,
                 onSelected: controller.orderFollowing,
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: '', child: Text('最近关注')),
-                  PopupMenuItem(value: 'attention', child: Text('最常访问')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: '',
+                    child: Text(context.l10n.profileRecentFollowed),
+                  ),
+                  PopupMenuItem(
+                    value: 'attention',
+                    child: Text(context.l10n.profileMostVisited),
+                  ),
                 ],
               ),
             PopupMenuButton<String>(
-              tooltip: '关注管理',
+              tooltip: context.l10n.profileFollowingManage,
               enabled: !busy && !uncertain,
               onSelected: _action,
               itemBuilder: (_) => [
                 if (blacklist)
-                  const PopupMenuItem(value: 'addBlocked', child: Text('加入黑名单'))
+                  PopupMenuItem(
+                    value: 'addBlocked',
+                    child: Text(context.l10n.profileAddToBlocklist),
+                  )
                 else ...[
-                  const PopupMenuItem(value: 'create', child: Text('新建分组')),
+                  PopupMenuItem(
+                    value: 'create',
+                    child: Text(context.l10n.profileNewGroup),
+                  ),
                   PopupMenuItem(
                     value: 'rename',
                     enabled: editable,
-                    child: const Text('重命名分组'),
+                    child: Text(context.l10n.profileRenameGroup),
                   ),
                   PopupMenuItem(
                     value: 'delete',
                     enabled: editable,
-                    child: const Text('删除分组'),
+                    child: Text(context.l10n.profileDeleteGroup),
                   ),
                   PopupMenuItem(
                     value: 'sort',
@@ -328,9 +347,12 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
                         (groups?.where((group) => group.isEditable).length ??
                             0) >
                         1,
-                    child: const Text('分组排序'),
+                    child: Text(context.l10n.profileGroupSort),
                   ),
-                  const PopupMenuItem(value: 'blacklist', child: Text('黑名单管理')),
+                  PopupMenuItem(
+                    value: 'blacklist',
+                    child: Text(context.l10n.profileBlocklistManage),
+                  ),
                 ],
               ],
             ),
@@ -338,15 +360,15 @@ class _ProfileFollowingToolsState extends ConsumerState<ProfileFollowingTools> {
         ),
         if (busy) const LinearProgressIndicator(minHeight: 2),
         if (keyword.isNotEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('全部关注的搜索结果'),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(context.l10n.profileAllFollowingSearchResults),
           ),
         if (message != null || uncertain)
           TextButton.icon(
             onPressed: busy ? null : controller.refreshFollowingManagement,
             icon: const Icon(Icons.refresh, size: 16),
-            label: Text(message ?? '刷新关注管理状态'),
+            label: Text(message ?? context.l10n.profileRefreshFollowingState),
           ),
       ],
     );
@@ -376,11 +398,15 @@ Future<void> manageProfileUser({
         if (!before.showBlacklist)
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, 'follow'),
-            child: const Text('关注与分组设置'),
+            child: Text(context.l10n.profileFollowAndGroupSettings),
           ),
         SimpleDialogOption(
           onPressed: () => Navigator.pop(context, 'block'),
-          child: Text(before.showBlacklist ? '移出黑名单' : '加入黑名单'),
+          child: Text(
+            before.showBlacklist
+                ? context.l10n.profileRemoveFromBlocklist
+                : context.l10n.profileAddToBlocklist,
+          ),
         ),
       ],
     ),
@@ -413,7 +439,7 @@ Future<void> manageProfileUser({
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('完成'),
+            child: Text(context.l10n.profileDone),
           ),
         ],
       ),
@@ -428,16 +454,24 @@ Future<void> manageProfileUser({
       generation: before.sessionGeneration,
       lifetime: lifetime,
       builder: (context) => AlertDialog(
-        title: Text(before.showBlacklist ? '移出黑名单' : '加入黑名单'),
-        content: Text('确认${before.showBlacklist ? '将该用户移出' : '将该用户加入'}黑名单？'),
+        title: Text(
+          before.showBlacklist
+              ? context.l10n.profileRemoveFromBlocklist
+              : context.l10n.profileAddToBlocklist,
+        ),
+        content: Text(
+          before.showBlacklist
+              ? context.l10n.profileConfirmRemoveBlock
+              : context.l10n.profileConfirmAddBlock,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('确认'),
+            child: Text(context.l10n.profileConfirm),
           ),
         ],
       ),
@@ -494,11 +528,11 @@ class _TextDialogState extends State<_TextDialog> {
             ? TextInputType.number
             : TextInputType.text,
         validator: (value) => value == null || value.trim().isEmpty
-            ? '请输入${widget.label}'
+            ? context.l10n.profileEnterField(widget.label)
             : value.trim().runes.length > widget.maxLength
-            ? '最多 ${widget.maxLength} 个字符'
+            ? context.l10n.profileMaxChars(widget.maxLength)
             : widget.numeric && !RegExp(r'^[1-9]\d*$').hasMatch(value.trim())
-            ? '请输入有效 UID'
+            ? context.l10n.profileEnterValidUid
             : null,
         onFieldSubmitted: (_) => _submit(),
       ),
@@ -506,9 +540,12 @@ class _TextDialogState extends State<_TextDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
-      FilledButton(onPressed: _submit, child: const Text('确认')),
+      FilledButton(
+        onPressed: _submit,
+        child: Text(context.l10n.profileConfirm),
+      ),
     ],
   );
 }
@@ -524,7 +561,7 @@ class _SortDialogState extends State<_SortDialog> {
   late final _groups = [...widget.groups];
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('分组排序'),
+    title: Text(context.l10n.profileGroupSort),
     content: SizedBox(
       width: 320,
       height: 300,
@@ -543,12 +580,12 @@ class _SortDialogState extends State<_SortDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
       FilledButton(
         onPressed: () =>
             Navigator.pop(context, _groups.map((group) => group.id).toList()),
-        child: const Text('保存'),
+        child: Text(context.l10n.profileSave),
       ),
     ],
   );

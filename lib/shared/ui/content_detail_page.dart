@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import 'playback_navigation.dart';
 
 class ContentDetailPage extends StatelessWidget {
@@ -43,7 +44,9 @@ class ContentDetailPage extends StatelessWidget {
                 ?action,
                 IconButton(
                   key: backButtonKey,
-                  tooltip: inDialog ? '关闭' : '返回',
+                  tooltip: inDialog
+                      ? context.l10n.dynamicuiClose
+                      : context.l10n.dynamicuiBack,
                   onPressed: inDialog
                       ? () => Navigator.pop(context)
                       : PlaybackNavigation.maybeOf(context)?.onBack ??

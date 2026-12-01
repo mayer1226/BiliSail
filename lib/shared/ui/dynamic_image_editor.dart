@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/local_image.dart';
+import '../../l10n/l10n.dart';
 import 'app_notice.dart';
 import 'dynamic_publish_forms.dart';
 
@@ -70,7 +71,7 @@ class _DynamicImageEditorState extends State<DynamicImageEditor> {
       final data = await cropped.toByteData(format: ui.ImageByteFormat.png);
       if (!mounted) return;
       if (data == null || data.lengthInBytes > LocalImage.maxBytes) {
-        showAppNotice(context, '裁剪后的图片超过10 MB，请选择更小的区域');
+        showAppNotice(context, context.l10n.dynamicuiCropTooLarge);
         return;
       }
       Navigator.pop(
@@ -81,7 +82,7 @@ class _DynamicImageEditorState extends State<DynamicImageEditor> {
         ),
       );
     } catch (_) {
-      if (mounted) showAppNotice(context, '无法裁剪这张图片，原图已保留');
+      if (mounted) showAppNotice(context, context.l10n.dynamicuiCropFailed);
     } finally {
       source?.dispose();
       cropped?.dispose();
@@ -95,7 +96,7 @@ class _DynamicImageEditorState extends State<DynamicImageEditor> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_busy,
     child: DynamicFormDialog(
-      title: '图片预览',
+      title: context.l10n.dynamicuiImagePreview,
       canClose: !_busy,
       body: Column(
         children: [
@@ -167,15 +168,16 @@ class _DynamicImageEditorState extends State<DynamicImageEditor> {
                         widget.image.bytes,
                         fit: BoxFit.contain,
                         cacheWidth: 1600,
-                        errorBuilder: (_, _, _) => const Text('图片无法预览'),
+                        errorBuilder: (_, _, _) =>
+                            Text(context.l10n.dynamicuiImagePreviewFailed),
                       ),
                     ),
                   ),
           ),
           if (_crop)
-            const Padding(
-              padding: EdgeInsets.all(8),
-              child: Text('拖动选择需要保留的区域'),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(context.l10n.dynamicuiCropHint),
             ),
         ],
       ),
@@ -184,12 +186,20 @@ class _DynamicImageEditorState extends State<DynamicImageEditor> {
           TextButton.icon(
             onPressed: _busy ? null : () => setState(() => _crop = !_crop),
             icon: const Icon(Icons.crop),
-            label: Text(_crop ? '取消裁剪' : '裁剪'),
+            label: Text(
+              _crop
+                  ? context.l10n.dynamicuiCropCancel
+                  : context.l10n.dynamicuiCrop,
+            ),
           ),
         if (_crop)
           FilledButton(
             onPressed: _busy ? null : _save,
-            child: Text(_busy ? '处理中…' : '应用裁剪'),
+            child: Text(
+              _busy
+                  ? context.l10n.dynamicuiProcessing
+                  : context.l10n.dynamicuiCropApply,
+            ),
           ),
       ],
     ),

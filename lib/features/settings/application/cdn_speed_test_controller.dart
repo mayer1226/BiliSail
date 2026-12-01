@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/media_cdn.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/cdn_speed_test_repository.dart';
 
 final cdnSpeedTestRepositoryProvider = Provider<CdnSpeedTestRepository>(
@@ -15,9 +16,18 @@ final cdnSpeedTestControllerProvider =
     );
 
 final class CdnSpeedResult {
-  const CdnSpeedResult({this.measurement, this.message = '等待测速'});
+  CdnSpeedResult({this.measurement, String? message, this.pending = false})
+    : message = message ?? CurrentL10n.value.settingsCdnWaiting;
+
+  CdnSpeedResult.waiting() : this(pending: true);
+  CdnSpeedResult.testing()
+    : this(message: CurrentL10n.value.settingsCdnTesting, pending: true);
+
   final CdnSpeedMeasurement? measurement;
   final String message;
+
+  /// Still queued or being measured; no final outcome has been recorded.
+  final bool pending;
 }
 
 final class CdnSpeedTestState {
@@ -50,13 +60,11 @@ final class CdnSpeedTestController extends Notifier<CdnSpeedTestState> {
     state = CdnSpeedTestState(
       results: Map.unmodifiable({
         for (final entry in state.results.entries)
-          entry.key:
-              entry.value.measurement == null &&
-                  ['等待测速', '正在测速…'].contains(entry.value.message)
-              ? const CdnSpeedResult(message: '已停止')
+          entry.key: entry.value.measurement == null && entry.value.pending
+              ? CdnSpeedResult(message: CurrentL10n.value.settingsCdnStopped)
               : entry.value,
       }),
-      message: '测速已停止',
+      message: CurrentL10n.value.settingsCdnTestStopped,
     );
   }
 
@@ -70,12 +78,12 @@ final class CdnSpeedTestController extends Notifier<CdnSpeedTestState> {
         !cancellation.isCancelled;
     final results = {
       for (final choice in MediaCdnPreference.values)
-        choice: const CdnSpeedResult(),
+        choice: CdnSpeedResult.waiting(),
     };
     state = CdnSpeedTestState(
       running: true,
       results: Map.unmodifiable(results),
-      message: '正在获取测速视频…',
+      message: CurrentL10n.value.settingsCdnFetchingSample,
     );
     try {
       final repository = ref.read(cdnSpeedTestRepositoryProvider);
@@ -86,11 +94,13 @@ final class CdnSpeedTestController extends Notifier<CdnSpeedTestState> {
         if (!current()) return;
         final target = mediaCdnProbeUrl(sample.urls, choice);
         if (target == null) {
-          results[choice] = const CdnSpeedResult(message: '此视频不支持该线路');
+          results[choice] = CdnSpeedResult(
+            message: CurrentL10n.value.settingsCdnUnsupportedRoute,
+          );
         } else if (measured[target] case final cached?) {
           results[choice] = cached;
         } else {
-          results[choice] = const CdnSpeedResult(message: '正在测速…');
+          results[choice] = CdnSpeedResult.testing();
           state = CdnSpeedTestState(
             running: true,
             results: Map.unmodifiable(results),
@@ -120,7 +130,7 @@ final class CdnSpeedTestController extends Notifier<CdnSpeedTestState> {
       if (current()) {
         state = CdnSpeedTestState(
           results: Map.unmodifiable(results),
-          message: '测速完成',
+          message: CurrentL10n.value.settingsCdnDone,
         );
       }
     } on AppFailure catch (failure) {
@@ -128,7 +138,7 @@ final class CdnSpeedTestController extends Notifier<CdnSpeedTestState> {
         state = CdnSpeedTestState(
           results: _settledResults(results),
           message: failure.kind == AppFailureKind.cancelled
-              ? '账号已变化，请重新测速'
+              ? CurrentL10n.value.settingsCdnAccountChanged
               : failure.message,
         );
       }
@@ -136,7 +146,7 @@ final class CdnSpeedTestController extends Notifier<CdnSpeedTestState> {
       if (current()) {
         state = CdnSpeedTestState(
           results: _settledResults(results),
-          message: '测速失败，请重试',
+          message: CurrentL10n.value.settingsCdnFailed,
         );
       }
     }
@@ -146,10 +156,8 @@ final class CdnSpeedTestController extends Notifier<CdnSpeedTestState> {
     Map<MediaCdnPreference, CdnSpeedResult> results,
   ) => Map.unmodifiable({
     for (final entry in results.entries)
-      entry.key:
-          entry.value.measurement == null &&
-              ['等待测速', '正在测速…'].contains(entry.value.message)
-          ? const CdnSpeedResult(message: '未测速')
+      entry.key: entry.value.measurement == null && entry.value.pending
+          ? CdnSpeedResult(message: CurrentL10n.value.settingsCdnNotTested)
           : entry.value,
   });
 }

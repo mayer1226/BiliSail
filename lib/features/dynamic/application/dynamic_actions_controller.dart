@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/dynamic_post.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/dynamic_repository.dart';
 
@@ -105,7 +106,9 @@ class DynamicActionsController extends Notifier<DynamicActionsState> {
     }
     final repository = ref.read(dynamicRepositoryProvider);
     if (repository == null) {
-      state = state.copy(message: '动态服务暂不可用');
+      state = state.copy(
+        message: CurrentL10n.value.dynamicuiServiceUnavailable,
+      );
       return false;
     }
     final generation = ++_generation,
@@ -127,12 +130,12 @@ class DynamicActionsController extends Notifier<DynamicActionsState> {
         likeUncertain: uncertain && action == 'like' ? true : null,
         repostUncertain: uncertain && action == 'repost' ? true : null,
         message: uncertain
-            ? '结果暂时无法确认，请核对后再操作，未自动重试。'
+            ? CurrentL10n.value.dynamicuiActionUncertain
             : error is AppFailure
             ? error.kind == AppFailureKind.cancelled
                   ? null
                   : error.message
-            : '动态操作失败，请稍后重试',
+            : CurrentL10n.value.dynamicuiActionFailedLater,
       );
       return false;
     }
@@ -194,7 +197,7 @@ class DynamicActionsController extends Notifier<DynamicActionsState> {
     final count = state.repostCount ?? post.repostCount;
     state = state.copy(
       repostCount: count == null ? null : count + 1,
-      message: '动态已转发',
+      message: CurrentL10n.value.dynamicuiReposted,
     );
     return true;
   }

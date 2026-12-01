@@ -6,6 +6,7 @@ import '../../../domain/app_failure.dart';
 import '../../../shared/application/recommendation_filter_provider.dart';
 import '../../settings/application/settings_controller.dart';
 import '../domain/app_recommendation_identity_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final appRecommendationIdentityRepositoryProvider =
     Provider<AppRecommendationIdentityRepository?>((ref) => null);
@@ -35,7 +36,10 @@ final class AppRecommendationIdentityController
 
   AppRecommendationIdentityRepository get _repository =>
       ref.read(appRecommendationIdentityRepositoryProvider) ??
-      (throw const AppFailure(AppFailureKind.protocol, '当前环境暂不支持 App 推荐身份设置'));
+      (throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseAppIdentityUnsupported,
+      ));
   Future<void> _update(Future<void> Function() action) async {
     await action();
     // A successful retry must also recover a previously failed identity load.

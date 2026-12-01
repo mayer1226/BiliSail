@@ -9,6 +9,7 @@ import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../live/domain/live_room.dart';
 import '../domain/profile_repository.dart';
 import '../domain/profile_report.dart';
@@ -114,7 +115,10 @@ class ApiProfileRepository
 
   void _requireFollowGroupOwner(UserId id) {
     if (accountScope != 'user:${id.value}') {
-      throw const AppFailure(AppFailureKind.permission, '只能查看自己的关注分组');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.profileFollowGroupsOwnerOnly,
+      );
     }
   }
 
@@ -128,7 +132,10 @@ class ApiProfileRepository
         .groups(includeReserved: true, context: context);
     return List.unmodifiable([
       if (!groups.any((group) => group.id == '0'))
-        const ProfileFollowGroup(id: '0', name: '默认分组'),
+        ProfileFollowGroup(
+          id: '0',
+          name: CurrentL10n.value.profileDefaultGroup,
+        ),
       for (final group in groups)
         ProfileFollowGroup(id: group.id, name: group.name),
     ]);
@@ -364,12 +371,15 @@ class ApiProfileRepository
       return await request;
     } on AppFailure catch (error) {
       if (error.kind == AppFailureKind.notFound) {
-        throw const AppFailure(AppFailureKind.notFound, '用户或主页内容不存在，可能已被删除');
+        throw AppFailure(
+          AppFailureKind.notFound,
+          CurrentL10n.value.profileContentNotFound,
+        );
       }
       if (error.kind == AppFailureKind.permission) {
-        throw const AppFailure(
+        throw AppFailure(
           AppFailureKind.permission,
-          '该主页内容暂不可见，可能为私密或受限内容',
+          CurrentL10n.value.profileContentRestricted,
         );
       }
       rethrow;

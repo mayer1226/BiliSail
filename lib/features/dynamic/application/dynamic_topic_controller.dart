@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/dynamic_post.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/dynamic_topic_repository.dart';
 import '../domain/dynamic_repository.dart';
@@ -140,7 +141,10 @@ class DynamicTopicController extends Notifier<DynamicTopicState> {
     if (repository == null) {
       state = state.copy(
         loading: false,
-        error: const AppFailure(AppFailureKind.unknown, '话题服务暂不可用'),
+        error: AppFailure(
+          AppFailureKind.unknown,
+          CurrentL10n.value.dynamicuiTopicServiceUnavailable,
+        ),
       );
       return;
     }
@@ -181,16 +185,25 @@ class DynamicTopicController extends Notifier<DynamicTopicState> {
       final page = results[1] as DynamicTopicPage;
       if (!current()) return;
       if (detail != null && detail.id != id) {
-        throw const AppFailure(AppFailureKind.protocol, '话题身份不匹配');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.dynamicuiTopicIdentityMismatch,
+        );
       }
       final cursor = page.nextCursor;
       if (page.hasMore &&
           (cursor == null || cursor.isEmpty || _seenCursors.contains(cursor))) {
-        throw const AppFailure(AppFailureKind.protocol, '话题分页没有前进，请重试');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.dynamicuiTopicPagingStalled,
+        );
       }
       final posts = _merge(first ? const [] : state.posts, page.posts);
       if (!first && page.hasMore && posts.length == state.posts.length) {
-        throw const AppFailure(AppFailureKind.protocol, '没有新的动态，请刷新或重试');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.dynamicuiTopicNoNewPosts,
+        );
       }
       _cursor = cursor;
       if (cursor != null) _seenCursors.add(cursor);
@@ -351,13 +364,13 @@ class DynamicTopicController extends Notifier<DynamicTopicState> {
         reportUncertain: !favorite && uncertain ? true : null,
         actionMessage: uncertain
             ? favorite
-                  ? '收藏结果暂未确认，请刷新话题后核对。'
-                  : '举报结果暂未确认，请勿重复提交。'
+                  ? CurrentL10n.value.dynamicuiTopicFavoriteUncertain
+                  : CurrentL10n.value.dynamicuiTopicReportUncertain
             : error is AppFailure
             ? error.kind == AppFailureKind.cancelled
                   ? null
                   : error.message
-            : '操作失败，请稍后重试',
+            : CurrentL10n.value.dynamicuiTopicActionFailed,
       );
       return false;
     }

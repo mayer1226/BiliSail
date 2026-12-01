@@ -26,6 +26,7 @@ import 'live_super_chat_card.dart';
 import 'live_player_danmaku.dart';
 import 'live_chat_bubble.dart';
 import 'live_room_header.dart';
+import '../../../l10n/l10n.dart';
 
 typedef LivePlayerBuilder = Widget Function(
   BuildContext context,
@@ -235,8 +236,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
   Widget build(BuildContext context) {
     final id = RoomId(widget.roomId);
     if (!id.isValid) {
-      return const StateView.empty(
-        message: '直播间号无效',
+      return StateView.empty(
+        message: context.l10n.browseLiveRoomInvalid,
         icon: Icons.live_tv_outlined,
       );
     }
@@ -349,7 +350,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
                     child: PlaybackInfoScope.player(
                       wide: wide,
                       showInfo: showInfo,
-                      tooltip: showInfo ? '收起直播信息' : '展开直播信息',
+                      tooltip: showInfo
+                          ? context.l10n.browseCollapseLiveInfo
+                          : context.l10n.browseExpandLiveInfo,
                       onToggle: () => setState(
                         () => _infoVisibilityOverride = !_infoVisible,
                       ),
@@ -383,8 +386,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
                                   message: message,
                                   onAction: controller.load,
                                 ),
-                                null => const StateView.loading(
-                                  message: '正在加载直播间…',
+                                null => StateView.loading(
+                                  message: context.l10n.browseLoadingLiveRoom,
                                 ),
                               },
                       ),
@@ -443,7 +446,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
             builder: (context) => PlaybackInfoPlaceholder(
               child: Center(
                 child: Text(
-                  '主播尚未开播',
+                  context.l10n.browseStreamerOffline,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(color: Colors.white),
                 ),
@@ -474,10 +477,10 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
         );
         final reconnect = _tab == 0 && phase == LiveConnectionPhase.failed;
         final label = _tab == 1
-            ? '刷新 SC'
+            ? context.l10n.browseRefreshSc
             : reconnect
-            ? '重新连接弹幕'
-            : '刷新消息';
+            ? context.l10n.browseReconnectDanmaku
+            : context.l10n.browseRefreshMessages;
         final action = _tab == 1
             ? (scLoading ? null : controller.refreshSuperChats)
             : reconnect
@@ -508,7 +511,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
           onChanged: (tab) => setState(() => _tab = tab),
           viewKey: const ValueKey('live-info-swipe'),
           labels: [
-            const Text('聊天'),
+            Text(context.l10n.browseChat),
             Consumer(
               builder: (context, ref, _) {
                 final count = ref.watch(
@@ -625,10 +628,12 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
                               if (!chat)
                                 const Icon(Icons.chevron_left, size: 15),
                               Text(
-                                chat ? 'SC $count' : '聊天',
+                                chat ? 'SC $count' : context.l10n.browseChat,
                                 semanticsLabel: chat
-                                    ? '查看醒目留言，共 $count 条'
-                                    : '返回聊天',
+                                    ? context.l10n.browseViewSuperChats(
+                                        '$count',
+                                      )
+                                    : context.l10n.browseBackToChat,
                               ),
                               if (chat)
                                 const Icon(Icons.chevron_right, size: 15),
@@ -831,11 +836,11 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
                       message: message,
                       onAction: controller.refreshChat,
                     ),
-                    null when state.chatLoading => const StateView.loading(
-                      message: '正在读取最近消息…',
+                    null when state.chatLoading => StateView.loading(
+                      message: context.l10n.browseLoadingRecentMessages,
                     ),
-                    null => const StateView.empty(
-                      message: '暂无聊天消息',
+                    null => StateView.empty(
+                      message: context.l10n.browseNoChatMessages,
                       icon: Icons.chat_bubble_outline,
                     ),
                   };
@@ -946,15 +951,22 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
           Expanded(
             child: Text(
               switch (_displayedChatConnectionPhase) {
-                LiveConnectionPhase.connected => '实时弹幕已连接',
+                LiveConnectionPhase.connected =>
+                  context.l10n.browseLiveDanmakuConnected,
                 LiveConnectionPhase.fetching ||
                 LiveConnectionPhase.connecting ||
-                LiveConnectionPhase.authenticating => '正在连接实时弹幕…',
-                LiveConnectionPhase.reconnecting => '实时弹幕重连中…',
-                LiveConnectionPhase.failed => '实时弹幕已断开',
-                LiveConnectionPhase.offline => '主播尚未开播',
-                LiveConnectionPhase.closed => '实时弹幕已暂停',
-                LiveConnectionPhase.idle => '历史消息 · 定时刷新',
+                LiveConnectionPhase.authenticating =>
+                  context.l10n.browseLiveDanmakuConnecting,
+                LiveConnectionPhase.reconnecting =>
+                  context.l10n.browseLiveDanmakuReconnecting,
+                LiveConnectionPhase.failed =>
+                  context.l10n.browseLiveDanmakuDisconnected,
+                LiveConnectionPhase.offline =>
+                  context.l10n.browseStreamerOffline,
+                LiveConnectionPhase.closed =>
+                  context.l10n.browseLiveDanmakuPaused,
+                LiveConnectionPhase.idle =>
+                  context.l10n.browseLiveHistoryPolling,
               },
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -986,12 +998,15 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
         );
       }
       if (state.superChatLoading) {
-        return const SingleChildScrollView(
-          child: StateView.loading(message: '正在读取 SC…'),
+        return SingleChildScrollView(
+          child: StateView.loading(message: context.l10n.browseLoadingSc),
         );
       }
-      return const SingleChildScrollView(
-        child: StateView.empty(message: '暂无 SC', icon: Icons.paid_outlined),
+      return SingleChildScrollView(
+        child: StateView.empty(
+          message: context.l10n.browseNoSc,
+          icon: Icons.paid_outlined,
+        ),
       );
     }
     return _LiveMessagesLayout(
@@ -1002,7 +1017,9 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
             _errorBanner(context, message, controller.refreshSuperChats),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 3),
-            child: Text('共 ${state.superChats.length} 条 SC'),
+            child: Text(
+              context.l10n.browseScTotal('${state.superChats.length}'),
+            ),
           ),
         ],
       ),
@@ -1031,7 +1048,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen>
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ),
-        TextButton(onPressed: retry, child: const Text('重试')),
+        TextButton(onPressed: retry, child: Text(context.l10n.browseRetry)),
       ],
     ),
   );

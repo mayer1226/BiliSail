@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/favorite_folder_controller.dart';
 import '../domain/favorite_folder_repository.dart';
+import '../../../l10n/l10n.dart';
 
 final class FavoriteFolderEditDialog extends ConsumerStatefulWidget {
   const FavoriteFolderEditDialog({super.key, required this.target});
@@ -76,7 +77,7 @@ final class _FavoriteFolderEditDialogState
     return PopScope(
       canPop: !state.busy,
       child: AlertDialog(
-        title: const Text('编辑收藏夹'),
+        title: Text(context.l10n.browseEditFolderTitle),
         scrollable: true,
         content: SizedBox(
           width: 420,
@@ -92,9 +93,12 @@ final class _FavoriteFolderEditDialogState
                   TextFormField(
                     controller: _title,
                     enabled: enabled,
-                    decoration: const InputDecoration(labelText: '收藏夹名称'),
-                    validator: (value) =>
-                        value?.trim().isNotEmpty == true ? null : '请输入收藏夹名称',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.browseFolderName,
+                    ),
+                    validator: (value) => value?.trim().isNotEmpty == true
+                        ? null
+                        : context.l10n.browseFolderNameRequired,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -102,13 +106,19 @@ final class _FavoriteFolderEditDialogState
                     enabled: enabled,
                     minLines: 3,
                     maxLines: 5,
-                    decoration: const InputDecoration(labelText: '简介（可选）'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.browseDescriptionOptional,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('私密收藏夹'),
-                    subtitle: Text(_isPrivate ? '仅自己可见' : '公开，所有人可见'),
+                    title: Text(context.l10n.browsePrivateFolder),
+                    subtitle: Text(
+                      _isPrivate
+                          ? context.l10n.browseVisibleOnlyToMe
+                          : context.l10n.browsePublicVisible,
+                    ),
                     value: _isPrivate,
                     onChanged: enabled
                         ? (value) => setState(() => _isPrivate = value)
@@ -123,7 +133,10 @@ final class _FavoriteFolderEditDialogState
                     !state.loading &&
                     !state.busy &&
                     (state.info == null || state.uncertain))
-                  TextButton(onPressed: _refresh, child: const Text('重新读取')),
+                  TextButton(
+                    onPressed: _refresh,
+                    child: Text(context.l10n.browseReload),
+                  ),
               ],
             ),
           ),
@@ -133,11 +146,13 @@ final class _FavoriteFolderEditDialogState
             onPressed: state.busy
                 ? null
                 : () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: enabled ? _save : null,
-            child: Text(state.busy ? '保存中…' : '保存'),
+            child: Text(
+              state.busy ? context.l10n.browseSaving : context.l10n.browseSave,
+            ),
           ),
         ],
       ),

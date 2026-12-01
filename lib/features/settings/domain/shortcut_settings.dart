@@ -3,6 +3,51 @@ import '../../../domain/shortcut_command.dart';
 export '../../../domain/shortcut_command.dart' show ShortcutAction;
 import '../../../domain/playback_rates.dart';
 
+enum ShortcutIssueKind { invalidKeys, conflictingKey }
+
+/// A stored-binding problem; [message] is the stable Chinese text and the UI
+/// renders [kind] with the localized strings instead.
+final class ShortcutIssue {
+  const ShortcutIssue.invalidKeys(ShortcutAction this.action)
+    : kind = ShortcutIssueKind.invalidKeys,
+      key = null;
+  const ShortcutIssue.conflictingKey(String this.key)
+    : kind = ShortcutIssueKind.conflictingKey,
+      action = null;
+  final ShortcutIssueKind kind;
+  final ShortcutAction? action;
+  final String? key;
+
+  String get message => switch (kind) {
+    ShortcutIssueKind.invalidKeys => '${action?.label}：无效键位已停用',
+    ShortcutIssueKind.conflictingKey => '$key：冲突键位已停用，请重新设置',
+  };
+
+  @override
+  String toString() => message;
+}
+
+enum ShortcutConflictKind { invalidName, inUse }
+
+final class ShortcutConflict {
+  const ShortcutConflict.invalidName(String this.key)
+    : kind = ShortcutConflictKind.invalidName,
+      action = null;
+  const ShortcutConflict.inUse(String this.key, ShortcutAction this.action)
+    : kind = ShortcutConflictKind.inUse;
+  final ShortcutConflictKind kind;
+  final String? key;
+  final ShortcutAction? action;
+
+  String get message => switch (kind) {
+    ShortcutConflictKind.invalidName => '$key 键名无效',
+    ShortcutConflictKind.inUse => '$key 已用于${action?.label}',
+  };
+
+  @override
+  String toString() => message;
+}
+
 final class ShortcutSettings {
   static const _defaultDisabled = {ShortcutAction.bossKey};
 
@@ -24,7 +69,7 @@ final class ShortcutSettings {
     this.holdDelayMs = 400,
     this.holdRate = 2,
     this.enabled = true,
-    List<String> issues = const [],
+    List<ShortcutIssue> issues = const [],
     this.storedJson,
     Set<ShortcutAction> disabled = _defaultDisabled,
     Map<ShortcutAction, List<String>> overrides = const {},
@@ -35,7 +80,7 @@ final class ShortcutSettings {
            (key, value) => MapEntry(key, List<String>.unmodifiable(value)),
          ),
        );
-  final List<String> issues;
+  final List<ShortcutIssue> issues;
 
   /// Injected platform policy, never persisted over a user's explicit bindings.
   final bool useAppleDefaults;
@@ -107,7 +152,7 @@ final class ShortcutSettings {
     }
     final bindings = value['bindings'];
     final overrides = <ShortcutAction, List<String>>{};
-    final issues = <String>[];
+    final issues = <ShortcutIssue>[];
     if (bindings is Map<String, Object?>) {
       for (final action in ShortcutAction.values) {
         final keys = bindings[action.name];
@@ -122,7 +167,7 @@ final class ShortcutSettings {
             : <String>[];
         overrides[action] = valid;
         if (keys is! List || valid.length != keys.length) {
-          issues.add('${action.label}：无效键位已停用');
+          issues.add(ShortcutIssue.invalidKeys(action));
         }
       }
     }
@@ -186,7 +231,7 @@ final class ShortcutSettings {
     }
     for (final entry in used.entries) {
       if (entry.value.length > 1) {
-        issues.add('${entry.key}：冲突键位已停用，请重新设置');
+        issues.add(ShortcutIssue.conflictingKey(entry.key));
         for (final action in entry.value) {
           overrides[action] = (overrides[action] ?? result.keysFor(action))
               .where((key) => key != entry.key)
@@ -257,15 +302,17 @@ final class ShortcutSettings {
     disabled: _disabled,
     overrides: _overrides,
   );
-  String? get conflict {
+  String? get conflict => conflictDetail?.message;
+
+  ShortcutConflict? get conflictDetail {
     final used = <String, ShortcutAction>{};
     for (final action in ShortcutAction.values) {
       for (final raw in keysFor(action)) {
         final key = canonicalKey(raw);
-        if (key == null) return '$raw 键名无效';
+        if (key == null) return ShortcutConflict.invalidName(raw);
         final previous = used[key];
         if (previous != null && previous != action) {
-          return '$key 已用于${previous.label}';
+          return ShortcutConflict.inUse(key, previous);
         }
         used[key] = action;
       }

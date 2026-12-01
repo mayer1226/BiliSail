@@ -20,6 +20,7 @@ import '../application/article_provider.dart';
 import '../domain/article_document.dart';
 import 'article_page_frame.dart';
 import 'article_reader_layout.dart';
+import '../../../l10n/l10n.dart';
 
 final class ArticleScreen extends ConsumerWidget {
   const ArticleScreen({
@@ -77,20 +78,27 @@ final class ArticleScreen extends ConsumerWidget {
     final actions = <Widget>[
       if (state != null) ...[
         IconButton(
-          tooltip: '在浏览器打开',
+          tooltip: context.l10n.browseOpenInBrowser,
           onPressed: () => onOpenWeb(url),
           icon: const Icon(Icons.open_in_new_outlined),
         ),
         PopupMenuButton<String>(
-          tooltip: '更多操作',
+          tooltip: context.l10n.browseMoreActions,
           onSelected: (value) async {
             switch (value) {
               case 'copy':
                 try {
                   await Clipboard.setData(ClipboardData(text: url.toString()));
-                  if (context.mounted) showAppNotice(context, '专栏链接已复制');
+                  if (context.mounted) {
+                    showAppNotice(
+                      context,
+                      context.l10n.browseArticleLinkCopied,
+                    );
+                  }
                 } on PlatformException {
-                  if (context.mounted) showAppNotice(context, '复制失败，请重试');
+                  if (context.mounted) {
+                    showAppNotice(context, context.l10n.browseCopyFailed);
+                  }
                 }
               case 'message':
                 if (post != null) {
@@ -106,29 +114,36 @@ final class ArticleScreen extends ConsumerWidget {
             }
           },
           itemBuilder: (_) => [
-            const PopupMenuItem(value: 'copy', child: Text('复制链接')),
+            PopupMenuItem(
+              value: 'copy',
+              child: Text(context.l10n.browseCopyLink),
+            ),
             if (canMessage)
               PopupMenuItem(
                 value: 'message',
                 enabled: !messageBusy,
-                child: const Text('分享至消息'),
+                child: Text(context.l10n.browseShareToMessages),
               ),
             PopupMenuItem(
               value: 'refresh',
               enabled: !saving,
-              child: const Text('刷新'),
+              child: Text(context.l10n.browseRefresh),
             ),
           ],
         ),
       ],
     ];
     Widget frame(Widget body) => ArticlePageFrame(
-      title: '专栏',
+      title: context.l10n.browseArticle,
       actions: actions,
       onBack: onBack,
       body: body,
     );
-    if (state == null) return frame(const StateView.empty(message: '专栏地址无效'));
+    if (state == null) {
+      return frame(
+        StateView.empty(message: context.l10n.browseArticleLinkInvalid),
+      );
+    }
     return state.when(
       skipLoadingOnReload: false,
       skipLoadingOnRefresh: false,
@@ -146,10 +161,13 @@ final class ArticleScreen extends ConsumerWidget {
           onOpenLink: onOpenLink,
         ),
       ),
-      loading: () => frame(const StateView.loading(message: '正在加载专栏…')),
+      loading: () =>
+          frame(StateView.loading(message: context.l10n.browseLoadingArticle)),
       error: (error, _) => frame(
         StateView.error(
-          message: error is AppFailure ? error.message : '专栏加载失败，请稍后再试',
+          message: error is AppFailure
+              ? error.message
+              : context.l10n.browseArticleLoadFailed,
           onAction: () => ref.invalidate(provider),
         ),
       ),
@@ -235,9 +253,16 @@ final class _ArticleContent extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 leading: const Icon(Icons.collections_bookmark_outlined),
-                title: Text(book.name.isEmpty ? '查看文集' : book.name),
+                title: Text(
+                  book.name.isEmpty
+                      ? context.l10n.browseViewCollection
+                      : book.name,
+                ),
                 subtitle: Text(
-                  ['收录于文集', if (book.count.isNotEmpty) book.count].join(' · '),
+                  [
+                    context.l10n.browseIncludedInCollection,
+                    if (book.count.isNotEmpty) book.count,
+                  ].join(' · '),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => onOpenLink(book.id.webUri),
@@ -305,7 +330,7 @@ final class _ArticleImage extends StatelessWidget {
     return SelectionContainer.disabled(
       child: Semantics(
         button: true,
-        label: '查看图片 ${index + 1}',
+        label: context.l10n.browseViewImage('${index + 1}'),
         child: InkWell(
           onTap: () => showImageViewer(context, images, index),
           child: bounds,

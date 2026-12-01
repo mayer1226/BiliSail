@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/audio_quality.dart';
 import '../../../domain/media_cdn.dart';
 import '../../../domain/request_cancellation.dart';
@@ -86,9 +87,9 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
       epoch,
     );
     if (item.episodeId != null && info.isPreview) {
-      throw const AppFailure(
+      throw AppFailure(
         AppFailureKind.permission,
-        '当前账号仅能播放试看片段，无法下载完整剧集',
+        CurrentL10n.value.downloadErrPreviewOnly,
       );
     }
     return info;
@@ -130,7 +131,10 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
         .map(_audioQuality)
         .nonNulls;
     if (audio.isEmpty) {
-      throw const AppFailure(AppFailureKind.playback, '当前没有可下载的音频轨道');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.downloadErrNoAudioTrack,
+      );
     }
     // acceptQuality advertises possible tiers, including ones this account
     // cannot currently obtain. Only returned DASH tracks are selectable.
@@ -175,10 +179,16 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
             .firstOrNull,
     };
     if (videos.isEmpty) {
-      throw const AppFailure(AppFailureKind.playback, '所选画质或视频编码当前不可用');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.downloadErrQualityUnavailable,
+      );
     }
     if (audio == null) {
-      throw const AppFailure(AppFailureKind.playback, '当前没有可下载的音频轨道');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.downloadErrNoAudioTrack,
+      );
     }
     final preference =
         await cdnPreference?.call() ?? MediaCdnPreference.automatic;
@@ -259,7 +269,9 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
           }
         } catch (error) {
           _check(cancellation, scope, epoch);
-          warnings.add('封面信息获取失败：${_reason(error)}');
+          warnings.add(
+            CurrentL10n.value.downloadWarnCoverInfoFailed(_reason(error)),
+          );
         }
       }
       if (coverUrl != null && coverUrl.hasAuthority) {
@@ -268,7 +280,9 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
           encodedBudget -= cover.length;
         } catch (error) {
           _check(cancellation, scope, epoch);
-          warnings.add('封面保存失败：${_reason(error)}');
+          warnings.add(
+            CurrentL10n.value.downloadWarnCoverSaveFailed(_reason(error)),
+          );
         }
       }
       if (selection.includeSubtitles) {
@@ -290,7 +304,9 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
             scope,
             epoch,
           );
-          if (tracks.length > 16) warnings.add('字幕轨道超过 16 条，仅保存前 16 条');
+          if (tracks.length > 16) {
+            warnings.add(CurrentL10n.value.downloadWarnSubtitleTracksCapped);
+          }
           var totalCues = 0;
           var totalTextBytes = 0;
           for (final track in tracks.take(16)) {
@@ -311,7 +327,9 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
                   totalCues + cues.length > 20000 ||
                   totalTextBytes + cueBytes > 2 * 1024 * 1024 ||
                   cueBytes > encodedBudget) {
-                warnings.add('字幕内容超过离线保存上限，已跳过「${track.label}」');
+                warnings.add(
+                  CurrentL10n.value.downloadWarnSubtitleTooLarge(track.label),
+                );
                 continue;
               }
               subtitles.add(
@@ -327,12 +345,19 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
               encodedBudget -= cueBytes;
             } catch (error) {
               _check(cancellation, scope, epoch);
-              warnings.add('字幕「${track.label}」保存失败：${_reason(error)}');
+              warnings.add(
+                CurrentL10n.value.downloadWarnSubtitleSaveFailed(
+                  track.label,
+                  _reason(error),
+                ),
+              );
             }
           }
         } catch (error) {
           _check(cancellation, scope, epoch);
-          warnings.add('字幕列表获取失败：${_reason(error)}');
+          warnings.add(
+            CurrentL10n.value.downloadWarnSubtitleListFailed(_reason(error)),
+          );
         }
       }
       if (selection.includeDanmaku) {
@@ -344,7 +369,7 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
           120,
         );
         if (duration > const Duration(hours: 12)) {
-          warnings.add('视频弹幕超过 120 段，仅保存前 120 段');
+          warnings.add(CurrentL10n.value.downloadWarnDanmakuSegmentsCapped);
         }
         var capacityReached = false;
         for (var segment = 1; segment <= segments; segment++) {
@@ -361,7 +386,9 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
               epoch,
             );
             if (entries.length > 6000) {
-              warnings.add('第 $segment 段弹幕超过 6000 条，仅保存前 6000 条');
+              warnings.add(
+                CurrentL10n.value.downloadWarnDanmakuSegmentTooMany(segment),
+              );
             }
             var skippedLongComment = false;
             for (final entry in entries.take(6000)) {
@@ -391,19 +418,26 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
               );
             }
             if (skippedLongComment) {
-              warnings.add('第 $segment 段存在过长弹幕，已跳过');
+              warnings.add(
+                CurrentL10n.value.downloadWarnDanmakuLongSkipped(segment),
+              );
             }
             if (capacityReached || comments.length >= 60000) {
               warnings.add(
                 capacityReached
-                    ? '弹幕超过离线保存容量上限，后续弹幕未保存'
-                    : '弹幕超过 60000 条，仅保存前 60000 条',
+                    ? CurrentL10n.value.downloadWarnDanmakuCapacity
+                    : CurrentL10n.value.downloadWarnDanmakuCapped,
               );
               break;
             }
           } catch (error) {
             _check(cancellation, scope, epoch);
-            warnings.add('第 $segment 段弹幕获取失败：${_reason(error)}');
+            warnings.add(
+              CurrentL10n.value.downloadWarnDanmakuSegmentFailed(
+                segment,
+                _reason(error),
+              ),
+            );
           }
         }
       }
@@ -421,7 +455,7 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
 
   static String _reason(Object error) => switch (error) {
     AppFailure(:final message) => message,
-    _ => '网络或内容格式异常',
+    _ => CurrentL10n.value.downloadErrContentFormat,
   };
 
   Future<Uint8List> _cover(
@@ -442,7 +476,10 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
                 current.host.endsWith('.hdslb.com') ||
                 current.host == 'bilibili.com' ||
                 current.host.endsWith('.bilibili.com'))) {
-          throw const AppFailure(AppFailureKind.protocol, '封面地址无效');
+          throw AppFailure(
+            AppFailureKind.protocol,
+            CurrentL10n.value.downloadErrCoverUrlInvalid,
+          );
         }
         final request = await client
             .getUrl(current)
@@ -461,14 +498,20 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
         }
         if (response.statusCode != 200 ||
             response.contentLength > 4 * 1024 * 1024) {
-          throw const AppFailure(AppFailureKind.network, '封面响应无效或超过 4 MiB');
+          throw AppFailure(
+            AppFailureKind.network,
+            CurrentL10n.value.downloadErrCoverResponseInvalid,
+          );
         }
         final bytes = BytesBuilder(copy: false);
         Future<void> collect() async {
           await for (final chunk in response) {
             _check(cancellation, scope, epoch);
             if (bytes.length + chunk.length > 4 * 1024 * 1024) {
-              throw const AppFailure(AppFailureKind.protocol, '封面超过 4 MiB');
+              throw AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.downloadErrCoverTooLarge,
+              );
             }
             bytes.add(chunk);
           }
@@ -478,13 +521,19 @@ final class ApiDownloadSourceRepository implements DownloadSourceRepository {
           const Duration(seconds: 15),
           onTimeout: () {
             client.close(force: true);
-            throw const AppFailure(AppFailureKind.timeout, '封面读取超时');
+            throw AppFailure(
+              AppFailureKind.timeout,
+              CurrentL10n.value.downloadErrCoverTimeout,
+            );
           },
         );
         _check(cancellation, scope, epoch);
         return bytes.takeBytes();
       }
-      throw const AppFailure(AppFailureKind.network, '封面重定向次数过多');
+      throw AppFailure(
+        AppFailureKind.network,
+        CurrentL10n.value.downloadErrCoverRedirects,
+      );
     } finally {
       client.close(force: true);
     }

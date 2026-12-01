@@ -7,6 +7,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/article_document.dart';
 import '../domain/article_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final articleRepositoryProvider = Provider<ArticleRepository?>((ref) => null);
 
@@ -43,14 +44,20 @@ Future<T> _read<T>(
 ) async {
   final repository = ref.watch(articleRepositoryProvider);
   if (repository == null) {
-    throw const AppFailure(AppFailureKind.unknown, '专栏服务暂不可用');
+    throw AppFailure(
+      AppFailureKind.unknown,
+      CurrentL10n.value.browseArticleServiceUnavailable,
+    );
   }
   final epoch = _watchAccount(ref);
   final cancellation = RequestCancellation();
   ref.onDispose(cancellation.cancel);
   final value = await load(repository, cancellation);
   if (cancellation.isCancelled || ref.read(sessionEpochProvider)() != epoch) {
-    throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+    throw AppFailure(
+      AppFailureKind.cancelled,
+      CurrentL10n.value.browseRequestCancelled,
+    );
   }
   return value;
 }
@@ -123,7 +130,7 @@ class ArticleFavoriteController extends Notifier<ArticleFavoriteState> {
             AppFailureKind.protocol,
           }.contains(error.kind);
       state = (busy: false, favorite: previous.favorite, count: previous.count);
-      if (uncertain) return '收藏结果暂未确认，可刷新核对或手动重试';
+      if (uncertain) return CurrentL10n.value.browseArticleSaveUncertain;
       return error.kind == AppFailureKind.cancelled ? null : error.message;
     }
   }

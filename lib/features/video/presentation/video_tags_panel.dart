@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../application/video_extras_controller.dart';
 
 final class VideoTagsPanel extends ConsumerWidget {
@@ -19,7 +20,10 @@ final class VideoTagsPanel extends ConsumerWidget {
         .when(
           loading: () => Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Text('正在加载标签…', style: theme.textTheme.bodySmall),
+            child: Text(
+              context.l10n.videoTagsLoading,
+              style: theme.textTheme.bodySmall,
+            ),
           ),
           error: (error, _) =>
               error is AppFailure && error.kind == AppFailureKind.cancelled
@@ -29,7 +33,7 @@ final class VideoTagsPanel extends ConsumerWidget {
                   child: TextButton.icon(
                     onPressed: () => ref.invalidate(videoTagsProvider(id)),
                     icon: const Icon(Icons.refresh, size: 16),
-                    label: const Text('标签加载失败，点击重试'),
+                    label: Text(context.l10n.videoTagsLoadFailed),
                   ),
                 ),
           data: (tags) => tags.isEmpty
@@ -39,7 +43,10 @@ final class VideoTagsPanel extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('标签', style: theme.textTheme.titleSmall),
+                      Text(
+                        context.l10n.videoTags,
+                        style: theme.textTheme.titleSmall,
+                      ),
                       const SizedBox(height: 8),
                       LayoutBuilder(
                         builder: (context, constraints) => Wrap(
@@ -52,7 +59,7 @@ final class VideoTagsPanel extends ConsumerWidget {
                                   maxWidth: constraints.maxWidth,
                                 ),
                                 child: Tooltip(
-                                  message: '搜索：$tag',
+                                  message: context.l10n.videoSearchTag(tag),
                                   child: ActionChip(
                                     label: Text(
                                       tag,

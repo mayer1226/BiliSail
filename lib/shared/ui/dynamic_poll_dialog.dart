@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/user.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/dynamic/application/dynamic_poll_controller.dart';
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 import 'app_network_image.dart';
 import 'dynamic_publish_forms.dart';
@@ -56,8 +57,8 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
     return PopScope(
       canPop: !state.submitting,
       child: DynamicFormDialog(
-        title: '投票详情',
-        closeTooltip: '关闭投票',
+        title: context.l10n.dynamicuiPollDetail,
+        closeTooltip: context.l10n.dynamicuiClosePoll,
         canClose: !state.submitting,
         body: state.loading && poll == null
             ? const Center(child: LinearProgressIndicator())
@@ -78,15 +79,25 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
                       Wrap(
                         spacing: 12,
                         children: [
-                          Text('${poll.joinCount}人参与'),
+                          Text(
+                            context.l10n.dynamicuiPollParticipants(
+                              poll.joinCount,
+                            ),
+                          ),
                           Text(
                             poll.maxChoices == 1
-                                ? '单选'
-                                : '最多选${poll.maxChoices}项',
+                                ? context.l10n.dynamicuiPollSingleChoice
+                                : context.l10n.dynamicuiPollChoiceLimit(
+                                    poll.maxChoices,
+                                  ),
                           ),
                         ],
                       ),
-                      Text('截止 ${dynamicDateLabel(poll.endsAt.toLocal())}'),
+                      Text(
+                        context.l10n.dynamicuiPollEndsAt(
+                          dynamicDateLabel(poll.endsAt.toLocal()),
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       for (final option in poll.options)
                         Padding(
@@ -155,7 +166,11 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
                                         value: poll.fraction(option.index),
                                       ),
                                       Text(
-                                        '${option.count}票 · ${(poll.fraction(option.index) * 100).toStringAsFixed(1)}%',
+                                        context.l10n.dynamicuiPollVotes(
+                                          option.count,
+                                          (poll.fraction(option.index) * 100)
+                                              .toStringAsFixed(1),
+                                        ),
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodySmall,
@@ -172,12 +187,12 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
                           spacing: 12,
                           children: [
                             FilterChip(
-                              label: const Text('显示比例'),
+                              label: Text(context.l10n.dynamicuiPollShowRatio),
                               selected: state.showResults,
                               onSelected: controller.setShowResults,
                             ),
                             FilterChip(
-                              label: const Text('匿名投票'),
+                              label: Text(context.l10n.dynamicuiPollAnonymous),
                               selected: state.anonymous,
                               onSelected: state.busy || state.uncertain
                                   ? null
@@ -187,7 +202,7 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
                         ),
                       if (state.followees.isNotEmpty) ...[
                         const Divider(),
-                        const Text('关注的人的投票'),
+                        Text(context.l10n.dynamicuiPollFolloweeVotes),
                         for (final person in state.followees)
                           ListTile(
                             contentPadding: EdgeInsets.zero,
@@ -215,17 +230,21 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
                     if (poll == null && !state.busy)
                       OutlinedButton(
                         onPressed: controller.load,
-                        child: const Text('重试'),
+                        child: Text(context.l10n.dynamicuiRetry),
                       ),
                   ],
                 ),
               ),
         actions: [
           if (poll != null && !open)
-            Text(poll.myVotes.isNotEmpty ? '已投票' : '已结束'),
+            Text(
+              poll.myVotes.isNotEmpty
+                  ? context.l10n.dynamicuiPollVoted
+                  : context.l10n.dynamicuiPollEnded,
+            ),
           TextButton(
             onPressed: state.busy ? null : controller.load,
-            child: const Text('刷新投票'),
+            child: Text(context.l10n.dynamicuiPollRefresh),
           ),
           if (state.canConfirmNotVoted)
             TextButton(
@@ -233,23 +252,23 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
                 final confirmed = await showAppDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('确认投票结果'),
-                    content: const Text('刷新后尚未查到已投记录。请确认这次投票没有成功，再解除重试限制。'),
+                    title: Text(context.l10n.dynamicuiPollConfirmTitle),
+                    content: Text(context.l10n.dynamicuiPollConfirmBody),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('继续核对'),
+                        child: Text(context.l10n.dynamicuiPollKeepChecking),
                       ),
                       FilledButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('确认未投票'),
+                        child: Text(context.l10n.dynamicuiPollConfirmNotVoted),
                       ),
                     ],
                   ),
                 );
                 if (confirmed == true && mounted) controller.confirmNotVoted();
               },
-              child: const Text('已核对，确认未投票'),
+              child: Text(context.l10n.dynamicuiPollConfirmNotVotedChecked),
             ),
           if (open)
             FilledButton(
@@ -271,10 +290,10 @@ class _DynamicPollDialogState extends ConsumerState<DynamicPollDialog> {
                     },
               child: Text(
                 state.busy
-                    ? '投票中…'
+                    ? context.l10n.dynamicuiPollVoting
                     : signedIn
-                    ? '投票'
-                    : '登录后投票',
+                    ? context.l10n.dynamicuiPoll
+                    : context.l10n.dynamicuiPollLoginToVote,
               ),
             ),
         ],

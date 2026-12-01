@@ -9,6 +9,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
 import '../domain/feed_repository.dart';
 import 'feed_controller.dart';
+import '../../../l10n/current_l10n.dart';
 
 final _publicationTimesProvider = Provider<RecommendationPublicationTimes?>((
   ref,
@@ -40,7 +41,10 @@ final class RecommendationPublicationTimes {
   static const maximumConcurrentRequests = 4;
   static const maximumQueuedRequests = 64;
   static const maximumCachedEntries = 256;
-  static const _cancelled = AppFailure(AppFailureKind.cancelled, '请求已取消');
+  static AppFailure get _cancelled => AppFailure(
+    AppFailureKind.cancelled,
+    CurrentL10n.value.browseRequestCancelled,
+  );
 
   final RecommendationPublicationTimeRepository repository;
   final int Function() sessionEpoch;
@@ -65,7 +69,10 @@ final class RecommendationPublicationTimes {
     }
     if (_queue.length >= maximumQueuedRequests) {
       return Future.error(
-        const AppFailure(AppFailureKind.rateLimited, '发布时间请求过多'),
+        AppFailure(
+          AppFailureKind.rateLimited,
+          CurrentL10n.value.browsePublishTimeRateLimited,
+        ),
       );
     }
     final request = _PublicationTimeRequest(id, epoch, cancellation);

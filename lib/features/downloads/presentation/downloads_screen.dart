@@ -7,6 +7,7 @@ import '../../../core/presentation/workspace_activity.dart';
 import '../../../shared/ui/scroll_collapsing_header.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/video_codec.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_cover_image.dart';
 import '../../../shared/ui/page_tab_style.dart';
 import '../../../shared/ui/paging_tab_strip.dart';
@@ -16,6 +17,7 @@ import '../../../shared/ui/state_view.dart';
 import '../application/download_controller.dart';
 import '../domain/download_models.dart';
 import 'download_destination_dialog.dart';
+import 'download_labels.dart';
 import 'download_local_cover.dart';
 
 String downloadByteText(int bytes) {
@@ -30,33 +32,35 @@ String downloadByteText(int bytes) {
   return '$bytes B';
 }
 
-String downloadQualityText(int quality) => switch (quality) {
-  127 => '8K',
-  126 => '杜比视界',
-  125 => 'HDR',
-  120 => '4K',
-  116 => '1080P 60帧',
-  112 => '1080P+',
-  80 => '1080P',
-  74 => '720P 60帧',
-  64 => '720P',
-  32 => '480P',
-  16 => '360P',
-  _ => '画质 $quality',
-};
+String downloadQualityText(AppLocalizations l10n, int quality) =>
+    switch (quality) {
+      127 => '8K',
+      126 => l10n.downloadDolbyVision,
+      125 => 'HDR',
+      120 => '4K',
+      116 => l10n.downloadQuality1080p60,
+      112 => '1080P+',
+      80 => '1080P',
+      74 => l10n.downloadQuality720p60,
+      64 => '720P',
+      32 => '480P',
+      16 => '360P',
+      _ => l10n.downloadQualityFallback(quality),
+    };
 
-String downloadCodecText(VideoCodecPreference codec) => switch (codec) {
-  VideoCodecPreference.h264 => 'H.264',
-  VideoCodecPreference.hevc => 'HEVC',
-  VideoCodecPreference.av1 => 'AV1',
-  VideoCodecPreference.dolbyVision => '杜比视界',
-};
+String downloadCodecText(AppLocalizations l10n, VideoCodecPreference codec) =>
+    switch (codec) {
+      VideoCodecPreference.h264 => 'H.264',
+      VideoCodecPreference.hevc => 'HEVC',
+      VideoCodecPreference.av1 => 'AV1',
+      VideoCodecPreference.dolbyVision => l10n.downloadDolbyVision,
+    };
 
-String downloadFormatText(DownloadTask task) => [
-  downloadQualityText(task.selection.quality),
-  downloadCodecText(task.selection.codec),
+String downloadFormatText(AppLocalizations l10n, DownloadTask task) => [
+  downloadQualityText(l10n, task.selection.quality),
+  downloadCodecText(l10n, task.selection.codec),
   if (task.audioQuality case final audioQuality?) audioQuality.displayLabel,
-  task.selection.output.label,
+  task.selection.output.localized(l10n),
 ].join(' · ');
 
 final class DownloadsScreen extends StatelessWidget {
@@ -152,7 +156,7 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
     } on AppFailure catch (error) {
       if (mounted) _notice(error.message);
     } catch (_) {
-      if (mounted) _notice('操作失败，请重试');
+      if (mounted) _notice(context.l10n.downloadNoticeFailed);
     }
   }
 
@@ -203,12 +207,12 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
                 screen.showHeading && constraints.maxWidth >= 600;
             final actions = [
               IconButton(
-                tooltip: '刷新下载',
+                tooltip: context.l10n.downloadScreenRefresh,
                 onPressed: () => _run(controller.refresh),
                 icon: const Icon(Icons.refresh_rounded),
               ),
               IconButton(
-                tooltip: '下载设置',
+                tooltip: context.l10n.downloadScreenSettings,
                 onPressed: () => showAppDialog<void>(
                   context: context,
                   builder: (_) => _DownloadSettingsDialog(
@@ -230,7 +234,10 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text('下载', style: theme.textTheme.titleLarge),
+                          child: Text(
+                            context.l10n.navDownloads,
+                            style: theme.textTheme.titleLarge,
+                          ),
                         ),
                         if (actionsInHeading) ...actions,
                       ],
@@ -258,7 +265,9 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   PageTabStyle.label(
-                                    completedTab ? '已完成' : '队列',
+                                    completedTab
+                                        ? context.l10n.downloadTabCompleted
+                                        : context.l10n.downloadTabQueue,
                                     icon: completedTab
                                         ? Icons.download_done_rounded
                                         : Icons.downloading_rounded,
@@ -295,7 +304,8 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
               value: _category,
               buttonStyle: PageTabStyle.buttonStyle(context, fontSize: 14),
               onSelected: (category) => setState(() => _category = category),
-              labelBuilder: (_, category) => Text(category.label),
+              labelBuilder: (_, category) =>
+                  Text(category.localized(context.l10n)),
             ),
           ),
         Expanded(
@@ -330,9 +340,12 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
                               _query = text;
                               _normalizedQuery = text.trim().toLowerCase();
                             }),
-                            decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.search_rounded, size: 20),
-                              hintText: '搜索标题或分集',
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(
+                                Icons.search_rounded,
+                                size: 20,
+                              ),
+                              hintText: context.l10n.downloadSearchHint,
                             ),
                           ),
                         );
@@ -345,7 +358,7 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
                                   ? null
                                   : () => _run(controller.pauseAll),
                               icon: const Icon(Icons.pause_rounded, size: 18),
-                              label: const Text('全部暂停'),
+                              label: Text(context.l10n.downloadPauseAll),
                             ),
                             OutlinedButton.icon(
                               onPressed: resumableCount == 0
@@ -355,7 +368,7 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
                                 Icons.play_arrow_rounded,
                                 size: 18,
                               ),
-                              label: const Text('全部继续'),
+                              label: Text(context.l10n.downloadResumeAll),
                             ),
                           ],
                         );
@@ -420,12 +433,17 @@ final class _DownloadsScreenState extends ConsumerState<_DownloadsContent> {
                             height: 240,
                             child: StateView.empty(
                               message: _query.isNotEmpty
-                                  ? '没有匹配的下载任务'
+                                  ? context.l10n.downloadEmptyNoMatch
                                   : _completed
                                   ? _category == DownloadCategory.all
-                                        ? '还没有已完成的下载'
-                                        : '还没有已完成的${_category.label}下载'
-                                  : '还没有下载任务',
+                                        ? context.l10n.downloadEmptyNoCompleted
+                                        : context.l10n
+                                              .downloadEmptyNoCompletedCategory(
+                                                _category.localized(
+                                                  context.l10n,
+                                                ),
+                                              )
+                                  : context.l10n.downloadEmptyNone,
                               icon: Icons.download_outlined,
                             ),
                           ),
@@ -507,7 +525,7 @@ final class _DownloadTransferredLabel extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12, bottom: 16),
       child: Text(
-        '已传输 ${downloadByteText(transferred)}',
+        context.l10n.downloadTransferred(downloadByteText(transferred)),
         style: Theme.of(context).textTheme.bodySmall,
       ),
     );
@@ -613,15 +631,16 @@ final class _DownloadTaskCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final completed = task.status == DownloadStatus.completed;
+    final l10n = context.l10n;
     final status = switch (task.status) {
-      DownloadStatus.queued => '等待下载',
-      DownloadStatus.resolving => '解析中',
-      DownloadStatus.downloading => '下载中',
-      DownloadStatus.verifying => '正在保存',
-      DownloadStatus.muxing => '合并中',
-      DownloadStatus.paused => '已暂停',
-      DownloadStatus.failed => '下载失败',
-      DownloadStatus.completed => '已完成',
+      DownloadStatus.queued => l10n.downloadStatusQueued,
+      DownloadStatus.resolving => l10n.downloadStatusResolving,
+      DownloadStatus.downloading => l10n.downloadStatusDownloading,
+      DownloadStatus.verifying => l10n.downloadStatusVerifying,
+      DownloadStatus.muxing => l10n.downloadStatusMuxing,
+      DownloadStatus.paused => l10n.downloadStatusPaused,
+      DownloadStatus.failed => l10n.downloadStatusFailed,
+      DownloadStatus.completed => l10n.downloadStatusCompleted,
     };
     final statusIcon = switch (task.status) {
       DownloadStatus.queued => Icons.schedule_rounded,
@@ -718,13 +737,13 @@ final class _DownloadTaskCard extends StatelessWidget {
           TextButton.icon(
             onPressed: onPlay,
             icon: const Icon(Icons.play_arrow_rounded, size: 18),
-            label: const Text('播放'),
+            label: Text(l10n.downloadActionPlay),
           ),
         if (task.active)
           TextButton.icon(
             onPressed: onPause,
             icon: const Icon(Icons.pause_rounded, size: 18),
-            label: const Text('暂停'),
+            label: Text(l10n.downloadActionPause),
           ),
         if (task.status == DownloadStatus.paused ||
             task.status == DownloadStatus.failed)
@@ -736,19 +755,23 @@ final class _DownloadTaskCard extends StatelessWidget {
                   : Icons.play_arrow_rounded,
               size: 18,
             ),
-            label: Text(task.status == DownloadStatus.failed ? '重试' : '继续'),
+            label: Text(
+              task.status == DownloadStatus.failed
+                  ? l10n.downloadActionRetry
+                  : l10n.downloadActionResume,
+            ),
           ),
         if (completed && onOpenDirectory != null)
           TextButton.icon(
             onPressed: onOpenDirectory,
             icon: const Icon(Icons.folder_open_outlined, size: 18),
-            label: const Text('打开目录'),
+            label: Text(l10n.downloadActionOpenFolder),
           ),
         TextButton.icon(
           onPressed: onRemove,
           style: TextButton.styleFrom(foregroundColor: scheme.onSurfaceVariant),
           icon: const Icon(Icons.delete_outline_rounded, size: 18),
-          label: const Text('删除任务'),
+          label: Text(l10n.downloadActionDeleteTask),
         ),
       ],
     );
@@ -823,7 +846,10 @@ final class _DownloadTaskCard extends StatelessWidget {
             for (final warning in task.warnings)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('提示：$warning', style: theme.textTheme.bodySmall),
+                child: Text(
+                  l10n.downloadWarningPrefix(warning),
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
             if (!inlineActions) ...[
               const SizedBox(height: 12),
@@ -931,7 +957,7 @@ final class _DownloadFormatLabels extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    downloadFormatText(task),
+    downloadFormatText(context.l10n, task),
     style: Theme.of(context).textTheme.bodySmall,
   );
 }
@@ -947,7 +973,7 @@ final class _DeleteTaskDialogState extends State<_DeleteTaskDialog> {
   bool _deleteFiles = false;
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('删除下载任务'),
+    title: Text(context.l10n.downloadDeleteTitle),
     content: SizedBox(
       width: 400,
       child: Column(
@@ -961,7 +987,7 @@ final class _DeleteTaskDialogState extends State<_DeleteTaskDialog> {
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('同时删除已下载文件'),
+            title: Text(context.l10n.downloadDeleteFilesToo),
             value: _deleteFiles,
             onChanged: (value) => setState(() => _deleteFiles = value ?? false),
           ),
@@ -971,11 +997,11 @@ final class _DeleteTaskDialogState extends State<_DeleteTaskDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
       FilledButton(
         onPressed: () => Navigator.pop(context, _deleteFiles),
-        child: const Text('删除任务'),
+        child: Text(context.l10n.downloadActionDeleteTask),
       ),
     ],
   );
@@ -1013,7 +1039,7 @@ final class _DownloadSettingsDialogState
     if (widget.allowCustomDirectory &&
         value.isNotEmpty &&
         !_absolutePath(value)) {
-      setState(() => _error = '请输入绝对路径');
+      setState(() => _error = context.l10n.downloadSettingsAbsolutePath);
       return;
     }
     setState(() {
@@ -1035,7 +1061,9 @@ final class _DownloadSettingsDialogState
     } on AppFailure catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted) setState(() => _error = '保存失败，请重试');
+      if (mounted) {
+        setState(() => _error = context.l10n.downloadSettingsSaveFailed);
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1048,7 +1076,7 @@ final class _DownloadSettingsDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('下载设置'),
+    title: Text(context.l10n.downloadScreenSettings),
     scrollable: true,
     content: SizedBox(
       width: 400,
@@ -1056,7 +1084,7 @@ final class _DownloadSettingsDialogState
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('同时下载任务数'),
+          Text(context.l10n.downloadSettingsConcurrency),
           const SizedBox(height: 8),
           SegmentedButton<int>(
             segments: const [
@@ -1086,17 +1114,17 @@ final class _DownloadSettingsDialogState
                       }
                     },
               icon: const Icon(Icons.folder_open),
-              label: const Text('公共下载位置（更改仅影响新任务）'),
+              label: Text(context.l10n.downloadSettingsPublicLocation),
             )
           else
-            const Text('默认保存在应用文档目录的离线文件夹。目录变更只影响之后新增的任务。'),
+            Text(context.l10n.downloadSettingsDefaultLocationHint),
           if (widget.allowCustomDirectory) ...[
             const SizedBox(height: 12),
             TextField(
               controller: _directory,
-              decoration: const InputDecoration(
-                labelText: '自定义下载目录',
-                hintText: '留空使用默认目录',
+              decoration: InputDecoration(
+                labelText: context.l10n.downloadSettingsCustomDirectory,
+                hintText: context.l10n.downloadSettingsCustomDirectoryHint,
               ),
             ),
           ],
@@ -1113,11 +1141,15 @@ final class _DownloadSettingsDialogState
     actions: [
       TextButton(
         onPressed: _saving ? null : () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
       FilledButton(
         onPressed: _saving ? null : _save,
-        child: Text(_saving ? '保存中…' : '保存'),
+        child: Text(
+          _saving
+              ? context.l10n.downloadSettingsSaving
+              : context.l10n.downloadSettingsSave,
+        ),
       ),
     ],
   );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../core/network/api_requests.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../profile/domain/profile_repository.dart';
@@ -155,7 +156,8 @@ class PlaybackQueueController extends Notifier<PlaybackQueueState> {
     final source = queue?.profileSource;
     final home = queue?.homeSource;
     if (queue == null || (source == null && home == null) || page < 1) return;
-    final label = home != null || source?.folderId != null ? '收藏夹视频' : '投稿';
+    final favorites = home != null || source?.folderId != null;
+    final l10n = CurrentL10n.value;
     String scope() => home != null
         ? ref.read(homeRepositoryProvider).accountScope
         : ref.read(profileRepositoryProvider).accountScope;
@@ -188,7 +190,12 @@ class PlaybackQueueController extends Notifier<PlaybackQueueState> {
       final result = await _readPage(source, home, page, read).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
-          throw AppFailure(AppFailureKind.timeout, '$label加载超时，请重试');
+          throw AppFailure(
+            AppFailureKind.timeout,
+            favorites
+                ? l10n.videoQueueTimeoutFavorites
+                : l10n.videoQueueTimeoutUploads,
+          );
         },
       );
       if (!valid()) return;
@@ -199,7 +206,10 @@ class PlaybackQueueController extends Notifier<PlaybackQueueState> {
           .where((item) => known.add(item.video.id))
           .toList();
       if (replace && added.isEmpty) {
-        throw AppFailure(AppFailureKind.notFound, '当前视频所在页暂无可播放内容');
+        throw AppFailure(
+          AppFailureKind.notFound,
+          l10n.videoQueueNothingPlayable,
+        );
       }
       final incoming = PlaybackQueuePage(
         page: page,
@@ -233,7 +243,9 @@ class PlaybackQueueController extends Notifier<PlaybackQueueState> {
         message:
             empty >= 3 &&
                 (direction > 0 ? updated.hasMore : updated.hasPrevious)
-            ? '连续多页没有新$label，请重试继续加载'
+            ? (favorites
+                  ? l10n.videoQueueNoNewFavorites
+                  : l10n.videoQueueNoNewUploads)
             : null,
       );
     } on AppFailure catch (error) {
@@ -252,7 +264,9 @@ class PlaybackQueueController extends Notifier<PlaybackQueueState> {
         state = PlaybackQueueState(
           queue: queue,
           direction: direction,
-          message: '$label暂时无法加载，请重试',
+          message: favorites
+              ? l10n.videoQueueLoadFailedFavorites
+              : l10n.videoQueueLoadFailedUploads,
           restartPending: restart,
         );
       }
@@ -284,7 +298,10 @@ class PlaybackQueueController extends Notifier<PlaybackQueueState> {
       );
     }
     if (profile == null) {
-      throw const AppFailure(AppFailureKind.protocol, '播放列表来源无效');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.videoQueueSourceInvalid,
+      );
     }
     final result = await ref
         .read(profileRepositoryProvider)

@@ -7,6 +7,7 @@ import '../../../core/presentation/public_image_variant.dart';
 import '../../../core/storage/image_byte_cache.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/image_export_service.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/original_image.dart';
 
 final originalImageRepositoryProvider = Provider<OriginalImageRepository>(
@@ -94,7 +95,7 @@ class ImageViewerController extends Notifier<ImageViewerState> {
       state = ImageViewerState(
         index: state.index,
         loading: false,
-        message: '账号会话已变化，请重新加载图片',
+        message: CurrentL10n.value.imageViewerSessionChanged,
         exporting: _exporting,
       );
     });
@@ -212,7 +213,7 @@ class ImageViewerController extends Notifier<ImageViewerState> {
             originalRequested: true,
             isOriginal: upgraded != null,
             message: upgraded == null && retained == null
-                ? '原图大小未知或超过自动加载上限，请手动查看'
+                ? CurrentL10n.value.imageViewerOriginalUnknown
                 : null,
           );
           return;
@@ -235,11 +236,12 @@ class ImageViewerController extends Notifier<ImageViewerState> {
       );
     } catch (error) {
       if (generation != _generation || cancellation.isCancelled) return;
+      final l10n = CurrentL10n.value;
       if (error is ImageLoadCancelled) {
         state = ImageViewerState(
           index: next,
           loading: false,
-          message: '图片加载已取消',
+          message: CurrentL10n.value.imageViewerLoadCancelled,
           exporting: _exporting,
           image: retained,
           originalRequested: originalRequested,
@@ -256,11 +258,21 @@ class ImageViewerController extends Notifier<ImageViewerState> {
         isOriginal: retainedOriginal,
         message: switch (error) {
           OriginalImageLimit() || ImageResponseTooLarge() =>
-            '${originalRequested ? '原图' : '预览图'}超过安全加载上限（32 MiB／约 6711 万像素），请在官方页面查看',
-          TimeoutException() => '${originalRequested ? '原图' : '预览图'}加载超时，请重试',
-          HttpException() ||
-          SocketException() => '${originalRequested ? '原图' : '预览图'}下载失败，请重试',
-          _ => '${originalRequested ? '原图' : '预览图'}无法读取，请重试',
+            originalRequested
+                ? l10n.imageViewerOriginalTooLarge
+                : l10n.imageViewerPreviewTooLarge,
+          TimeoutException() =>
+            originalRequested
+                ? l10n.imageViewerOriginalTimeout
+                : l10n.imageViewerPreviewTimeout,
+          HttpException() || SocketException() =>
+            originalRequested
+                ? l10n.imageViewerOriginalDownloadFailed
+                : l10n.imageViewerPreviewDownloadFailed,
+          _ =>
+            originalRequested
+                ? l10n.imageViewerOriginalUnreadable
+                : l10n.imageViewerPreviewUnreadable,
         },
       );
     } finally {
@@ -274,21 +286,24 @@ class ImageViewerController extends Notifier<ImageViewerState> {
     final generation = _generation;
     _exporting = true;
     state = state.withExport(true);
+    final l10n = CurrentL10n.value;
     String feedback;
     try {
       final service = ref.read(imageExportServiceProvider);
       if (save) {
         final path = await service.save(image.bytes);
-        feedback = '已保存到 $path';
+        feedback = l10n.imageViewerSaved(path);
       } else {
         await service.copy(image.bytes);
-        feedback = '图片已复制到剪贴板';
+        feedback = l10n.imageViewerCopied;
       }
     } on TimeoutException {
-      feedback = save ? '保存操作超时，请先检查系统图片目录' : '复制操作超时，请先尝试粘贴确认结果';
+      feedback = save
+          ? l10n.imageViewerSaveTimeout
+          : l10n.imageViewerCopyTimeout;
     } catch (_) {
       // Native errors can contain local paths; show a stable user-facing error.
-      feedback = save ? '图片保存失败，请检查目录权限和剩余空间后重试' : '图片复制失败，请重试';
+      feedback = save ? l10n.imageViewerSaveFailed : l10n.imageViewerCopyFailed;
     } finally {
       _exporting = false;
     }

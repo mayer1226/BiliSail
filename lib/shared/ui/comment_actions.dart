@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/comments/domain/comments_repository.dart';
+import '../../l10n/l10n.dart';
 import 'bili_icons.dart';
 import 'comment_text_styles.dart';
 
@@ -38,7 +39,9 @@ class CommentActions extends StatelessWidget {
                         ? Icons.thumb_up_alt
                         : Icons.thumb_up_alt_outlined,
                     label: '${comment.likeCount}',
-                    semanticLabel: comment.liked ? '取消点赞评论' : '点赞评论',
+                    semanticLabel: comment.liked
+                        ? context.l10n.sharedCommentUnlike
+                        : context.l10n.sharedCommentLike,
                     selected: comment.liked,
                     style: comment.liked
                         ? style.copyWith(color: theme.colorScheme.primary)
@@ -49,8 +52,8 @@ class CommentActions extends StatelessWidget {
                 const SizedBox(width: 12),
                 _CommentActionButton(
                   icon: BiliIcons.reply,
-                  label: '回复',
-                  semanticLabel: '回复评论',
+                  label: context.l10n.sharedReply,
+                  semanticLabel: context.l10n.sharedReplyToComment,
                   style: style,
                   onPressed: busy ? null : onReply,
                 ),
@@ -77,7 +80,7 @@ class CommentMoreButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = onMore == null ? null : () => onMore!(context);
     return IconButton(
-      tooltip: '更多评论操作',
+      tooltip: context.l10n.sharedMoreCommentActions,
       icon: const Icon(Icons.more_vert, size: 18),
       color: CommentTextStyles(Theme.of(context)).action.color,
       style: IconButton.styleFrom(

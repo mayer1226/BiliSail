@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/presentation/workspace_activity.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/responsive_layout_settings.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/playback_layout_builder.dart';
 import '../../../shared/ui/playback_page_commands.dart';
 import '../../../shared/ui/playback_page_layout.dart';
@@ -143,7 +144,9 @@ final class _OfflineScreenState extends ConsumerState<OfflineScreen> {
       if (switchTask) widget.onTaskChanged?.call(next.id);
     } catch (error) {
       if (!mounted || !valid()) return;
-      final message = error is AppFailure ? error.message : '本地文件不可用';
+      final message = error is AppFailure
+          ? error.message
+          : context.l10n.downloadLocalFileUnavailable;
       if (switchTask && current != null) {
         if (error is! AppFailure || error.kind != AppFailureKind.cancelled) {
           ScaffoldMessenger.maybeOf(context)
@@ -205,10 +208,12 @@ final class _OfflineScreenState extends ConsumerState<OfflineScreen> {
     final selected = _verified;
     if (selected == null || !available) {
       if (available && _error == null) {
-        return const StateView.loading(message: '正在打开本地文件…');
+        return StateView.loading(message: context.l10n.downloadOpeningLocal);
       }
       final reason =
-          _error ?? task?.failure?.message ?? '这项离线下载已不可用，可能已删除或切换了账号';
+          _error ??
+          task?.failure?.message ??
+          context.l10n.downloadOfflineUnavailable;
       return Column(
         children: [
           Flexible(
@@ -220,7 +225,9 @@ final class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                       _error = null;
                     })
                   : _back,
-              actionLabel: available ? '重试' : '返回下载',
+              actionLabel: available
+                  ? context.l10n.downloadActionRetry
+                  : context.l10n.downloadBackToDownloads,
             ),
           ),
           if (library.groups.isNotEmpty)
@@ -299,7 +306,9 @@ final class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                 coverProvider: widget.coverProvider,
               ),
               toggleInfo: toggle,
-              toggleTooltip: showInfo ? '收起离线信息' : '展开离线信息',
+              toggleTooltip: showInfo
+                  ? context.l10n.downloadInfoCollapse
+                  : context.l10n.downloadInfoExpand,
             ),
           ),
         );

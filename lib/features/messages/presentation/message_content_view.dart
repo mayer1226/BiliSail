@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/workspace_link.dart';
 import '../domain/message_repository.dart';
 import 'message_rich_text.dart';
@@ -20,6 +21,7 @@ class MessageContentView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final imageOnly =
         message.kind == MessageContentKind.image ||
         message.type == 2 ||
@@ -61,8 +63,8 @@ class MessageContentView extends StatelessWidget {
                 Flexible(
                   child: Text(
                     message.durationSeconds == null
-                        ? '语音消息'
-                        : '语音 ${message.durationSeconds} 秒',
+                        ? l10n.inboxVoiceMessage
+                        : l10n.inboxVoiceSeconds(message.durationSeconds!),
                   ),
                 ),
               ],
@@ -74,7 +76,9 @@ class MessageContentView extends StatelessWidget {
             child: PrivateMessageImage(
               url: image,
               aspectRatio: message.imageAspectRatio,
-              label: imageOnly ? '查看私信图片' : '查看消息图片',
+              label: imageOnly
+                  ? l10n.inboxViewPrivateImage
+                  : l10n.inboxViewMessageImage,
             ),
           ),
         for (final detail in message.details)
@@ -99,7 +103,9 @@ class MessageContentView extends StatelessWidget {
             onPressed: onOpenTarget == null
                 ? null
                 : () => onOpenTarget?.call(link.url),
-            child: Text(link.label.isEmpty ? '查看详情' : link.label),
+            child: Text(
+              link.label.isEmpty ? l10n.inboxViewDetails : link.label,
+            ),
           ),
         if (message.targetUrl case final target?
             when !imageOnly && message.links.isEmpty)
@@ -107,7 +113,7 @@ class MessageContentView extends StatelessWidget {
             onPressed: onOpenTarget == null
                 ? null
                 : () => onOpenTarget?.call(target),
-            child: const Text('查看分享内容'),
+            child: Text(l10n.inboxViewSharedContent),
           ),
       ],
     );
@@ -158,9 +164,9 @@ class _ContentCard extends StatelessWidget {
                   child: Text(card.description),
                 ),
               if (target != null)
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text('查看内容'),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(context.l10n.inboxViewContent),
                 ),
             ],
           ),

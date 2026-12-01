@@ -19,6 +19,7 @@ import '../../../domain/shortcut_command.dart';
 import '../../../shared/ui/recommendation_playback_scope.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/content_link_scope.dart';
 import '../../../shared/ui/featured_navigation_scope.dart';
 import '../../../shared/ui/featured_paging_scope.dart';
@@ -477,10 +478,12 @@ class _FeaturedVideoViewerState extends ConsumerState<_FeaturedVideoViewer>
         children: [
           current == null
               ? feed.busy
-                    ? const StateView.loading(message: '正在加载精选…')
+                    ? StateView.loading(
+                        message: context.l10n.videoFeaturedLoading,
+                      )
                     : StateView.empty(
-                        message: feed.error ?? '暂无精选视频',
-                        actionLabel: '重新加载',
+                        message: feed.error ?? context.l10n.videoFeaturedEmpty,
+                        actionLabel: context.l10n.videoReload,
                         onAction: feed.hasMore ? feed.load : feed.refresh,
                       )
               : Stack(
@@ -547,7 +550,10 @@ class _FeaturedVideoViewerState extends ConsumerState<_FeaturedVideoViewer>
                     foregroundColor: Colors.white,
                     backgroundColor: Colors.black54,
                   ),
-                  child: Text('$message · 重试', overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    context.l10n.videoMessageRetry(message),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ),
@@ -685,7 +691,9 @@ class _FeaturedVideoViewerState extends ConsumerState<_FeaturedVideoViewer>
     }
     if (detail == null || part == null) {
       final error = StateView.error(
-        message: detail == null ? '视频详情加载失败' : '找不到此视频分 P',
+        message: detail == null
+            ? context.l10n.videoDetailLoadFailed
+            : context.l10n.videoPartNotFound,
         onAction: () => ref.invalidate(videoDetailProvider(item.id)),
       );
       return overlay == null
@@ -753,7 +761,11 @@ class _FeaturedVideoViewerState extends ConsumerState<_FeaturedVideoViewer>
     child: Column(
       children: [
         ListTile(
-          title: Text(kind == _Info.comments ? '评论' : '视频信息'),
+          title: Text(
+            kind == _Info.comments
+                ? context.l10n.commentTitle
+                : context.l10n.videoInfo,
+          ),
           trailing: CloseButton(onPressed: () => setState(() => panel = null)),
         ),
         if (widget.wide) const Divider(height: 1),
@@ -771,7 +783,7 @@ class _FeaturedVideoViewerState extends ConsumerState<_FeaturedVideoViewer>
     if (detail == null) {
       return result?.hasError == true
           ? StateView.error(
-              message: '视频详情加载失败',
+              message: context.l10n.videoDetailLoadFailed,
               onAction: () => ref.invalidate(videoDetailProvider(current.id)),
             )
           : const StateView.loading();

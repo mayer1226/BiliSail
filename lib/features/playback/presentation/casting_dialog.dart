@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../application/casting_controller.dart';
 import '../application/playback_session.dart';
@@ -57,12 +58,12 @@ class _CastingHostState extends ConsumerState<_CastingHost> {
   Widget build(BuildContext context) => switch (_controller) {
     final controller? => CastingDialog(controller: controller),
     null => AlertDialog(
-      title: const Text('投屏'),
-      content: const Text('当前内容暂不支持投屏'),
+      title: Text(context.l10n.playbackCast),
+      content: Text(context.l10n.playbackCastUnsupported),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('关闭'),
+          child: Text(context.l10n.playbackClose),
         ),
       ],
     ),
@@ -95,19 +96,19 @@ class CastingDialog extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '投屏',
+                        context.l10n.playbackCast,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
-                      tooltip: '重新搜索',
+                      tooltip: context.l10n.playbackCastResearch,
                       onPressed: controller.searching || controller.invalidated
                           ? null
                           : controller.search,
                       icon: const Icon(Icons.refresh_rounded),
                     ),
                     IconButton(
-                      tooltip: '关闭',
+                      tooltip: context.l10n.playbackClose,
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -123,7 +124,7 @@ class CastingDialog extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        '请让电视与本机连接同一局域网，并打开电视的 DLNA 投屏功能。',
+                        context.l10n.playbackCastHint,
                         style: TextStyle(color: colors.onSurfaceVariant),
                       ),
                       const SizedBox(height: 16),
@@ -133,8 +134,10 @@ class CastingDialog extends StatelessWidget {
                           selected?.bilibiliService != null) ...[
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('电视弹幕（实验）'),
-                          subtitle: const Text('由电视获取视频、弹幕并接管连播，切换后需重新投屏。'),
+                          title: Text(context.l10n.playbackCastTvDanmaku),
+                          subtitle: Text(
+                            context.l10n.playbackCastTvDanmakuHint,
+                          ),
                           value: controller.televisionDanmaku,
                           onChanged: controller.busy || controller.invalidated
                               ? null
@@ -146,7 +149,7 @@ class CastingDialog extends StatelessWidget {
                                 ? null
                                 : () => unawaited(controller.connect(selected)),
                             icon: const Icon(Icons.cast_rounded),
-                            label: const Text('按当前设置重新投屏'),
+                            label: Text(context.l10n.playbackCastReconnect),
                           ),
                         const SizedBox(height: 8),
                       ],
@@ -168,8 +171,8 @@ class CastingDialog extends StatelessWidget {
                                 Text(
                                   controller.transport ==
                                           CastingTransport.paused
-                                      ? '投屏已暂停'
-                                      : '正在投屏',
+                                      ? context.l10n.playbackCastPaused
+                                      : context.l10n.playbackCastCasting,
                                   style: TextStyle(color: colors.primary),
                                 ),
                                 const SizedBox(height: 12),
@@ -197,8 +200,8 @@ class CastingDialog extends StatelessWidget {
                                       label: Text(
                                         controller.transport ==
                                                 CastingTransport.playing
-                                            ? '暂停'
-                                            : '继续',
+                                            ? context.l10n.playbackPause
+                                            : context.l10n.playbackCastResume,
                                       ),
                                     ),
                                     OutlinedButton.icon(
@@ -210,7 +213,9 @@ class CastingDialog extends StatelessWidget {
                                               CastCommand.stop,
                                             ),
                                       icon: const Icon(Icons.stop_rounded),
-                                      label: const Text('停止投屏'),
+                                      label: Text(
+                                        context.l10n.playbackCastStop,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -221,7 +226,9 @@ class CastingDialog extends StatelessWidget {
                         const SizedBox(height: 16),
                       ],
                       Text(
-                        controller.searching ? '正在搜索设备…' : '可用设备',
+                        controller.searching
+                            ? context.l10n.playbackCastSearching
+                            : context.l10n.playbackCastAvailable,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: 8),
@@ -230,8 +237,8 @@ class CastingDialog extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 24),
                           child: Text(
                             controller.searching
-                                ? '正在寻找附近的电视或播放器'
-                                : '未发现设备，可检查电视投屏开关后重新搜索',
+                                ? context.l10n.playbackCastLooking
+                                : context.l10n.playbackCastNoDevice,
                             textAlign: TextAlign.center,
                             style: TextStyle(color: colors.onSurfaceVariant),
                           ),
@@ -269,7 +276,7 @@ class CastingDialog extends StatelessWidget {
                         ),
                       const SizedBox(height: 8),
                       Text(
-                        '默认使用兼容播放。连接成功后本机暂停；关闭面板后电视继续播放，可使用电视遥控器控制。',
+                        context.l10n.playbackCastFooter,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: colors.onSurfaceVariant),
                       ),

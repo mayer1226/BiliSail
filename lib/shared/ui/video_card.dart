@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../features/translation/presentation/translated_text_builder.dart';
 import '../../domain/responsive_layout_settings.dart';
 import '../../domain/user.dart';
 import '../../features/comments/domain/comment_time.dart';
@@ -19,6 +20,8 @@ import 'workspace_link.dart';
 export 'video_card_feedback.dart' show VideoCardFeedback;
 import '../../features/video/domain/video_card_interactions.dart';
 import '../../core/presentation/workspace_activity.dart';
+import '../../l10n/current_l10n.dart';
+import '../../l10n/l10n.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -27,8 +30,28 @@ import '../../domain/video.dart';
 
 String compactCount(int? count) {
   if (count == null) return '—';
-  if (count >= 100000000) return '${(count / 100000000).toStringAsFixed(1)}亿';
-  if (count >= 10000) return '${(count / 10000).toStringAsFixed(1)}万';
+  final l10n = CurrentL10n.value;
+  // Chinese groups by 10^4 and 10^8; other languages group by 10^3.
+  if (l10n.localeName.startsWith('zh')) {
+    if (count >= 100000000) {
+      return l10n.sharedCountHundredMillion(
+        (count / 100000000).toStringAsFixed(1),
+      );
+    }
+    if (count >= 10000) {
+      return l10n.sharedCountTenThousand((count / 10000).toStringAsFixed(1));
+    }
+    return '$count';
+  }
+  if (count >= 1000000000) {
+    return l10n.sharedCountBillion((count / 1000000000).toStringAsFixed(1));
+  }
+  if (count >= 1000000) {
+    return l10n.sharedCountMillion((count / 1000000).toStringAsFixed(1));
+  }
+  if (count >= 1000) {
+    return l10n.sharedCountThousand((count / 1000).toStringAsFixed(1));
+  }
   return '$count';
 }
 
@@ -374,10 +397,11 @@ final class _VideoCardState extends State<VideoCard> {
                             right: 7,
                             bottom: 7,
                             child: Semantics(
-                              label:
-                                  '观看 $playLabel，'
-                                  '弹幕 $danmakuLabel，'
-                                  '时长 ${durationLabel(video.duration)}',
+                              label: context.l10n.sharedVideoCoverSemantics(
+                                playLabel,
+                                danmakuLabel,
+                                durationLabel(video.duration),
+                              ),
                               excludeSemantics: true,
                               child: _CoverMetadata(
                                 video: video,
@@ -409,21 +433,24 @@ final class _VideoCardState extends State<VideoCard> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: HighlightedText(
-                                video.title,
-                                query: widget.highlightQuery,
-                                maxLines: 2,
-                                showOverflowTooltip: true,
-                                // Hover still reveals the full title. Cards
-                                // with actions reserve touch long-press for
-                                // their menu instead of the nested tooltip.
-                                tooltipTriggerMode: menu == null
-                                    ? TooltipTriggerMode.longPress
-                                    : TooltipTriggerMode.manual,
-                                style: titleStyle?.copyWith(
-                                  color: highlighted
-                                      ? scheme.primary
-                                      : scheme.onSurface,
+                              child: TranslatedTextBuilder(
+                                text: video.title,
+                                builder: (context, title) => HighlightedText(
+                                  title,
+                                  query: widget.highlightQuery,
+                                  maxLines: 2,
+                                  showOverflowTooltip: true,
+                                  // Hover still reveals the full title. Cards
+                                  // with actions reserve touch long-press for
+                                  // their menu instead of the nested tooltip.
+                                  tooltipTriggerMode: menu == null
+                                      ? TooltipTriggerMode.longPress
+                                      : TooltipTriggerMode.manual,
+                                  style: titleStyle?.copyWith(
+                                    color: highlighted
+                                        ? scheme.primary
+                                        : scheme.onSurface,
+                                  ),
                                 ),
                               ),
                             ),
@@ -509,8 +536,9 @@ final class _VideoCardState extends State<VideoCard> {
           return;
         }
         if (!loaded) {
-          VideoCardInteractionScope.maybeOf(context)
-              ?.onNotice(context, '无法读取稍后再看状态，请稍后重试');
+          VideoCardInteractionScope.maybeOf(
+            context,
+          )?.onNotice(context, context.l10n.sharedWatchLaterStatusUnavailable);
           return;
         }
       }
@@ -521,7 +549,11 @@ final class _VideoCardState extends State<VideoCard> {
         anchorKey: _menuAnchor,
         actions: [
           for (final action in menu.actions)
-            (value: action, icon: _menuIcon(action), label: _menuLabel(action)),
+            (
+              value: action,
+              icon: _menuIcon(action),
+              label: _menuLabel(context.l10n, action),
+            ),
         ],
       );
     } finally {
@@ -556,14 +588,15 @@ final class _VideoCardState extends State<VideoCard> {
     VideoCardMenuAction.removeHistory => Icons.delete_outline,
   };
 
-  static String _menuLabel(VideoCardMenuAction action) => switch (action) {
-    VideoCardMenuAction.notInterested => '不感兴趣',
-    VideoCardMenuAction.watchLater => '稍后再看',
-    VideoCardMenuAction.cancelWatchLater => '取消稍后再看',
-    VideoCardMenuAction.removeWatchLater => '取消稍后再看',
-    VideoCardMenuAction.removeHistory => '删除记录',
-    VideoCardMenuAction.removeFavorite => '取消收藏',
-  };
+  static String _menuLabel(AppLocalizations l10n, VideoCardMenuAction action) =>
+      switch (action) {
+        VideoCardMenuAction.notInterested => l10n.sharedNotInterested,
+        VideoCardMenuAction.watchLater => l10n.channelWatchLater,
+        VideoCardMenuAction.cancelWatchLater ||
+        VideoCardMenuAction.removeWatchLater => l10n.sharedCancelWatchLater,
+        VideoCardMenuAction.removeHistory => l10n.sharedDeleteRecord,
+        VideoCardMenuAction.removeFavorite => l10n.sharedRemoveFavorite,
+      };
 
   Future<void> _addWatchLater({bool remove = false}) async {
     if (!WorkspaceActivity.isActive(context)) return;
@@ -584,7 +617,11 @@ final class _VideoCardState extends State<VideoCard> {
       return;
     }
     _update(() => _addingWatchLater = false);
-    final message = watchLaterResultMessage(result, removing: remove);
+    final message = watchLaterResultMessage(
+      result,
+      removing: remove,
+      l10n: context.l10n,
+    );
     if (message != null && WorkspaceActivity.isActive(context)) {
       scope.onNotice(context, message);
     }
@@ -855,7 +892,8 @@ final class _AuthorMetadata extends StatelessWidget {
     final reasonText = reason?.trim() ?? '';
     final labels = [
       if (reasonText.isNotEmpty) reasonText,
-      if (showFollowed && !const {'已关注', '新关注'}.contains(reasonText)) '已关注',
+      if (showFollowed && !const {'已关注', '新关注'}.contains(reasonText))
+        context.l10n.sharedFollowing,
     ];
     final author = ScrollAwareHoverRegion(
       onHover: onHover,

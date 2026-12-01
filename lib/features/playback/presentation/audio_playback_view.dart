@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:bili_player/bili_player.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_cover_image.dart';
 import '../../../shared/ui/featured_paging_scope.dart';
 import '../../../shared/ui/playback_page_commands.dart';
@@ -74,9 +75,9 @@ class AudioPlaybackView extends StatelessWidget {
                       navigation,
                       const Icon(Icons.headphones_rounded, size: 18),
                       const SizedBox(width: 6),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          '听视频',
+                          context.l10n.playbackListenVideo,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -89,7 +90,7 @@ class AudioPlaybackView extends StatelessWidget {
                           MediaQuery.textScalerOf(context).scale(14) > 18)
                         IconButton(
                           key: const ValueKey('audio-return-video'),
-                          tooltip: '返回视频',
+                          tooltip: context.l10n.playbackReturnVideo,
                           onPressed: () =>
                               unawaited(session.setAudioOnly(false)),
                           icon: const Icon(Icons.ondemand_video_rounded),
@@ -103,7 +104,7 @@ class AudioPlaybackView extends StatelessWidget {
                             Icons.ondemand_video_rounded,
                             size: 18,
                           ),
-                          label: const Text('返回视频'),
+                          label: Text(context.l10n.playbackReturnVideo),
                         ),
                     ],
                   ),
@@ -132,7 +133,7 @@ class AudioPlaybackView extends StatelessWidget {
                         ),
                         TextButton(
                           onPressed: () => unawaited(session.retry()),
-                          child: const Text('重试'),
+                          child: Text(context.l10n.playbackRetry),
                         ),
                       ],
                     ),
@@ -153,13 +154,15 @@ class AudioPlaybackView extends StatelessWidget {
                   child: _AudioToolbar(
                     transport: [
                       IconButton(
-                        tooltip: '后退 10 秒',
+                        tooltip: context.l10n.playbackBackward10,
                         onPressed: ready ? () => _skip(-10) : null,
                         icon: const Icon(Icons.replay_10_rounded),
                       ),
                       IconButton.filled(
                         key: const ValueKey('audio-toggle-playing'),
-                        tooltip: snapshot.desiredPlaying ? '暂停' : '播放',
+                        tooltip: snapshot.desiredPlaying
+                            ? context.l10n.playbackPause
+                            : context.l10n.playbackPlay,
                         onPressed: ready
                             ? () => unawaited(session.togglePlaying())
                             : null,
@@ -177,13 +180,13 @@ class AudioPlaybackView extends StatelessWidget {
                               ),
                       ),
                       IconButton(
-                        tooltip: '前进 10 秒',
+                        tooltip: context.l10n.playbackForward10,
                         onPressed: ready ? () => _skip(10) : null,
                         icon: const Icon(Icons.forward_10_rounded),
                       ),
                       if (bounds.maxWidth >= 440 && commands != null)
                         IconButton(
-                          tooltip: '下一集',
+                          tooltip: context.l10n.playbackNextEpisode,
                           onPressed: commands?.hasNext == true
                               ? commands?.nextPart
                               : null,
@@ -192,7 +195,7 @@ class AudioPlaybackView extends StatelessWidget {
                     ],
                     menus: [
                       PopupMenuButton<double>(
-                        tooltip: '播放速度',
+                        tooltip: context.l10n.playbackSpeed,
                         enabled: ready,
                         onSelected: (rate) => unawaited(session.setRate(rate)),
                         itemBuilder: (_) => [
@@ -219,7 +222,7 @@ class AudioPlaybackView extends StatelessWidget {
                               ),
                       ),
                       PopupMenuButton<VoidCallback>(
-                        tooltip: '听视频选项',
+                        tooltip: context.l10n.playbackListenOptions,
                         onSelected: (action) => action(),
                         itemBuilder: (_) => [
                           if (session.media case final media?)
@@ -230,7 +233,12 @@ class AudioPlaybackView extends StatelessWidget {
                                   session.changeAudioQuality(option.quality),
                                 ),
                                 child: Text(
-                                  '音质 ${playbackAudioQualityLabel(option.quality)}',
+                                  context.l10n.playbackMoreAudioQuality(
+                                    playbackAudioQualityLabel(
+                                      option.quality,
+                                      context.l10n,
+                                    ),
+                                  ),
                                 ),
                               ),
                           if (session.subtitleTracks.isNotEmpty) ...[
@@ -238,7 +246,7 @@ class AudioPlaybackView extends StatelessWidget {
                               checked: session.selectedSubtitle == -1,
                               value: () =>
                                   unawaited(session.selectSubtitle(-1)),
-                              child: const Text('关闭字幕'),
+                              child: Text(context.l10n.playbackSubtitlesOff),
                             ),
                             for (
                               var i = 0;
@@ -255,12 +263,12 @@ class AudioPlaybackView extends StatelessWidget {
                           if (commands != null) ...[
                             PopupMenuItem(
                               value: commands?.previousPart,
-                              child: const Text('上一集'),
+                              child: Text(context.l10n.playbackPreviousEpisode),
                             ),
                             PopupMenuItem(
                               enabled: commands?.hasNext == true,
                               value: commands?.nextPart,
-                              child: const Text('下一集'),
+                              child: Text(context.l10n.playbackNextEpisode),
                             ),
                           ],
                           PopupMenuItem(
@@ -280,7 +288,9 @@ class AudioPlaybackView extends StatelessWidget {
                                     Expanded(
                                       child: Slider(
                                         semanticFormatterCallback: (volume) =>
-                                            '音量 ${volume.round()}%',
+                                            context.l10n.playbackVolumePercent(
+                                              volume.round(),
+                                            ),
                                         value: value.volume.clamp(0, 100),
                                         max: 100,
                                         onChanged: ready
@@ -306,7 +316,9 @@ class AudioPlaybackView extends StatelessWidget {
                       else if (PlaybackInfoScope.maybeOf(context) != null)
                         const PlaybackSidebarToggle(),
                       IconButton(
-                        tooltip: fullScreen ? '退出全屏' : '全屏',
+                        tooltip: fullScreen
+                            ? context.l10n.playbackExitFullscreen
+                            : context.l10n.playbackFullscreen,
                         onPressed: onFullScreen,
                         icon: Icon(
                           fullScreen
@@ -366,11 +378,11 @@ class AudioPlaybackView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   session.subtitleLoading
-                      ? '正在加载字幕…'
+                      ? context.l10n.playbackSubtitleLoading
                       : session.subtitleMessage ??
                             (session.subtitleTracks.isEmpty
-                                ? '暂无字幕'
-                                : '字幕已关闭，可在听视频选项中开启'),
+                                ? context.l10n.playbackNoSubtitle
+                                : context.l10n.playbackSubtitleOffHint),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -436,12 +448,12 @@ class AudioPlaybackView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               session.isResolving
-                  ? '正在切换音频…'
+                  ? context.l10n.playbackAudioSwitching
                   : snapshot.isBuffering
-                  ? '音频缓冲中…'
+                  ? context.l10n.playbackAudioBuffering
                   : snapshot.desiredPlaying
-                  ? '正在听 · 仅加载音频'
-                  : '已暂停 · 仅加载音频',
+                  ? context.l10n.playbackAudioListening
+                  : context.l10n.playbackAudioPaused,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall,

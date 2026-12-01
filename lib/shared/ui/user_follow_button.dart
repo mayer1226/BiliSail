@@ -7,6 +7,7 @@ import 'app_dialog.dart';
 import '../../domain/user.dart';
 import '../../features/video/application/video_author_controller.dart';
 import '../../features/video/domain/video_author_repository.dart';
+import '../../l10n/l10n.dart';
 
 /// Shares follow writes and their uncertainty handling across user surfaces.
 final class UserFollowButton extends ConsumerWidget {
@@ -64,13 +65,19 @@ final class UserFollowButton extends ConsumerWidget {
         }
       }
 
-      const menuItems = [
-        PopupMenuItem(value: 'groups', child: Text('设置分组')),
-        PopupMenuItem(value: 'unfollow', child: Text('取消关注')),
+      final menuItems = [
+        PopupMenuItem(
+          value: 'groups',
+          child: Text(context.l10n.sharedFollowSetGroups),
+        ),
+        PopupMenuItem(
+          value: 'unfollow',
+          child: Text(context.l10n.sharedUnfollow),
+        ),
       ];
       button = iconOnly
           ? PopupMenuButton<String>(
-              tooltip: '关注操作',
+              tooltip: context.l10n.sharedFollowActions,
               enabled: enabled,
               position: PopupMenuPosition.under,
               onSelected: onSelected,
@@ -79,7 +86,7 @@ final class UserFollowButton extends ConsumerWidget {
             )
           : Builder(
               builder: (context) => Tooltip(
-                message: '关注操作',
+                message: context.l10n.sharedFollowActions,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     minimumSize: Size(80, compact ? 32 : 40),
@@ -121,7 +128,11 @@ final class UserFollowButton extends ConsumerWidget {
                           child: CircularProgressIndicator(strokeWidth: 1.5),
                         )
                       : const Icon(Icons.expand_more, size: 18),
-                  label: Text(state.busy ? '处理中' : '已关注'),
+                  label: Text(
+                    state.busy
+                        ? context.l10n.sharedProcessing
+                        : context.l10n.sharedFollowing,
+                  ),
                 ),
               ),
             );
@@ -145,7 +156,11 @@ final class UserFollowButton extends ConsumerWidget {
           : Icons.add;
       button = iconOnly
           ? IconButton(
-              tooltip: state.message ?? (needsRefresh ? '刷新关注状态' : '关注'),
+              tooltip:
+                  state.message ??
+                  (needsRefresh
+                      ? context.l10n.sharedFollowRefreshStatus
+                      : context.l10n.sharedFollow),
               onPressed: onPressed,
               style: IconButton.styleFrom(
                 minimumSize: const Size.square(28),
@@ -183,12 +198,12 @@ final class UserFollowButton extends ConsumerWidget {
                   : Icon(icon, size: 15),
               label: Text(
                 state.busy
-                    ? '处理中'
+                    ? context.l10n.sharedProcessing
                     : needsRefresh
-                    ? '刷新状态'
+                    ? context.l10n.sharedRefreshStatus
                     : following
-                    ? '已关注'
-                    : '关注',
+                    ? context.l10n.sharedFollowing
+                    : context.l10n.sharedFollow,
               ),
             );
     }
@@ -222,10 +237,10 @@ final class UserFollowButton extends ConsumerWidget {
     return Semantics(
       button: true,
       label: state.busy || state.loading
-          ? '加载关注状态'
+          ? context.l10n.sharedFollowLoadingStatus
           : muted
-          ? '关注操作'
-          : '关注',
+          ? context.l10n.sharedFollowActions
+          : context.l10n.sharedFollow,
       child: SizedBox.square(
         dimension: 28,
         child: Center(
@@ -269,7 +284,7 @@ final class _FollowGroupsDialog extends ConsumerWidget {
     final controller = ref.read(provider.notifier);
     final groups = state.groups;
     return AlertDialog(
-      title: const Text('设置分组'),
+      title: Text(context.l10n.sharedFollowSetGroups),
       scrollable: true,
       content: SizedBox(
         width: 320,
@@ -280,9 +295,9 @@ final class _FollowGroupsDialog extends ConsumerWidget {
             if (state.groupsLoading)
               const Center(child: CircularProgressIndicator())
             else if (groups == null)
-              const Text('分组加载失败，请重试')
+              Text(context.l10n.sharedFollowGroupsLoadFailed)
             else if (groups.isEmpty)
-              const Text('暂无可设置的分组')
+              Text(context.l10n.sharedFollowGroupsEmpty)
             else
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 320),
@@ -321,14 +336,14 @@ final class _FollowGroupsDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: state.groupsBusy ? null : () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(context.l10n.actionCancel),
         ),
         if (state.groupsUncertain || groups == null)
           TextButton(
             onPressed: state.groupsLoading || state.groupsBusy
                 ? null
                 : () => unawaited(controller.loadGroups()),
-            child: const Text('刷新状态'),
+            child: Text(context.l10n.sharedRefreshStatus),
           )
         else
           FilledButton(
@@ -343,7 +358,11 @@ final class _FollowGroupsDialog extends ConsumerWidget {
                       Navigator.pop(context);
                     }
                   },
-            child: Text(state.groupsBusy ? '保存中' : '保存'),
+            child: Text(
+              state.groupsBusy
+                  ? context.l10n.sharedSavingShort
+                  : context.l10n.sharedSave,
+            ),
           ),
       ],
     );

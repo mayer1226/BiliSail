@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../../shared/ui/video_card.dart';
 import '../../../shared/ui/user_follow_button.dart';
@@ -59,8 +60,10 @@ final class VideoAuthorHeader extends ConsumerWidget {
         ? () => onOpenUser!(userId!)
         : null;
     final statistics = Text(
-      '${compactCount(author?.followerCount)}粉丝 · '
-      '${compactCount(author?.likeCount)}获赞',
+      context.l10n.videoAuthorStats(
+        compactCount(author?.followerCount),
+        compactCount(author?.likeCount),
+      ),
       style: theme.textTheme.bodySmall,
     );
     final identityFit = sidebar ? FlexFit.loose : FlexFit.tight;
@@ -141,7 +144,7 @@ final class VideoAuthorHeader extends ConsumerWidget {
                 ),
                 if (state != null && !state.signedIn && provider != null)
                   IconButton(
-                    tooltip: '刷新 UP 主信息',
+                    tooltip: context.l10n.videoRefreshAuthor,
                     onPressed: state.loading
                         ? null
                         : () => ref.read(provider.notifier).refresh(),

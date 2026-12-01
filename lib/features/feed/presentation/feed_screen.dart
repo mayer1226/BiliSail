@@ -21,11 +21,13 @@ import '../application/feed_controller.dart';
 import '../domain/app_recommendation_request.dart';
 import '../application/app_recommendation_identity.dart';
 import '../domain/home_channel.dart';
+import 'home_channel_label.dart';
 import 'home_content.dart';
 import 'home_channel_swipe.dart';
 import 'popular_feed.dart';
 import 'feed_video_grid.dart';
 import 'dynamic_author_filter.dart';
+import '../../../l10n/l10n.dart';
 
 typedef _FeedContent = ({
   HomeChannel channel,
@@ -242,7 +244,9 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
       loading: () => status(const StateView.loading()),
       error: (error, _) => status(
         StateView.error(
-          message: error is AppFailure ? error.message : '视频加载失败，请稍后重试',
+          message: error is AppFailure
+              ? error.message
+              : context.l10n.browseVideoLoadFailed,
           onAction: _refreshFeed,
         ),
       ),
@@ -270,7 +274,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
             if (feed.refreshing)
               const SliverToBoxAdapter(child: LinearProgressIndicator()),
             if (items.isEmpty)
-              status(const StateView.empty(message: '这里暂时没有视频'))
+              status(StateView.empty(message: context.l10n.browseNoVideosHere))
             else
               ?_grid,
             SliverToBoxAdapter(
@@ -281,7 +285,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
                       ? StateView.error(
                           message: feed.pageError is AppFailure
                               ? (feed.pageError as AppFailure).message
-                              : '加载更多失败',
+                              : context.l10n.browseLoadMoreFailed,
                           onAction: controller.loadMore,
                         )
                       : feed.loadingMore
@@ -292,7 +296,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
                       : feed.hasMore
                       ? OutlinedButton(
                           onPressed: controller.loadMore,
-                          child: const Text('加载更多'),
+                          child: Text(context.l10n.browseLoadMore),
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -370,7 +374,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
 
   Future<void> _rejectRecommendation(VideoSummary video) async {
     if (!widget.isSignedIn) {
-      showAppNotice(context, '请先登录后再反馈推荐');
+      showAppNotice(context, context.l10n.browseSignInToGiveFeedback);
       return;
     }
     final controller = ref.read(feedControllerProvider.notifier);
@@ -382,13 +386,15 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
         final reasons =
             feedback?.reasons ?? const <RecommendationFeedbackReason>[];
         if (reasons.isEmpty) {
-          if (mounted) showAppNotice(context, '此推荐暂未提供可用的反馈原因');
+          if (mounted) {
+            showAppNotice(context, context.l10n.browseNoFeedbackReasons);
+          }
           return;
         }
         reason = await showAppDialog<RecommendationFeedbackReason>(
           context: context,
           builder: (context) => SimpleDialog(
-            title: const Text('不感兴趣'),
+            title: Text(context.l10n.browseNotInterested),
             children: [
               for (final item in reasons)
                 SimpleDialogOption(
@@ -409,7 +415,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
       if (mounted &&
           widget.channel == HomeChannel.recommended &&
           WorkspaceActivity.isActive(context)) {
-        showAppNotice(context, '反馈结果暂时无法确认，可手动重试');
+        showAppNotice(context, context.l10n.browseFeedbackUncertain);
       }
     } on AppFailure catch (failure) {
       if (mounted &&
@@ -429,7 +435,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
       if (mounted &&
           widget.channel == HomeChannel.recommended &&
           WorkspaceActivity.isActive(context)) {
-        showAppNotice(context, '撤销结果暂时无法确认，可手动重试');
+        showAppNotice(context, context.l10n.browseUndoUncertain);
       }
     } on AppFailure catch (failure) {
       if (mounted &&
@@ -499,12 +505,13 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
       });
     }
     final entries = <(String, String)>[
-      if (channel == HomeChannel.ranking) ('0', '全站'),
+      if (channel == HomeChannel.ranking) ('0', context.l10n.browseAllSite),
       if (categories != null)
         for (final category in categories.asData?.value ?? const [])
           (category.id, category.name)
       else
-        for (final label in channel.sections) (label, label),
+        for (final label in channel.sections)
+          (label, localizedHomeSection(context.l10n, label)),
     ];
     final sectionTabs = ContentSectionTabs<String>(
       entries: entries,
@@ -567,7 +574,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
                     }
                   },
                   onRefresh: _refreshFeed,
-                  refreshTooltip: '刷新视频',
+                  refreshTooltip: context.l10n.browseRefreshVideos,
                   builder: (scrollController) => AppRefreshIndicator(
                     onRefresh: _refreshFeed,
                     child: CustomScrollView(
@@ -578,7 +585,7 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
                         if (categories?.hasError == true)
                           SliverToBoxAdapter(
                             child: StateView.error(
-                              message: '分区列表加载失败',
+                              message: context.l10n.browseCategoriesLoadFailed,
                               onAction: () {
                                 if (channel == HomeChannel.ranking) {
                                   ref.invalidate(rankingCategoriesProvider);

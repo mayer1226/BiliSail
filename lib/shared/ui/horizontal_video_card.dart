@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/translation/presentation/translated_text_builder.dart';
 import '../../domain/user.dart';
 import '../../domain/video.dart';
 import 'app_cover_image.dart';
@@ -137,20 +138,24 @@ final class _HorizontalVideoCardState extends State<HorizontalVideoCard> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HighlightedText(
-                      video.title,
-                      query: '',
-                      maxLines: 2,
-                      showOverflowTooltip: true,
-                      tooltipTriggerMode: MediaQuery.sizeOf(context).width < 600
-                          ? TooltipTriggerMode.manual
-                          : TooltipTriggerMode.longPress,
-                      style: HorizontalVideoCard.titleStyleOf(context)
-                          ?.copyWith(
-                            color: widget.selected
-                                ? theme.colorScheme.primary
-                                : null,
-                          ),
+                    TranslatedTextBuilder(
+                      text: video.title,
+                      builder: (context, title) => HighlightedText(
+                        title,
+                        query: '',
+                        maxLines: 2,
+                        showOverflowTooltip: true,
+                        tooltipTriggerMode:
+                            MediaQuery.sizeOf(context).width < 600
+                            ? TooltipTriggerMode.manual
+                            : TooltipTriggerMode.longPress,
+                        style: HorizontalVideoCard.titleStyleOf(context)
+                            ?.copyWith(
+                              color: widget.selected
+                                  ? theme.colorScheme.primary
+                                  : null,
+                            ),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 6),

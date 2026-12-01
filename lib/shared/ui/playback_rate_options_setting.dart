@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/playback_rates.dart';
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 
 class PlaybackRateOptionsSetting extends StatefulWidget {
@@ -31,7 +32,7 @@ class _PlaybackRateOptionsSettingState
     try {
       await widget.onChanged(rates);
     } catch (_) {
-      if (mounted) setState(() => _error = '设置保存失败，请重试');
+      if (mounted) setState(() => _error = context.l10n.settingsSaveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -56,7 +57,12 @@ class _PlaybackRateOptionsSettingState
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('倍速选项（${widget.rates.length}/${PlaybackRates.maxOptions}）'),
+        Text(
+          context.l10n.sharedRateOptionsTitle(
+            widget.rates.length,
+            PlaybackRates.maxOptions,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -69,7 +75,9 @@ class _PlaybackRateOptionsSettingState
                 avatar: PlaybackRates.requiredValues.contains(rate)
                     ? const Icon(Icons.lock_outline, size: 16)
                     : null,
-                deleteButtonTooltipMessage: '删除 ${rate}x',
+                deleteButtonTooltipMessage: context.l10n.sharedRateDelete(
+                  '${rate}x',
+                ),
                 onDeleted:
                     _saving || PlaybackRates.requiredValues.contains(rate)
                     ? null
@@ -84,13 +92,13 @@ class _PlaybackRateOptionsSettingState
                   ? null
                   : _add,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('添加倍速'),
+              label: Text(context.l10n.sharedRateAdd),
             ),
           ],
         ),
         const SizedBox(height: 8),
         Text(
-          '最多 9 项，0.5x、1.0x、2.0x 固定保留。删除默认倍速后回到 1.0x。',
+          context.l10n.sharedRateOptionsHint,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         if (_error case final error?)
@@ -127,9 +135,9 @@ class _AddPlaybackRateDialogState extends State<_AddPlaybackRateDialog> {
     if (!RegExp(r'^\d+(?:\.\d{1,2})?$').hasMatch(value) ||
         rate == null ||
         !PlaybackRates.isValid(rate)) {
-      return '请输入 0.25～5.0，最多两位小数';
+      return context.l10n.sharedRateInvalid;
     }
-    if (widget.rates.contains(rate)) return '该倍速已存在';
+    if (widget.rates.contains(rate)) return context.l10n.sharedRateExists;
     return null;
   }
 
@@ -141,7 +149,7 @@ class _AddPlaybackRateDialogState extends State<_AddPlaybackRateDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('添加倍速'),
+    title: Text(context.l10n.sharedRateAdd),
     content: SingleChildScrollView(
       child: Form(
         key: _form,
@@ -150,11 +158,11 @@ class _AddPlaybackRateDialogState extends State<_AddPlaybackRateDialog> {
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(
-            labelText: '播放倍速',
-            hintText: '例如 1.75',
+          decoration: InputDecoration(
+            labelText: context.l10n.sharedRateFieldLabel,
+            hintText: context.l10n.sharedRateFieldHint,
             suffixText: 'x',
-            helperText: '0.25～5.0，最多两位小数',
+            helperText: context.l10n.sharedRateFieldHelper,
             errorMaxLines: 2,
           ),
           validator: _validate,
@@ -165,9 +173,9 @@ class _AddPlaybackRateDialogState extends State<_AddPlaybackRateDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
-      FilledButton(onPressed: _submit, child: const Text('添加')),
+      FilledButton(onPressed: _submit, child: Text(context.l10n.sharedAdd)),
     ],
   );
 }

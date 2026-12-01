@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/favorite_content_filter.dart';
+import '../../l10n/l10n.dart';
 import 'content_search_field.dart';
 
 class FavoriteContentToolbar extends StatefulWidget {
@@ -8,14 +9,15 @@ class FavoriteContentToolbar extends StatefulWidget {
     super.key,
     required this.title,
     this.onBack,
-    this.backTooltip = '返回列表',
+    this.backTooltip,
     this.playAll,
     this.filter = defaultFavoriteContentFilter,
     this.onChanged,
     this.allowAllFolders = false,
   });
 
-  final String title, backTooltip;
+  final String title;
+  final String? backTooltip;
   final VoidCallback? onBack;
   final Widget? playAll;
   final FavoriteContentFilter filter;
@@ -29,11 +31,14 @@ class FavoriteContentToolbar extends StatefulWidget {
 class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
   late final _keyword = TextEditingController(text: widget.filter.keyword);
 
-  static String _label(FavoriteContentOrder order) => switch (order) {
-    FavoriteContentOrder.recentlySaved => '最近收藏',
-    FavoriteContentOrder.mostPlayed => '最多播放',
-    FavoriteContentOrder.recentlyPublished => '最近投稿',
-  };
+  static String _label(AppLocalizations l10n, FavoriteContentOrder order) =>
+      switch (order) {
+        FavoriteContentOrder.recentlySaved =>
+          l10n.sharedFavoriteOrderRecentlySaved,
+        FavoriteContentOrder.mostPlayed => l10n.sharedFavoriteOrderMostPlayed,
+        FavoriteContentOrder.recentlyPublished =>
+          l10n.sharedFavoriteOrderRecentlyPublished,
+      };
 
   @override
   void dispose() {
@@ -43,11 +48,12 @@ class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final title = Row(
       children: [
         if (widget.onBack != null)
           IconButton(
-            tooltip: widget.backTooltip,
+            tooltip: widget.backTooltip ?? l10n.sharedBackToList,
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
           ),
@@ -84,7 +90,7 @@ class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
     final scope = widget.allowAllFolders
         ? PopupMenuButton<bool>(
             key: const ValueKey('favorite-search-scope'),
-            tooltip: '搜索范围',
+            tooltip: l10n.sharedSearchScope,
             icon: Icon(
               filter.allFolders
                   ? Icons.folder_copy_outlined
@@ -95,12 +101,12 @@ class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
               CheckedPopupMenuItem(
                 value: false,
                 checked: !filter.allFolders,
-                child: const Text('当前收藏夹'),
+                child: Text(l10n.sharedFavoriteScopeCurrent),
               ),
               CheckedPopupMenuItem(
                 value: true,
                 checked: filter.allFolders,
-                child: const Text('我的全部收藏'),
+                child: Text(l10n.sharedFavoriteScopeAll),
               ),
             ],
             onSelected: (allFolders) => onChanged((
@@ -115,8 +121,10 @@ class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
       builder: (context, value, _) => ContentSearchField(
         key: const ValueKey('favorite-content-search'),
         controller: _keyword,
-        hintText: filter.allFolders ? '搜索我的全部收藏' : '搜索夹内视频',
-        searchTooltip: '搜索收藏',
+        hintText: filter.allFolders
+            ? l10n.sharedFavoriteSearchAllHint
+            : l10n.sharedFavoriteSearchFolderHint,
+        searchTooltip: l10n.sharedFavoriteSearchTooltip,
         prefixIcon: scope,
         onSearch: (text) {
           FocusScope.of(context).unfocus();
@@ -151,7 +159,7 @@ class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
             const SizedBox(width: 8),
             PopupMenuButton<FavoriteContentOrder>(
               key: const ValueKey('favorite-content-sort'),
-              tooltip: '排序方式（${_label(filter.order)}）',
+              tooltip: l10n.sharedSortBy(_label(l10n, filter.order)),
               icon: showOrderLabel ? null : const Icon(Icons.sort),
               onSelected: (order) => onChanged((
                 keyword: _keyword.text.trim(),
@@ -163,7 +171,7 @@ class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
                   CheckedPopupMenuItem(
                     value: order,
                     checked: filter.order == order,
-                    child: Text(_label(order)),
+                    child: Text(_label(l10n, order)),
                   ),
               ],
               child: showOrderLabel
@@ -176,7 +184,7 @@ class _FavoriteContentToolbarState extends State<FavoriteContentToolbar> {
                         children: [
                           const Icon(Icons.sort, size: 20),
                           const SizedBox(width: 8),
-                          Text(_label(filter.order)),
+                          Text(_label(l10n, filter.order)),
                         ],
                       ),
                     )

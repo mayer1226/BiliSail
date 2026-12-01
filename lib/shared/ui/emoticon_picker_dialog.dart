@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Shared presentation only; each caller owns loading and selecting its items.
 final class EmoticonPickerDialog extends StatelessWidget {
   const EmoticonPickerDialog({
@@ -38,7 +40,10 @@ final class EmoticonPickerDialog extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(message ?? '', textAlign: TextAlign.center),
-                    TextButton(onPressed: onRetry, child: const Text('重试')),
+                    TextButton(
+                      onPressed: onRetry,
+                      child: Text(context.l10n.dynamicuiRetry),
+                    ),
                   ],
                 ),
               ),
@@ -68,7 +73,7 @@ final class EmoticonPickerDialog extends StatelessWidget {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('关闭'),
+        child: Text(context.l10n.dynamicuiClose),
       ),
     ],
   );

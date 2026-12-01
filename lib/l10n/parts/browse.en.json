@@ -1,0 +1,632 @@
+{
+  "browseAdjustSplitWidth": "Adjust article and comment widths",
+  "browseAll": "All",
+  "browseAllFeed": "All feed",
+  "browseAllMyFavorites": "All my favorites",
+  "browseAllSite": "All",
+  "browseAppIdentityUnsupported": "This environment does not support App recommendation identity settings.",
+  "browseAppLoginExpired": "The App sign-in has expired. Sign in again from the account menu.",
+  "browseAppSourceUnsupported": "The recommendation service doesn't support the App source",
+  "browseAreaName": "Category {name}",
+  "@browseAreaName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "browseArticle": "Article",
+  "browseArticleCollection": "Collection",
+  "browseArticleCollectionInvalid": "Invalid collection link",
+  "browseArticleComments": "Article Comments",
+  "browseArticleCommentsClosed": "Comments are closed for this article",
+  "browseArticleCommentsUnsupported": "Comments aren't supported for this article. View them on the official page.",
+  "browseArticleCount": "{count} articles",
+  "@browseArticleCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browseArticleLinkCopied": "Article link copied",
+  "browseArticleLinkInvalid": "Invalid article link",
+  "browseArticleListNotFound": "The collection doesn't exist or was deleted",
+  "browseArticleLoadFailed": "Failed to load the article. Please try again later.",
+  "browseArticleNotFound": "The article doesn't exist or was deleted",
+  "browseArticleSaveUncertain": "Couldn't confirm the favorite result. Refresh to check or retry manually.",
+  "browseArticleServiceUnavailable": "The article service is unavailable",
+  "browseArticleWithId": "Article {id}",
+  "@browseArticleWithId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "browseAuthorsLoadFailedTap": "Failed to load the uploader list. Tap to retry.",
+  "browseAuthorsNoNew": "No new uploaders. Retry to keep loading.",
+  "browseAuthorsPageStalled": "Uploader list paging did not advance. Please try again.",
+  "browseBack": "Back",
+  "browseBackToChat": "Back to chat",
+  "browseCannotEditFolder": "This account can't edit this folder",
+  "browseCannotOpenBrowser": "Can't open the browser. Please try again later.",
+  "browseCannotOpenLink": "Can't open the link. Please try again later.",
+  "browseCannotOpenRecommendation": "Can't open this recommendation. Please try again later.",
+  "browseCannotOpenWebsite": "Can't open the official website",
+  "browseCategoriesLoadFailed": "Failed to load categories",
+  "browseCategoryAnimals": "Animals",
+  "browseCategoryAnimation": "Animation",
+  "browseCategoryArticle": "Articles",
+  "browseCategoryArticleList": "Collections",
+  "browseCategoryCinema": "Movies & Series",
+  "browseCategoryCourse": "Courses",
+  "browseCategoryEntertainment": "Entertainment",
+  "browseCategoryFashion": "Fashion",
+  "browseCategoryFilmTv": "Film & TV",
+  "browseCategoryFood": "Food",
+  "browseCategoryGaming": "Gaming",
+  "browseCategoryKichiku": "Kichiku",
+  "browseCategoryKnowledge": "Knowledge",
+  "browseCategoryLifestyle": "Lifestyle",
+  "browseCategoryMusic": "Music",
+  "browseCategoryTech": "Tech",
+  "browseChat": "Chat",
+  "browseClearHistory": "Clear history",
+  "browseClearHistoryBody": "This clears all cloud watch history for this account on every device, including videos, movies and series, live streams, articles and courses. This can't be undone.",
+  "browseClearHistoryTitle": "Clear watch history?",
+  "browseClearSearch": "Clear search",
+  "browseClearUncertain": "Clear result unconfirmed. Refresh to check.",
+  "browseCloudHistoryCleared": "Cloud watch history cleared",
+  "browseCollapse": "Collapse",
+  "browseCollapseAreas": "Collapse categories",
+  "browseCollapseLiveInfo": "Collapse live info",
+  "browseCollapseRoomDetails": "Collapse room details",
+  "browseCollapseSearch": "Collapse search",
+  "browseCollection": "Collection",
+  "browseCollectionEmpty": "This collection has no articles",
+  "browseCollectionLoadFailed": "Failed to load the collection",
+  "browseCollectionWithId": "Collection {id}",
+  "@browseCollectionWithId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "browseComment": "Comments",
+  "browseConfirmCancel": "Confirm",
+  "browseConfirmClear": "Clear",
+  "browseConfirmDelete": "Delete",
+  "browseContentLoadFailed": "Failed to load content. Please try again.",
+  "browseCopyFailed": "Copy failed. Please try again.",
+  "browseCopyLink": "Copy link",
+  "browseCreatedOn": "Created {date}",
+  "@browseCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "browseCreatedUnknown": "Creation time unknown",
+  "browseDanmakuSendFailed": "Failed to send Danmaku. Please try again later.",
+  "browseDanmakuSent": "Danmaku sent",
+  "browseDeleteFolder": "Delete folder",
+  "browseDeleteFolderConfirm": "Delete the folder “{title}”? Favorites inside it will also be deleted. This can't be undone.",
+  "@browseDeleteFolderConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "browseDeleteFolderUnavailable": "Deleting the folder isn't available right now",
+  "browseDeleteRecord": "Delete record",
+  "browseDeleting": "Deleting",
+  "browseDescriptionOptional": "Description (optional)",
+  "browseDesktopSourceUnsupported": "The recommendation service doesn't support the desktop source",
+  "browseDynamicCursorStalled": "Feed paging did not advance. Please try again.",
+  "browseDynamicFilterUnavailable": "Feed can't be filtered by uploader right now",
+  "browseEditFolderTitle": "Edit folder",
+  "browseEditInfo": "Edit info",
+  "browseEmoticonHint": "Pick one, then tap Send. Locked emoticons depend on account permissions.",
+  "browseEmoticonsLoadFailed": "Failed to load emoticons. Please try again.",
+  "browseExpand": "Expand",
+  "browseExpandAreas": "Expand categories",
+  "browseExpandLiveInfo": "Expand live info",
+  "browseExpandRoomDetails": "Expand room details",
+  "browseExpandSearch": "Expand search",
+  "browseFavorite": "Favorite",
+  "browseFavoriteFilterUnavailable": "Favorites can't be filtered right now",
+  "browseFavoriteFolder": "Folder",
+  "browseFavoriteMissingId": "This favorite has no video ID. Please refresh.",
+  "browseFavoriteSnapshotExpired": "The favorites snapshot has expired. Refresh and try again.",
+  "browseFavoritesLoadTimeout": "Loading favorites timed out. Please try again.",
+  "browseFavoritesNoPlayable": "No playable videos on this favorites page",
+  "browseFavoritesVideoGone": "This video is no longer on this favorites page. Refresh and try again.",
+  "browseFeaturedLoadFailed": "Failed to load Featured. Please try again.",
+  "browseFeaturedNoMatch": "No matching videos in this batch",
+  "browseFeaturedUnavailable": "The Popular Featured service is unavailable",
+  "browseFeedbackLimit": "The feedback limit for this session has been reached",
+  "browseFeedbackReasonRequired": "Choose a feedback reason for this video",
+  "browseFeedbackTooMany": "Too many feedback actions. Please try again later.",
+  "browseFeedbackUnavailable": "Recommendation feedback can't be submitted right now",
+  "browseFeedbackUncertain": "Couldn't confirm the feedback result. You can retry manually.",
+  "browseFeedbackUnsupported": "Feedback isn't supported for this recommendation. Refresh and try again.",
+  "browseFolderActionFailed": "Folder action failed. Please try again.",
+  "browseFolderDeleteFailed": "Failed to delete the folder. Please try again.",
+  "browseFolderDeleteUncertain": "Couldn't confirm the folder deletion. Refresh the list to check.",
+  "browseFolderDeleted": "Folder deleted",
+  "browseFolderName": "Folder name",
+  "browseFolderNameRequired": "Enter a folder name",
+  "browseFolderSaveUncertain": "Couldn't confirm the save result. Reload the server info first.",
+  "browseFolderServerInfoLoaded": "Server info loaded. Review it before saving.",
+  "browseFolderUpdated": "Folder updated",
+  "browseFollowAnime": "Follow anime",
+  "browseFollowDrama": "Follow series",
+  "browseHistoryActionUncertain": "Couldn't confirm the result. Refresh the history to check.",
+  "browseHistoryActions": "History actions",
+  "browseHistoryCursorStalled": "History paging did not advance. Refresh and try again.",
+  "browseHistoryEmptyAll": "No cloud watch history yet",
+  "browseHistoryEmptyCategory": "No {category} watch history yet",
+  "@browseHistoryEmptyCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "browseHistoryLimitReached": "Showing 500 records. Try another keyword to keep searching.",
+  "browseHistoryLoadFailed": "Failed to load history",
+  "browseHistoryLoginRequired": "Sign in to view your cloud watch history",
+  "browseHistoryMissingId": "This record has no history ID. Refresh and try again.",
+  "browseHistoryNoNewRecords": "No new records across several pages. Retry to keep loading.",
+  "browseHistoryNoResults": "No matching watch records. Try another keyword.",
+  "browseHistoryUnavailable": "History actions are unavailable",
+  "browseIncludedInCollection": "In collection",
+  "browseInvalidCinemaUrl": "Invalid movie/series link",
+  "browseInvalidLiveUrl": "Invalid live room link",
+  "browseItemCount": "{count} items",
+  "@browseItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browseLastSeenHere": "You left off here",
+  "browseLegacyLoginCleanupFailed": "Couldn't clear the old sign-in info. Please sign in again.",
+  "browseLegacyLoginInvalid": "The old sign-in info is invalid. Sign in again from the account menu.",
+  "browseLike": "Like",
+  "browseLinkCopied": "Link copied",
+  "browseLiveAuthFailed": "Live Danmaku authentication failed. Refresh or sign in again.",
+  "browseLiveChatRefreshFailed": "Chat history can't be updated right now",
+  "browseLiveConnectInterrupted": "Live Danmaku connection interrupted",
+  "browseLiveConnectTimeout": "Live Danmaku connection timed out",
+  "browseLiveDanmakuConnectFailed": "Can't connect to live Danmaku right now. Please try again.",
+  "browseLiveDanmakuConnected": "Live Danmaku connected",
+  "browseLiveDanmakuConnecting": "Connecting to live Danmaku…",
+  "browseLiveDanmakuDisconnected": "Live Danmaku disconnected",
+  "browseLiveDanmakuPaused": "Live Danmaku paused",
+  "browseLiveDanmakuReconnecting": "Reconnecting live Danmaku…",
+  "browseLiveEmoticons": "Live emoticons",
+  "browseLiveHistoryPolling": "Chat history · refreshes periodically",
+  "browseLiveHistoryReportFailed": "Failed to report live watch history",
+  "browseLiveLimited": "Live Danmaku requests are limited. Please try again later.",
+  "browseLiveNow": "Live now",
+  "browseLiveNowDot": "● Live",
+  "browseLiveProtocolIncompatible": "Live Danmaku data is not compatible. Please try again.",
+  "browseLiveRoomInvalid": "Invalid live room ID",
+  "browseLiveRoomLoadFailed": "The live room can't be loaded right now. Please try again.",
+  "browseLiveSendRejected": "Sending was rejected. Check mute status, message length or emoticon permissions.",
+  "browseLiveSendUncertain": "Couldn't confirm the send result. Check the chat before sending again.",
+  "browseLiveSuperChatRefreshFailed": "Super Chats can't be updated right now",
+  "browseLoadMore": "Load more",
+  "browseLoadMoreAuthors": "Load more uploaders",
+  "browseLoadMoreFailed": "Failed to load more",
+  "browseLoading": "Loading",
+  "browseLoadingArticle": "Loading article…",
+  "browseLoadingCollection": "Loading collection…",
+  "browseLoadingLiveRoom": "Loading live room…",
+  "browseLoadingRecentMessages": "Loading recent messages…",
+  "browseLoadingSc": "Loading SC…",
+  "browseLoginRequired": "Please sign in first",
+  "browseLoginStateChanged": "Sign-in status changed. Close and reopen this.",
+  "browseMoreActions": "More actions",
+  "browseMoreContentLoadFailed": "Failed to load more content",
+  "browseMoreHistoryLoadFailed": "Failed to load more history",
+  "browseNoChatMessages": "No chat messages",
+  "browseNoFeedbackReasons": "No feedback reasons are available for this recommendation",
+  "browseNoLiveEmoticons": "No emoticons available in this room",
+  "browseNoMatchingFavorites": "No matching favorite videos found",
+  "browseNoNewContentRetry": "No new content across several pages. Retry to keep loading.",
+  "browseNoNewVideosRetry": "No new videos across several pages. Retry to keep loading.",
+  "browseNoSc": "No SC",
+  "browseNoUpdates": "No updates",
+  "browseNoVideosHere": "No videos here yet",
+  "browseNotInterested": "Not interested",
+  "browseNotLive": "Not live",
+  "browseNotLiveDot": "● Not live",
+  "browseNotUnlockedYet": "Not unlocked yet",
+  "browseNothingHere": "Nothing here yet",
+  "browseOnlyDeleteOwnFolder": "You can only delete folders you created",
+  "browseOnlyEditOwnFolder": "You can only edit folders you created",
+  "browseOnlyOperateOwnFolder": "You can only manage folders you created",
+  "browseOpenExternal": "Open externally ↗",
+  "browseOpenInBrowser": "Open in browser",
+  "browsePgcBusy": "Too many detail requests. Please try again later.",
+  "browsePgcCollapseInfo": "Collapse {kind} info",
+  "@browsePgcCollapseInfo": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcCopyLink": "Copy playback link",
+  "browsePgcCourseBusy": "Too many course detail requests. Please try again later.",
+  "browsePgcCourseCatalog": "Course Contents",
+  "browsePgcCourseHistoryFailed": "Couldn't read learning history. Starting from the first playable lesson.",
+  "browsePgcCourseLoadFailed": "Course details can't be loaded right now. Please try again.",
+  "browsePgcDanmakuCount": "{count} Danmaku",
+  "@browsePgcDanmakuCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcDanmakuHint": "Send a friendly Danmaku to mark the moment",
+  "browsePgcDetailUnavailable": "The {kind} details can't be loaded right now",
+  "@browsePgcDetailUnavailable": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcDownloadEpisodes": "Download episodes",
+  "browsePgcEpisodes": "Episodes",
+  "browsePgcExpandInfo": "Expand {kind} info",
+  "@browsePgcExpandInfo": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcFollowCount": "{count} following",
+  "@browsePgcFollowCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcFollowFailed": "Follow action failed. Please try again later.",
+  "browsePgcFollowLogin": "Sign in before following anime",
+  "browsePgcFollowLoginDrama": "Sign in before following series",
+  "browsePgcFollowUncertain": "Couldn't confirm the follow result. Refresh the status before trying again.",
+  "browsePgcFollowedAnime": "Following",
+  "browsePgcFollowedDrama": "Following",
+  "browsePgcHistoryFailed": "Couldn't read watch history. Starting from the first episode.",
+  "browsePgcInstructor": "Instructor · {name}",
+  "@browsePgcInstructor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcKindCourse": "course",
+  "browsePgcKindFilm": "title",
+  "browsePgcLessonNotFound": "The specified lesson was not found",
+  "browsePgcLessons": "Lessons",
+  "browsePgcLoadFailed": "Details can't be loaded right now. Please try again.",
+  "browsePgcLoadingDetail": "Loading {kind} details…",
+  "@browsePgcLoadingDetail": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcMissingCourseId": "Missing course or lesson ID",
+  "browsePgcMissingSeasonId": "Missing series or title ID",
+  "browsePgcMoreActions": "More {kind} actions",
+  "@browsePgcMoreActions": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcNoEpisodes": "No episodes yet",
+  "browsePgcNoLessons": "No lessons yet",
+  "browsePgcNoLessonsInCourse": "This course has no lessons yet",
+  "browsePgcNoSelectableEpisodes": "This title has no selectable episodes yet",
+  "browsePgcNoSynopsis": "No synopsis",
+  "browsePgcRating": "{score} pts",
+  "@browsePgcRating": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcRefreshDetail": "Refresh {kind} details",
+  "@browsePgcRefreshDetail": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcRefreshFollowAnime": "Refresh follow status",
+  "browsePgcRefreshFollowDrama": "Refresh follow status",
+  "browsePgcSendUncertain": "Couldn't confirm the send result. Check before sending again. It was not retried automatically.",
+  "browsePgcSeriesTitle": "{title} series",
+  "@browsePgcSeriesTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePgcSignInPurchased": "Sign in with the purchasing account",
+  "browsePgcSignInToFollowAnime": "Sign in to follow",
+  "browsePgcSignInToFollowDrama": "Sign in to follow",
+  "browsePgcSynopsis": "Synopsis",
+  "browsePgcUnfollowAnime": "Unfollow",
+  "browsePgcUnfollowDrama": "Unfollow",
+  "browsePgcVerifyToResume": "Verify the previous Danmaku result to resume sending",
+  "browsePgcVipColorDanmaku": "Color Danmaku requires an active premium membership",
+  "browsePlayAll": "Play all",
+  "browsePlays": "{count} plays",
+  "@browsePlays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePopularLoadFailed": "Failed to load Popular content",
+  "browsePopularity": "Popularity {value}",
+  "@browsePopularity": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "browsePrivate": "Private",
+  "browsePrivateFolder": "Private folder",
+  "browseProcessing": "Processing",
+  "browsePublic": "Public",
+  "browsePublicVisible": "Public, visible to everyone",
+  "browsePublishTimeRateLimited": "Too many publish-time requests",
+  "browseRankingUnavailable": "The rankings service is unavailable",
+  "browseReadsCount": "{count} reads",
+  "@browseReadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browseRecentUpdates": "Recently updated",
+  "browseRecommendationTypeUnsupported": "This recommendation type can't be opened yet",
+  "browseReconnectDanmaku": "Reconnect Danmaku",
+  "browseRecordDeleted": "Watch record deleted",
+  "browseRefresh": "Refresh",
+  "browseRefreshAuthors": "Refresh uploader list",
+  "browseRefreshCloudHistory": "Refresh cloud watch history",
+  "browseRefreshLikeState": "Refresh like status",
+  "browseRefreshMessages": "Refresh messages",
+  "browseRefreshSc": "Refresh SC",
+  "browseRefreshStatus": "Refresh status",
+  "browseRefreshVideos": "Refresh videos",
+  "browseReload": "Reload",
+  "browseRelogForFeedback": "Sign in again from the account menu before giving App recommendation feedback",
+  "browseRemoveLimit": "The removal limit for this session has been reached",
+  "browseRemovedFromWatchLater": "Removed from Watch Later",
+  "browseRequestCancelled": "Request cancelled",
+  "browseRetry": "Retry",
+  "browseRoomId": "Room {id}",
+  "@browseRoomId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "browseSave": "Save",
+  "browseSaving": "Saving…",
+  "browseScTotal": "{count} SC in total",
+  "@browseScTotal": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browseSearchHistory": "Search watch history",
+  "browseSecondsLeft": "{seconds}s left",
+  "@browseSecondsLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "browseSectionAnimeIndex": "Anime Index",
+  "browseSectionDefaultFolder": "Default Folder",
+  "browseSectionDocumentary": "Documentaries",
+  "browseSectionGuochuangIndex": "Chinese Animation Index",
+  "browseSectionImageText": "Posts",
+  "browseSectionLatestVideos": "Latest Videos",
+  "browseSectionMovies": "Movies",
+  "browseSectionMyAnime": "My Anime",
+  "browseSectionMyDrama": "My Series",
+  "browseSectionMyFolders": "My Folders",
+  "browseSectionPopularAll": "Trending",
+  "browseSectionPrecious": "Must-Watch",
+  "browseSectionSchedule": "Schedule",
+  "browseSectionSubscriptions": "Collections & Subscriptions",
+  "browseSectionTv": "TV Series",
+  "browseSectionUnfinished": "Unfinished",
+  "browseSectionVariety": "Variety",
+  "browseSectionVideo": "Video",
+  "browseSectionWeekly": "Weekly Picks",
+  "browseSend": "Send",
+  "browseSendFriendlyDanmaku": "Send a friendly Danmaku",
+  "browseSending": "Sending",
+  "browseShare": "Share",
+  "browseShareToMessages": "Share to messages",
+  "browseShowingEntries": "Showing {count} items. Refresh to reload.",
+  "@browseShowingEntries": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browseSignInAccount": "Sign in",
+  "browseSignInToGiveFeedback": "Sign in before giving recommendation feedback",
+  "browseSignInToSendDanmaku": "Sign in to send Danmaku",
+  "browseSignInToView": "Sign in to view {name}",
+  "@browseSignInToView": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "browseSplitRatio": "Article {percent}% · Comments {rest}%",
+  "@browseSplitRatio": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "browseSplitSaveFailed": "Failed to save the split ratio. Please try again.",
+  "browseStreamerInvalid": "Invalid streamer account",
+  "browseStreamerOffline": "The streamer isn't live yet",
+  "browseSuperChatSemantics": "{name}, Super Chat {price} yuan",
+  "@browseSuperChatSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "browseSwitchToAscending": "Switch to ascending order",
+  "browseSwitchToDescending": "Switch to descending order",
+  "browseSwitchToGrid": "Switch to grid",
+  "browseSwitchToList": "Switch to list",
+  "browseUndoUncertain": "Couldn't confirm the undo result. You can retry manually.",
+  "browseUnfavorite": "Remove from favorites",
+  "browseUnfavoriteConfirm": "Remove “{title}” from this folder?",
+  "@browseUnfavoriteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "browseUnfavoriteFailed": "Failed to remove from favorites. Please try again.",
+  "browseUnfavoriteUnavailable": "Removing from favorites isn't available right now",
+  "browseUnfavoriteUncertain": "Couldn't confirm the removal from favorites. Refresh the list to check.",
+  "browseUnfavorited": "Removed from favorites",
+  "browseUnlike": "Unlike",
+  "browseUnsubscribe": "Unsubscribe",
+  "browseUnsubscribeConfirm": "Unsubscribe from “{title}”?",
+  "@browseUnsubscribeConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "browseUnsubscribeUnavailable": "Unsubscribing isn't available right now",
+  "browseUnsubscribeUncertain": "Couldn't confirm unsubscribing. Refresh the list to check.",
+  "browseUnsubscribed": "Unsubscribed",
+  "browseUnsubscribing": "Unsubscribing",
+  "browseVerified": "Verified",
+  "browseVideoLoadFailed": "Failed to load videos. Please try again later.",
+  "browseVideoNotInFavoritesQueue": "This video isn't in the folder's playlist. Refresh and try again.",
+  "browseVideoNotInList": "This video is no longer in the list. Refresh and try again.",
+  "browseViewCollection": "View collection",
+  "browseViewImage": "View image {index}",
+  "@browseViewImage": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "browseViewSuperChats": "View Super Chats, {count} in total",
+  "@browseViewSuperChats": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "browseViewersNoData": "No viewer count data",
+  "browseViewersUnknown": "Viewers unknown",
+  "browseViewersWatching": "{value} watching",
+  "@browseViewersWatching": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "browseViewersWatchingNow": "{value} watching now",
+  "@browseViewersWatchingNow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "browseVisibleOnlyToMe": "Only visible to you",
+  "browseWatchLaterMissingId": "This Watch Later entry has no video ID. Please refresh.",
+  "browseWatchLaterRemoveUnavailable": "Removing from Watch Later isn't available right now",
+  "browseWatchLaterRemoveUncertain": "Couldn't confirm the removal. Refresh the Watch Later list to check.",
+  "browseWatchLaterUnrecognized": "Can't identify the Watch Later video",
+  "browseWatchedAt": "Watched {time}",
+  "@browseWatchedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "browseWatchedCount": "{value} watched",
+  "@browseWatchedCount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "browseWatchedNoData": "No watched count data",
+  "browseWordCount": "{count} words",
+  "@browseWordCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -320,7 +320,7 @@ class _BiliAppState extends ConsumerState<BiliApp> {
               // Both room APIs accept short IDs. Keep the session identity stable
               // when the independent room metadata supplies its canonical ID.
               target: LivePlaybackTarget(playbackId.value),
-              title: room?.title ?? '直播间',
+              title: room?.title ?? context.l10n.miscLiveRoomTitle,
               danmakuComposerBuilder: (context) => LiveDanmakuComposer(
                 roomId: requestedId,
                 playerStyle: true,

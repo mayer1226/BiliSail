@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
+
 class PlayerLoadingIndicator extends StatefulWidget {
   const PlayerLoadingIndicator({
     super.key,
@@ -79,10 +81,10 @@ class _PlayerLoadingIndicatorState extends State<PlayerLoadingIndicator> {
             const SizedBox(height: 10),
             Text(
               widget.recovering
-                  ? '正在恢复播放…'
+                  ? context.l10n.playbackRecovering
                   : widget.preparing
-                  ? '正在准备音视频…'
-                  : '播放缓冲中…',
+                  ? context.l10n.playbackPreparing
+                  : context.l10n.playbackBuffering,
               style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
           ],

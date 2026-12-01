@@ -10,6 +10,7 @@ import '../../../domain/video.dart';
 import '../../../domain/media_cdn.dart';
 import '../../../domain/audio_quality.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/playback_repository.dart';
 import '../domain/high_energy_trend.dart';
 import 'high_energy_cache.dart';
@@ -242,7 +243,10 @@ class ApiPlaybackRepository
     required RequestCancellation cancellation,
   }) async {
     if (cancellation.isCancelled) {
-      throw const AppFailure(AppFailureKind.cancelled, '预加载已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.playbackFailPreloadCancelled,
+      );
     }
     // A long viewing pause can outlive the UI's original lease. Hold the
     // renewed signed URLs until this native candidate is discarded or adopted.
@@ -295,7 +299,10 @@ class ApiPlaybackRepository
         : null;
     final prepared = pending == null ? null : await pending;
     if (speculative && prepared == null) {
-      throw const AppFailure(AppFailureKind.cancelled, '相邻媒体地址已失效');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.playbackFailAdjacentMediaExpired,
+      );
     }
     var info =
         prepared ??
@@ -325,7 +332,10 @@ class ApiPlaybackRepository
                   option.languageCode == voice.languageCode &&
                   option.productionType == voice.productionType,
             ))) {
-      throw const AppFailure(AppFailureKind.playback, '所选语音暂不可用，请切回原声');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.playbackFailVoiceUnavailable,
+      );
     }
     const headers = {
       'Referer': 'https://www.bilibili.com/',

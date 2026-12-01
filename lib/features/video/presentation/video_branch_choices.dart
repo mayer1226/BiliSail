@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/interactive_video_repository.dart';
 
 class VideoBranchChoices extends StatelessWidget {
@@ -21,15 +22,23 @@ class VideoBranchChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = switch (choices) {
-      _ when choices.isLoading => <Widget>[const Text('正在加载剧情选项…')],
+      _ when choices.isLoading => <Widget>[
+        Text(context.l10n.videoBranchLoading),
+      ],
       AsyncError(:final error)
           when error is AppFailure && error.kind == AppFailureKind.cancelled =>
         const <Widget>[],
       AsyncError() => <Widget>[
-        const Text('剧情选项加载失败'),
-        FilledButton.tonal(onPressed: onRetry, child: const Text('重试')),
+        Text(context.l10n.videoBranchLoadFailed),
+        FilledButton.tonal(
+          onPressed: onRetry,
+          child: Text(context.l10n.videoRetry),
+        ),
         if (onRestart != null)
-          FilledButton.tonal(onPressed: onRestart, child: const Text('从头再看')),
+          FilledButton.tonal(
+            onPressed: onRestart,
+            child: Text(context.l10n.videoRestart),
+          ),
       ],
       AsyncData(:final value) => <Widget>[
         for (final choice in value)
@@ -42,7 +51,10 @@ class VideoBranchChoices extends StatelessWidget {
             ),
           ),
         if (value.isEmpty && onRestart != null)
-          FilledButton.tonal(onPressed: onRestart, child: const Text('从头再看')),
+          FilledButton.tonal(
+            onPressed: onRestart,
+            child: Text(context.l10n.videoRestart),
+          ),
       ],
       _ => const <Widget>[],
     };

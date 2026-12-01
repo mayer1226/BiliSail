@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/presentation/public_image_variant.dart';
 import '../../domain/user.dart';
+import '../../l10n/l10n.dart';
 import 'app_network_image.dart';
 import 'bili_badges.dart';
 import 'image_viewer.dart';
@@ -159,7 +160,11 @@ class _CommentRichContentState extends State<CommentRichContent> {
         spans.add(
           TextSpan(
             text: part.linkTitle ?? part.text,
-            semanticsLabel: video ? '视频：${part.linkTitle ?? part.text}' : null,
+            semanticsLabel: video
+                ? context.l10n.sharedCommentVideoLink(
+                    part.linkTitle ?? part.text,
+                  )
+                : null,
             style: video
                 ? TextStyle(
                     color: styles.linkColor,
@@ -228,7 +233,7 @@ class _CommentRichContentState extends State<CommentRichContent> {
               children: [
                 for (var index = 0; index < comment.pictures.length; index++)
                   Semantics(
-                    label: '查看评论图片',
+                    label: context.l10n.sharedCommentViewImage,
                     button: true,
                     child: InkWell(
                       onTap: () =>
@@ -251,12 +256,15 @@ class _CommentRichContentState extends State<CommentRichContent> {
                                 width: 88,
                                 height: 88,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, error, stack) =>
-                                    const SizedBox(
-                                      width: 88,
-                                      height: 88,
-                                      child: Center(child: Text('图片加载失败')),
+                                errorBuilder: (_, error, stack) => SizedBox(
+                                  width: 88,
+                                  height: 88,
+                                  child: Center(
+                                    child: Text(
+                                      context.l10n.sharedImageLoadFailed,
                                     ),
+                                  ),
+                                ),
                               ),
                       ),
                     ),
@@ -273,14 +281,14 @@ class _CommentRichContentState extends State<CommentRichContent> {
               children: [
                 if (comment.upLiked)
                   Text(
-                    'UP 主觉得很赞',
+                    context.l10n.sharedCommentUploaderLiked,
                     style: styles.badge.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 if (comment.upReplied)
                   Text(
-                    'UP 主回复过',
+                    context.l10n.sharedCommentUploaderReplied,
                     style: styles.badge.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                     ),
@@ -326,11 +334,14 @@ class _CommentRichContentState extends State<CommentRichContent> {
         TextSpan(text: '：', style: style),
       ],
       if (comment.isPinned)
-        const WidgetSpan(
+        WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: Padding(
-            padding: EdgeInsets.only(right: 5),
-            child: CommentBadge(label: '置顶', outlined: true),
+            padding: const EdgeInsets.only(right: 5),
+            child: CommentBadge(
+              label: context.l10n.sharedCommentPinnedBadge,
+              outlined: true,
+            ),
           ),
         ),
     ];
@@ -381,7 +392,11 @@ class CommentAuthorHeader extends StatelessWidget {
               ),
             ),
             if (c.isUpAuthor) const CommentBadge(label: 'UP'),
-            if (c.isPinned) const CommentBadge(label: '置顶', outlined: true),
+            if (c.isPinned)
+              CommentBadge(
+                label: context.l10n.sharedCommentPinnedBadge,
+                outlined: true,
+              ),
             if (c.level != null && c.level! >= 0 && c.level! <= 6)
               BiliLevelBadge(level: c.level!),
             if (c.verifyType == 0 || c.verifyType == 1)
@@ -484,8 +499,12 @@ class CommentAuthorDecoration extends StatelessWidget {
         ? Color(0xff000000 | rgb)
         : Theme.of(context).colorScheme.onSurfaceVariant;
     return Semantics(
-      label:
-          '${comment.decorationName ?? '评论装扮'}${number == null ? '' : '，粉丝编号 $number'}',
+      label: number == null
+          ? (comment.decorationName ?? context.l10n.sharedCommentDecoration)
+          : context.l10n.sharedCommentDecorationFan(
+              comment.decorationName ?? context.l10n.sharedCommentDecoration,
+              number,
+            ),
       image: true,
       excludeSemantics: true,
       child: SizedBox(

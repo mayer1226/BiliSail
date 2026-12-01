@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/playback_history_repository.dart';
 
@@ -90,7 +91,10 @@ final class PlaybackHistoryReporter {
       } on AppFailure catch (error) {
         failure = error;
       } catch (_) {
-        failure = const AppFailure(AppFailureKind.protocol, '云端进度上报失败');
+        failure = AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.playbackFailCloudReport,
+        );
       } finally {
         if (identical(_cancellation, cancellation)) _cancellation = null;
       }

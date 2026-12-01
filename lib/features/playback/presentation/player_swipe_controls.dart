@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/platform/window_brightness_service.dart';
+import '../../../l10n/l10n.dart';
 
 /// Only the picture participates; buttons above this layer keep their gestures.
 class PlayerSwipeControls extends StatefulWidget {
@@ -172,7 +173,7 @@ class _PlayerSwipeControlsState extends State<PlayerSwipeControls>
       if (mounted && identical(_drag, drag)) {
         setState(() {
           _drag = null;
-          _feedback = '亮度调节失败';
+          _feedback = context.l10n.playbackBrightnessFailed;
         });
         _hideFeedback();
       }
@@ -193,7 +194,9 @@ class _PlayerSwipeControlsState extends State<PlayerSwipeControls>
   void _apply() {
     final value = (_startValue + _delta).clamp(_left ? .01 : 0.0, 1.0);
     setState(() {
-      _feedback = '${_left ? '亮度' : '音量'} ${(value * 100).round()}%';
+      _feedback = _left
+          ? context.l10n.playbackBrightnessPercent((value * 100).round())
+          : context.l10n.playbackVolumePercent((value * 100).round());
       if (_left) _brightness = value;
     });
     if (_left) {
@@ -206,7 +209,7 @@ class _PlayerSwipeControlsState extends State<PlayerSwipeControls>
       unawaited(
         widget.setVolume(value * 100).catchError((Object _) {
           if (mounted && identical(_drag, drag)) {
-            setState(() => _feedback = '音量调节失败');
+            setState(() => _feedback = context.l10n.playbackVolumeFailed);
           }
         }),
       );
@@ -225,7 +228,7 @@ class _PlayerSwipeControlsState extends State<PlayerSwipeControls>
     } catch (_) {
       _pendingBrightness = null;
       if (mounted && _enabled) {
-        setState(() => _feedback = '亮度调节失败');
+        setState(() => _feedback = context.l10n.playbackBrightnessFailed);
       }
     } finally {
       _writingBrightness = false;

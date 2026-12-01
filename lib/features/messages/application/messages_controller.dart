@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/message_repository.dart';
 import '../domain/message_management.dart';
@@ -235,11 +236,11 @@ class MessagesController extends Notifier<MessagesState> {
             : write &&
                   (error.kind == AppFailureKind.timeout ||
                       error.kind == AppFailureKind.network)
-            ? '操作结果尚未确认，请刷新核对后再决定是否重试'
+            ? CurrentL10n.value.inboxErrWriteUncertainRetry
             : error.message
       : write
-      ? '操作未完成，请刷新核对后再重试'
-      : '消息加载失败，请重试';
+      ? CurrentL10n.value.inboxErrWriteIncompleteRetry
+      : CurrentL10n.value.inboxErrLoadFailed;
 
   void selectSection(InboxSection section) {
     if (section == state.section) return;
@@ -420,7 +421,9 @@ class MessagesController extends Notifier<MessagesState> {
       entry ??
           InboxEntry(
             id: '1:${id.value}',
-            title: title.isEmpty ? '用户 ${id.value}' : title,
+            title: title.isEmpty
+                ? CurrentL10n.value.inboxUserFallback(id.value)
+                : title,
             text: '',
             userId: id,
             avatarUrl: avatarUrl,
@@ -580,7 +583,9 @@ class MessagesController extends Notifier<MessagesState> {
       state = state.copy(
         emotePackages: List.unmodifiable(packages),
         emotesLoading: false,
-        emotesMessage: packages.isEmpty ? '暂无可用表情' : null,
+        emotesMessage: packages.isEmpty
+            ? CurrentL10n.value.inboxEmotesEmpty
+            : null,
         clearEmotesMessage: packages.isNotEmpty,
         selected: switch (state.selected) {
           final selected? => _enrichEntry(selected),
@@ -666,7 +671,9 @@ class MessagesController extends Notifier<MessagesState> {
       return false;
     }
     if (text.trim().isEmpty || text.runes.length > 1000) {
-      state = state.copy(writeMessage: '请输入 1–1000 字的消息');
+      state = state.copy(
+        writeMessage: CurrentL10n.value.inboxMessageLengthInvalid,
+      );
       return false;
     }
     return _write(
@@ -923,14 +930,14 @@ class MessagesController extends Notifier<MessagesState> {
             : null,
         writeMessage: state.section == InboxSection.private
             ? removed
-                  ? '已移除会话'
+                  ? CurrentL10n.value.inboxConversationRemoved
                   : pinned != null
                   ? pinned
-                        ? '已置顶会话'
-                        : '已取消置顶'
+                        ? CurrentL10n.value.inboxConversationPinned
+                        : CurrentL10n.value.inboxConversationUnpinned
                   : muted == true
-                  ? '已开启免打扰'
-                  : '已关闭免打扰'
+                  ? CurrentL10n.value.inboxMuteOn
+                  : CurrentL10n.value.inboxMuteOff
             : null,
         clearWriteMessage: state.section != InboxSection.private,
       );
@@ -980,8 +987,8 @@ class MessagesController extends Notifier<MessagesState> {
         markingRead: false,
         writeMessage: state.selected?.id == entry.id && notifySuccess
             ? send
-                  ? '已发送'
-                  : '已标为已读'
+                  ? CurrentL10n.value.inboxSent
+                  : CurrentL10n.value.inboxMarkedRead
             : null,
         clearWriteMessage: state.selected?.id != entry.id || !notifySuccess,
       );

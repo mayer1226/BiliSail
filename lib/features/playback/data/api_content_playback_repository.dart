@@ -2,6 +2,7 @@ import 'package:bili_api/bili_api.dart';
 
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/audio_quality.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/media_cdn.dart';
@@ -46,7 +47,10 @@ final class ApiContentPlaybackRepository
   }) => requests.run((context) async {
     switch (target) {
       case OfflinePlaybackTarget():
-        throw const AppFailure(AppFailureKind.playback, '离线播放服务未配置');
+        throw AppFailure(
+          AppFailureKind.playback,
+          CurrentL10n.value.playbackFailOfflineNotConfigured,
+        );
       case PgcPlaybackTarget(:final episodeId) ||
           CoursePlaybackTarget(:final episodeId):
         final info = await pgc.getPlayInfo(
@@ -89,7 +93,10 @@ final class ApiContentPlaybackRepository
       context: context,
     );
     if (info.liveStatus != 1) {
-      throw const AppFailure(AppFailureKind.playback, '主播当前未开播');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.playbackFailNotLive,
+      );
     }
     final streams = List<LivePlaybackStream>.unmodifiable([
       for (final stream in info.streams)
@@ -110,7 +117,10 @@ final class ApiContentPlaybackRepository
     ]);
     final stream = LivePlaybackStream.select(streams, preference);
     if (stream == null) {
-      throw const AppFailure(AppFailureKind.playback, '未取得可用的直播流');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.playbackFailNoLiveStream,
+      );
     }
     return PlaybackMedia.live(
       roomId: info.roomId,

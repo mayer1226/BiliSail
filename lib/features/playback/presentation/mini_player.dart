@@ -4,6 +4,7 @@ import 'package:bili_player/bili_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/platform/window_service.dart';
+import '../../../l10n/l10n.dart';
 import '../application/playback_session.dart';
 import 'playback_snapshot_builder.dart';
 
@@ -165,7 +166,9 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                 ValueListenableBuilder<bool>(
                                   valueListenable: widget.window.alwaysOnTop,
                                   builder: (context, pinned, _) => _button(
-                                    pinned ? '取消置顶' : '置顶',
+                                    pinned
+                                        ? context.l10n.playbackUnpin
+                                        : context.l10n.playbackPin,
                                     pinned
                                         ? Icons.push_pin_rounded
                                         : Icons.push_pin_outlined,
@@ -200,13 +203,13 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                 ),
                               ),
                               _button(
-                                '还原播放页',
+                                context.l10n.playbackRestorePlayer,
                                 Icons.open_in_full_rounded,
                                 widget.onRestore,
                               ),
                               const SizedBox(width: 4),
                               _button(
-                                '关闭小窗',
+                                context.l10n.playbackCloseMini,
                                 Icons.close_rounded,
                                 widget.onClose,
                               ),
@@ -230,7 +233,9 @@ class _MiniPlayerState extends State<MiniPlayer> {
                             builder: (context, snapshot) => Row(
                               children: [
                                 _button(
-                                  snapshot.desiredPlaying ? '暂停' : '播放',
+                                  snapshot.desiredPlaying
+                                      ? context.l10n.playbackPause
+                                      : context.l10n.playbackPlay,
                                   snapshot.desiredPlaying
                                       ? Icons.pause_rounded
                                       : Icons.play_arrow_rounded,
@@ -242,13 +247,13 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                 ),
                                 Expanded(
                                   child: widget.session.isLive
-                                      ? const Padding(
-                                          padding: EdgeInsets.symmetric(
+                                      ? Padding(
+                                          padding: const EdgeInsets.symmetric(
                                             horizontal: 12,
                                           ),
                                           child: Text(
-                                            '直播中',
-                                            style: TextStyle(
+                                            context.l10n.playbackLiveNow,
+                                            style: const TextStyle(
                                               color: Colors.white70,
                                               fontSize: 11,
                                             ),
@@ -268,7 +273,9 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                           ),
                                           child: Slider(
                                             semanticFormatterCallback: (v) =>
-                                                '${(v / 1000).round()} 秒',
+                                                context.l10n.playbackSeconds(
+                                                  (v / 1000).round(),
+                                                ),
                                             min: 0,
                                             max: snapshot
                                                 .duration
@@ -347,7 +354,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                             right: 0,
                             bottom: 0,
                             child: Semantics(
-                              label: '调整小窗大小',
+                              label: context.l10n.playbackResizeMini,
                               child: MouseRegion(
                                 cursor: SystemMouseCursors.resizeDownRight,
                                 child: GestureDetector(
@@ -458,7 +465,7 @@ class _FloatingMiniPlayerState extends State<FloatingMiniPlayer> {
                             right: 0,
                             bottom: 0,
                             child: Semantics(
-                              label: '调整小窗大小',
+                              label: context.l10n.playbackResizeMini,
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
                                 onPanUpdate: (event) => setState(

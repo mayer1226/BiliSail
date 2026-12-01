@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/presentation/workspace_activity.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
 import '../../../shared/ui/network_avatar.dart';
@@ -38,7 +39,9 @@ class DynamicTopicScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (id.length > 128 || !RegExp(r'^[1-9][0-9]*$').hasMatch(id)) {
-      return const StateView.empty(message: '话题地址无效');
+      return StateView.empty(
+        message: context.l10n.dynamicuiTopicInvalidAddress,
+      );
     }
     final state = ref.watch(dynamicTopicProvider(id));
     final controller = ref.read(dynamicTopicProvider(id).notifier);
@@ -52,7 +55,7 @@ class DynamicTopicScreen extends ConsumerWidget {
       if (onLogin != null) {
         onLogin!();
       } else {
-        showAppNotice(context, '请先登录后操作');
+        showAppNotice(context, context.l10n.dynamicuiLoginRequired);
       }
     }
 
@@ -70,7 +73,9 @@ class DynamicTopicScreen extends ConsumerWidget {
           uncertain: () => ref.read(dynamicTopicProvider(id)).reportUncertain,
         ),
       );
-      if (submitted == true && context.mounted) showAppNotice(context, '举报已提交');
+      if (submitted == true && context.mounted) {
+        showAppNotice(context, context.l10n.dynamicuiReportSubmitted);
+      }
     }
 
     return Column(
@@ -84,7 +89,7 @@ class DynamicTopicScreen extends ConsumerWidget {
               children: [
                 IconButton(
                   key: const ValueKey('topic-back'),
-                  tooltip: '返回',
+                  tooltip: context.l10n.dynamicuiBack,
                   onPressed:
                       PlaybackNavigation.maybeOf(context)?.onBack ??
                       () => Navigator.of(context).maybePop(),
@@ -106,8 +111,10 @@ class DynamicTopicScreen extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             detail?.creatorName.isNotEmpty == true
-                                ? '${detail!.creatorName} 发起'
-                                : '话题发起人',
+                                ? context.l10n.dynamicuiTopicStartedBy(
+                                    detail!.creatorName,
+                                  )
+                                : context.l10n.dynamicuiTopicCreator,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyMedium,
@@ -118,14 +125,14 @@ class DynamicTopicScreen extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: '刷新话题',
+                  tooltip: context.l10n.dynamicuiTopicRefresh,
                   onPressed: state.loading || state.actionBusy
                       ? null
                       : controller.refresh,
                   icon: const Icon(Icons.refresh),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: '话题操作',
+                  tooltip: context.l10n.dynamicuiTopicActions,
                   onSelected: (value) async {
                     if (value == 'report') {
                       await report();
@@ -143,7 +150,11 @@ class DynamicTopicScreen extends ConsumerWidget {
                           !state.loading &&
                           !state.actionBusy &&
                           !state.favoriteUncertain,
-                      child: Text(detail?.isFavorite == true ? '取消收藏' : '收藏'),
+                      child: Text(
+                        detail?.isFavorite == true
+                            ? context.l10n.dynamicuiTopicUnfavorite
+                            : context.l10n.dynamicuiTopicFavorite,
+                      ),
                     ),
                     PopupMenuItem(
                       value: 'report',
@@ -151,7 +162,11 @@ class DynamicTopicScreen extends ConsumerWidget {
                           !state.actionBusy &&
                           !state.reportUncertain &&
                           !state.reported,
-                      child: Text(state.reported ? '已举报' : '举报'),
+                      child: Text(
+                        state.reported
+                            ? context.l10n.dynamicuiReported
+                            : context.l10n.dynamicuiReport,
+                      ),
                     ),
                   ],
                 ),
@@ -188,7 +203,7 @@ class DynamicTopicScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                detail?.name ?? '话题',
+                                detail?.name ?? context.l10n.dynamicuiTopic,
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -200,7 +215,10 @@ class DynamicTopicScreen extends ConsumerWidget {
                                 ],
                                 const SizedBox(height: 12),
                                 Text(
-                                  '${compactCount(detail.viewCount)}浏览 · ${compactCount(detail.discussCount)}讨论',
+                                  context.l10n.dynamicuiTopicStats(
+                                    compactCount(detail.viewCount),
+                                    compactCount(detail.discussCount),
+                                  ),
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ],
@@ -231,7 +249,7 @@ class DynamicTopicScreen extends ConsumerWidget {
                             topic: detail == null
                                 ? null
                                 : DynamicComposeTopic(id, detail.name),
-                            label: '参与话题',
+                            label: context.l10n.dynamicuiTopicJoin,
                             enabled: detail != null,
                             onLogin: onLogin,
                             onPublished: controller.refresh,
@@ -268,13 +286,15 @@ class DynamicTopicScreen extends ConsumerWidget {
                       child: StateView.error(
                         message: state.error is AppFailure
                             ? (state.error! as AppFailure).message
-                            : '话题加载失败，请重试',
+                            : context.l10n.dynamicuiTopicLoadFailed,
                         onAction: controller.retry,
                       ),
                     )
                   else if (state.posts.isEmpty && state.foldDescription.isEmpty)
-                    const SliverToBoxAdapter(
-                      child: StateView.empty(message: '话题下暂时没有动态'),
+                    SliverToBoxAdapter(
+                      child: StateView.empty(
+                        message: context.l10n.dynamicuiTopicNoPosts,
+                      ),
                     ),
                   if (state.foldDescription.isNotEmpty)
                     SliverToBoxAdapter(
@@ -284,7 +304,7 @@ class DynamicTopicScreen extends ConsumerWidget {
                           child: Column(
                             children: [
                               if (state.foldError != null)
-                                const Text('折叠内容加载失败，请重试'),
+                                Text(context.l10n.dynamicuiTopicFoldedFailed),
                               OutlinedButton.icon(
                                 onPressed: state.foldLoading || state.loading
                                     ? null
@@ -309,7 +329,7 @@ class DynamicTopicScreen extends ConsumerWidget {
                       child: Center(
                         child: TextButton(
                           onPressed: controller.loadMore,
-                          child: const Text('加载更多动态'),
+                          child: Text(context.l10n.dynamicuiTopicLoadMore),
                         ),
                       ),
                     ),
@@ -323,8 +343,8 @@ class DynamicTopicScreen extends ConsumerWidget {
                         child: Text(
                           state.posts.length >=
                                   DynamicTopicController.maximumPosts
-                              ? '已显示500条动态，可刷新查看'
-                              : '没有更多动态了',
+                              ? context.l10n.dynamicuiTopicLimitReached
+                              : context.l10n.dynamicuiTopicNoMore,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall,
                         ),
@@ -355,7 +375,18 @@ class _TopicReportDialog extends StatefulWidget {
 
 class _TopicReportDialogState extends State<_TopicReportDialog> {
   final _text = TextEditingController();
+  static const _reasons = ['话题引战', '违规话题', '色情', '广告', '其他问题'];
   String _reason = '话题引战';
+
+  static String _reasonLabel(AppLocalizations l10n, String reason) =>
+      switch (reason) {
+        '话题引战' => l10n.dynamicuiTopicReasonFlameWar,
+        '违规话题' => l10n.dynamicuiTopicReasonViolation,
+        '色情' => l10n.dynamicuiReasonPorn,
+        '广告' => l10n.dynamicuiReasonAds,
+        _ => l10n.dynamicuiReasonOther,
+      };
+
   bool _busy = false, _uncertain = false;
   String? _message;
   @override
@@ -368,7 +399,7 @@ class _TopicReportDialogState extends State<_TopicReportDialog> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_busy,
     child: AlertDialog(
-      title: const Text('举报话题'),
+      title: Text(context.l10n.dynamicuiTopicReportTitle),
       content: SingleChildScrollView(
         child: SizedBox(
           width: 420,
@@ -378,10 +409,15 @@ class _TopicReportDialogState extends State<_TopicReportDialog> {
               DropdownButtonFormField<String>(
                 initialValue: _reason,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: '举报理由'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.dynamicuiReportReason,
+                ),
                 items: [
-                  for (final label in ['话题引战', '违规话题', '色情', '广告', '其他问题'])
-                    DropdownMenuItem(value: label, child: Text(label)),
+                  for (final label in _reasons)
+                    DropdownMenuItem(
+                      value: label,
+                      child: Text(_reasonLabel(context.l10n, label)),
+                    ),
                 ],
                 onChanged: _busy
                     ? null
@@ -395,7 +431,9 @@ class _TopicReportDialogState extends State<_TopicReportDialog> {
                 maxLength: 500,
                 minLines: 2,
                 maxLines: 4,
-                decoration: const InputDecoration(labelText: '补充说明（可选）'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.dynamicuiReportDetailOptional,
+                ),
               ),
               if (_message != null)
                 Text(
@@ -409,7 +447,7 @@ class _TopicReportDialogState extends State<_TopicReportDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(context.l10n.actionCancel),
         ),
         FilledButton(
           onPressed: _busy || _uncertain
@@ -425,14 +463,20 @@ class _TopicReportDialogState extends State<_TopicReportDialog> {
                     Navigator.pop(context, true);
                     return;
                   }
-                  final message = widget.message() ?? '提交失败，请检查登录状态后重试';
+                  final message =
+                      widget.message() ??
+                      context.l10n.dynamicuiTopicSubmitFailed;
                   setState(() {
                     _busy = false;
                     _message = message;
                     _uncertain = widget.uncertain();
                   });
                 },
-          child: Text(_busy ? '提交中…' : '提交举报'),
+          child: Text(
+            _busy
+                ? context.l10n.dynamicuiSubmitting
+                : context.l10n.dynamicuiSubmitReport,
+          ),
         ),
       ],
     ),

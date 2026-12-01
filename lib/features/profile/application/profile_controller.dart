@@ -5,6 +5,7 @@ import '../../../domain/favorite_content_filter.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../video/application/watch_later_queue_registry.dart';
 import '../../video/domain/watch_later_queue.dart';
@@ -294,8 +295,11 @@ class ProfileController extends Notifier<ProfileState> {
     final folderFilter = state.folderFilter;
     final order = folderId == null ? state.order : folderFilter.order.name;
     final keyword = folderId == null ? '' : folderFilter.keyword;
-    final name = state.profile?.name ?? 'UP主';
-    final title = folderId == null ? null : state.folderTitle ?? '收藏夹';
+    final name =
+        state.profile?.name ?? CurrentL10n.value.profileUploaderFallback;
+    final title = folderId == null
+        ? null
+        : state.folderTitle ?? CurrentL10n.value.profileFolderFallback;
     _queueRead.cancel();
     final read = _queueRead = RequestCancellation();
     bool current() =>
@@ -321,7 +325,10 @@ class ProfileController extends Notifier<ProfileState> {
             const Duration(seconds: 30),
             onTimeout: () {
               read.cancel();
-              throw const AppFailure(AppFailureKind.timeout, '播放列表加载超时，请重试');
+              throw AppFailure(
+                AppFailureKind.timeout,
+                CurrentL10n.value.profileQueueTimeout,
+              );
             },
           );
       if (!current() || read.isCancelled) return null;
@@ -329,14 +336,19 @@ class ProfileController extends Notifier<ProfileState> {
       if (items.isEmpty) {
         throw AppFailure(
           AppFailureKind.notFound,
-          folderId == null ? '暂无可播放的公开投稿' : '当前收藏页暂无可播放的视频',
+          folderId == null
+              ? CurrentL10n.value.profileNoPlayableUploads
+              : CurrentL10n.value.profileNoPlayableInFolder,
         );
       }
       final selected = initial == null
           ? 0
           : items.indexWhere((item) => item.video.id == initial);
       if (selected < 0) {
-        throw const AppFailure(AppFailureKind.notFound, '该视频已不在当前收藏页，请刷新后重试');
+        throw AppFailure(
+          AppFailureKind.notFound,
+          CurrentL10n.value.profileVideoNotInFolder,
+        );
       }
       final start = items.length > WatchLaterQueue.maximumInitialItems
           ? (selected - 49).clamp(
@@ -379,7 +391,10 @@ class ProfileController extends Notifier<ProfileState> {
       }
     } catch (_) {
       if (current()) {
-        state = state.copy(queueLoading: false, queueMessage: '播放列表暂时无法加载，请重试');
+        state = state.copy(
+          queueLoading: false,
+          queueMessage: CurrentL10n.value.profileQueueLoadFailed,
+        );
       }
     } finally {
       read.cancel();
@@ -419,7 +434,7 @@ class ProfileController extends Notifier<ProfileState> {
       if (_current(generation, scope, epoch) && version == _profileGeneration) {
         state = state.copy(
           profileLoading: false,
-          profileMessage: '用户资料暂时无法加载，请重试',
+          profileMessage: CurrentL10n.value.profileLoadFailed,
         );
       }
     }
@@ -481,7 +496,7 @@ class ProfileController extends Notifier<ProfileState> {
       if (current()) {
         state = state.copy(
           followGroupsLoading: false,
-          followGroupsMessage: '关注分组暂时无法加载，请重试',
+          followGroupsMessage: CurrentL10n.value.profileFollowGroupsLoadFailed,
         );
       }
     }
@@ -670,7 +685,10 @@ class ProfileController extends Notifier<ProfileState> {
           case FollowGroupEdit.create:
             final group = created;
             if (group == null || !group.isEditable) {
-              throw const AppFailure(AppFailureKind.protocol, '新建分组未返回有效身份');
+              throw AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.profileGroupCreateInvalid,
+              );
             }
             _confirmFollowGroup(group.id, group);
           case FollowGroupEdit.rename:
@@ -759,7 +777,7 @@ class ProfileController extends Notifier<ProfileState> {
           followingMessage: error.kind == AppFailureKind.cancelled
               ? null
               : uncertain
-              ? '操作结果未确认，请刷新后再操作'
+              ? CurrentL10n.value.profileActionUnconfirmed
               : error.message,
         );
       }
@@ -767,7 +785,7 @@ class ProfileController extends Notifier<ProfileState> {
       if (current()) {
         state = state.copy(
           followingUncertain: true,
-          followingMessage: '操作结果未确认，请刷新后再操作',
+          followingMessage: CurrentL10n.value.profileActionUnconfirmed,
         );
       }
     } finally {
@@ -803,7 +821,9 @@ class ProfileController extends Notifier<ProfileState> {
     state = state.copy(
       followingUncertain: !reconciled,
       clearFollowingMessage: reconciled,
-      followingMessage: reconciled ? null : '刷新关注管理状态后再操作',
+      followingMessage: reconciled
+          ? null
+          : CurrentL10n.value.profileRefreshFollowingFirst,
     );
   }
 
@@ -913,7 +933,9 @@ class ProfileController extends Notifier<ProfileState> {
       }
     } catch (_) {
       if (_current(generation, scope, epoch) && version == _detailsGeneration) {
-        state = state.copy(detailsMessage: '扩展资料暂时无法加载');
+        state = state.copy(
+          detailsMessage: CurrentL10n.value.profileDetailsLoadFailed,
+        );
       }
     }
   }
@@ -946,7 +968,9 @@ class ProfileController extends Notifier<ProfileState> {
     } catch (_) {
       if (_current(generation, scope, epoch) &&
           version == _liveRoomGeneration) {
-        state = state.copy(liveRoomMessage: '直播间信息暂时无法加载，请重试');
+        state = state.copy(
+          liveRoomMessage: CurrentL10n.value.profileLiveRoomLoadFailed,
+        );
       }
     }
   }
@@ -1080,7 +1104,9 @@ class ProfileController extends Notifier<ProfileState> {
           hasMore: hasMore,
           // Automatic viewport filling must stop on repeated/filtered pages.
           // Keep the server cursor so an explicit retry can continue.
-          message: hasMore && emptyPages >= 3 ? '连续多页没有新内容，可重试继续加载' : null,
+          message: hasMore && emptyPages >= 3
+              ? CurrentL10n.value.profileNoNewContent
+              : null,
         ),
       );
     } on AppFailure catch (error) {
@@ -1111,7 +1137,7 @@ class ProfileController extends Notifier<ProfileState> {
             pagesWithoutNewItems: previousEmptyPages,
             cursor: base.cursor,
             hasMore: base.hasMore,
-            message: '内容暂时无法加载，请重试',
+            message: CurrentL10n.value.profileContentLoadFailed,
           ),
         );
       }

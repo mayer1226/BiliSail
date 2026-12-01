@@ -5,6 +5,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../video/domain/video_actions_repository.dart';
 import '../domain/home_repository.dart';
 import 'home_repository_provider.dart';
+import '../../../l10n/current_l10n.dart';
 
 final watchLaterRemovalProvider =
     NotifierProvider.family<
@@ -57,7 +58,10 @@ final class WatchLaterRemovalController
   }) async {
     if (entry.kind != HomeEntryKind.video ||
         !RegExp(r'^[1-9]\d*$').hasMatch(entry.aid ?? '')) {
-      throw const AppFailure(AppFailureKind.protocol, '稍后再看条目缺少视频标识，请刷新');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseWatchLaterMissingId,
+      );
     }
     if (!ref.mounted ||
         _writes.containsKey(entry.id) ||
@@ -67,10 +71,16 @@ final class WatchLaterRemovalController
     final repository = ref.read(homeRepositoryProvider);
     if (repository.accountScope != scope) return false;
     if (repository is! HomeWatchLaterRepository) {
-      throw const AppFailure(AppFailureKind.protocol, '当前无法删除稍后再看');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseWatchLaterRemoveUnavailable,
+      );
     }
     if (_writes.length >= 8 || _removed.length >= 500) {
-      throw const AppFailure(AppFailureKind.protocol, '本次浏览的删除操作已达上限');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseRemoveLimit,
+      );
     }
     final token = RequestCancellation();
     cancellation?.onCancel(token.cancel);

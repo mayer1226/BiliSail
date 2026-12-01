@@ -4,6 +4,7 @@ import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/message_center_repository.dart';
 import '../domain/message_repository.dart';
 
@@ -26,7 +27,10 @@ final class ApiMessageCenterRepository implements MessageCenterRepository {
     RequestCancellation cancellation,
   ) {
     if (!accountScope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '登录后管理消息');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.inboxErrLoginToManage,
+      );
     }
     return requests.run(action, cancellation: cancellation);
   }
@@ -34,7 +38,10 @@ final class ApiMessageCenterRepository implements MessageCenterRepository {
   String _mid(InboxEntry entry) {
     final mid = entry.userId;
     if (!entry.canSend || mid == null || !mid.isValid) {
-      throw const AppFailure(AppFailureKind.permission, '此会话暂不支持聊天设置');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.inboxErrChatSettingsUnsupported,
+      );
     }
     return mid.value;
   }

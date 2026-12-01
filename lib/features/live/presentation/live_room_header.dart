@@ -5,9 +5,11 @@ import '../../../core/presentation/motion_preferences.dart';
 import '../../../domain/user.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../../shared/ui/playback_disclosure.dart';
+import '../../../shared/ui/video_card.dart' show compactCount;
 import '../../../shared/ui/workspace_link.dart';
 import '../application/live_controller.dart';
 import '../domain/live_room.dart';
+import '../../../l10n/l10n.dart';
 
 class LiveRoomHeader extends StatefulWidget {
   const LiveRoomHeader({
@@ -50,10 +52,12 @@ class _LiveRoomHeaderState extends State<LiveRoomHeader> {
         final value = ref.watch(provider.select((s) => s.viewerCountText));
         return Text(
           value == null
-              ? (compact ? '在看人数未知' : '在看人数暂无数据')
+              ? (compact
+                    ? context.l10n.browseViewersUnknown
+                    : context.l10n.browseViewersNoData)
               : compact
-              ? '$value 人在看'
-              : '当前$value人在看',
+              ? context.l10n.browseViewersWatching(value)
+              : context.l10n.browseViewersWatchingNow(value),
           key: const ValueKey('live-viewer-count'),
           maxLines: compact ? 1 : null,
           overflow: compact ? TextOverflow.ellipsis : null,
@@ -67,7 +71,9 @@ class _LiveRoomHeaderState extends State<LiveRoomHeader> {
       builder: (context, ref, _) {
         final value = ref.watch(provider.select((s) => s.watchedCountText));
         return Text(
-          value == null ? '看过人数暂无数据' : '$value人看过',
+          value == null
+              ? context.l10n.browseWatchedNoData
+              : context.l10n.browseWatchedCount(value),
           key: const ValueKey('live-watched-count'),
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,
@@ -77,7 +83,9 @@ class _LiveRoomHeaderState extends State<LiveRoomHeader> {
     );
     final below = widget.belowPlayer;
     final status = Text(
-      room.isLive ? '● 直播中' : '● 未开播',
+      room.isLive
+          ? context.l10n.browseLiveNowDot
+          : context.l10n.browseNotLiveDot,
       style: theme.textTheme.bodySmall?.copyWith(
         color: room.isLive ? colors.primary : colors.onSurfaceVariant,
       ),
@@ -99,10 +107,11 @@ class _LiveRoomHeaderState extends State<LiveRoomHeader> {
           runSpacing: 4,
           children: [
             if (!compact && !below) status,
-            Text('房间号 ${room.id.value}'),
-            if (room.areaName.isNotEmpty) Text('分区 ${room.areaName}'),
+            Text(context.l10n.browseRoomId(room.id.value)),
+            if (room.areaName.isNotEmpty)
+              Text(context.l10n.browseAreaName(room.areaName)),
             if (room.popularity case final count?)
-              Text('人气 ${_formatPopularity(count)}'),
+              Text(context.l10n.browsePopularity(_formatPopularity(count))),
           ],
         ),
       ),
@@ -181,7 +190,9 @@ class _LiveRoomHeaderState extends State<LiveRoomHeader> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Semantics(
-                          label: room.isLive ? '直播中' : '未开播',
+                          label: room.isLive
+                              ? context.l10n.browseLiveNow
+                              : context.l10n.browseNotLive,
                           child: Icon(
                             Icons.circle,
                             size: 6,
@@ -199,7 +210,9 @@ class _LiveRoomHeaderState extends State<LiveRoomHeader> {
                     style: IconButton.styleFrom(
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    tooltip: _expanded ? '收起房间详情' : '展开房间详情',
+                    tooltip: _expanded
+                        ? context.l10n.browseCollapseRoomDetails
+                        : context.l10n.browseExpandRoomDetails,
                     onPressed: () => setState(() => _expanded = !_expanded),
                     constraints: const BoxConstraints.tightFor(
                       width: 36,
@@ -243,6 +256,6 @@ class _LiveRoomHeaderState extends State<LiveRoomHeader> {
 
   String _formatPopularity(int count) {
     if (count < 10000) return count.toString();
-    return '${(count / 10000).toStringAsFixed(1)}万';
+    return count < 10000 ? count.toString() : compactCount(count);
   }
 }

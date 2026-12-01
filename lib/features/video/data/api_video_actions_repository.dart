@@ -3,6 +3,7 @@ import 'package:bili_api/bili_api.dart';
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/domain/app_session_credentials.dart';
 import '../domain/video_actions_repository.dart';
 
@@ -119,7 +120,10 @@ final class ApiVideoActionsRepository implements VideoActionsRepository {
       if (c.isCancelled ||
           requests.sessionEpoch != epoch ||
           accountScope != scope) {
-        throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.videoRequestCancelled,
+        );
       }
     }
 
@@ -145,7 +149,10 @@ final class ApiVideoActionsRepository implements VideoActionsRepository {
       final proof = await solveCaptcha(captcha.gt, captcha.challenge, c);
       checkCurrent();
       if (proof == null) {
-        throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.videoRequestCancelled,
+        );
       }
       final verified = await requests.run(
         (ctx) => client.validateCoinCaptcha(

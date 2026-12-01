@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import 'video_card_menu_sheet.dart';
 
 /// Compact overflow action for a card.
@@ -54,15 +55,15 @@ class CardMenuButton extends StatelessWidget {
               icon: busy
                   ? SizedBox.square(
                       dimension: iconSize * .8,
-                      child: const CircularProgressIndicator(
+                      child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        semanticsLabel: '操作中',
+                        semanticsLabel: context.l10n.sharedActionInProgress,
                       ),
                     )
                   : Icon(
                       Icons.more_vert,
                       size: iconSize,
-                      semanticLabel: '更多操作',
+                      semanticLabel: context.l10n.sharedMoreActions,
                     ),
               iconSize: iconSize,
               style: IconButton.styleFrom(

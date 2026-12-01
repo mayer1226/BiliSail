@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/comments/application/comment_image_saver.dart';
 import '../../features/comments/application/comments_controller.dart';
 import '../../features/comments/domain/comments_repository.dart';
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 import 'app_notice.dart';
 import 'comment_rich_content.dart';
@@ -34,7 +35,10 @@ Future<void> showCommentMoreMenu({
       isCurrent() &&
       controller.isCurrentAccount(state.accountScope, state.sessionEpoch);
   final writable = !state.busy && !state.loading && !state.replyLoading;
-  final pinLabel = comment.isUpPinned ? '取消置顶' : '置顶';
+  final l10n = context.l10n;
+  final pinLabel = comment.isUpPinned
+      ? l10n.sharedCommentUnpin
+      : l10n.sharedCommentPin;
   PopupMenuItem<_Action> item(
     _Action value,
     IconData icon,
@@ -67,20 +71,20 @@ Future<void> showCommentMoreMenu({
       item(
         _Action.copy,
         Icons.copy_all_outlined,
-        '复制全部',
+        l10n.sharedCommentCopyAll,
         enabled: comment.message.isNotEmpty,
       ),
       item(
         _Action.save,
         Icons.save_alt,
-        '保存评论',
+        l10n.sharedCommentSave,
         enabled: ref.read(commentImageSaverProvider) != null,
       ),
       if (state.signedIn)
         item(
           _Action.report,
           Icons.flag_outlined,
-          '举报',
+          l10n.sharedCommentReport,
           enabled: writable && !state.uncertain.contains('report:$id'),
         ),
       if (state.isUpper && target.rootId == null)
@@ -91,7 +95,12 @@ Future<void> showCommentMoreMenu({
           enabled: writable,
         ),
       if (state.canDelete(comment))
-        item(_Action.delete, Icons.delete_outline, '删除', enabled: writable),
+        item(
+          _Action.delete,
+          Icons.delete_outline,
+          l10n.sharedCommentDelete,
+          enabled: writable,
+        ),
     ],
   );
   if (!context.mounted || selected == null || !current()) return;
@@ -105,11 +114,11 @@ Future<void> showCommentMoreMenu({
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog),
-              child: const Text('取消'),
+              child: Text(l10n.actionCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('确定'),
+              child: Text(l10n.sharedConfirm),
             ),
           ],
         ),
@@ -121,9 +130,9 @@ Future<void> showCommentMoreMenu({
     case _Action.copy:
       try {
         await Clipboard.setData(ClipboardData(text: comment.message));
-        notice = '已复制评论';
+        notice = l10n.sharedCommentCopied;
       } on PlatformException {
-        notice = '复制失败，请重试';
+        notice = l10n.sharedCommentCopyFailed;
       }
     case _Action.save:
       await showAppDialog<void>(
@@ -142,25 +151,30 @@ Future<void> showCommentMoreMenu({
         report.reason,
         report.description,
       );
-      notice = '举报已提交';
+      notice = l10n.sharedCommentReportSubmitted;
     case _Action.pin:
       if (!comment.isUpPinned &&
-          !await confirm('置顶评论', '置顶这条评论？已有的 UP 主置顶将被替换。')) {
+          !await confirm(
+            l10n.sharedCommentPinTitle,
+            l10n.sharedCommentPinConfirm,
+          )) {
         return;
       }
       if (!current()) return;
       success = await controller.setPinned(id, !comment.isUpPinned);
-      notice = '已$pinLabel';
+      notice = comment.isUpPinned
+          ? l10n.sharedCommentUnpinned
+          : l10n.sharedCommentPinned;
     case _Action.delete:
       if (!await confirm(
-        '删除评论',
-        '确定删除 @${comment.author} 的这条评论？\n\n${comment.message}',
+        l10n.sharedCommentDeleteTitle,
+        l10n.sharedCommentDeleteConfirm(comment.author, comment.message),
       )) {
         return;
       }
       if (!current()) return;
       success = await controller.deleteComment(id);
-      notice = '评论已删除';
+      notice = l10n.sharedCommentDeleted;
   }
   if (!context.mounted || !current()) return;
   if (success) {
@@ -177,25 +191,25 @@ class _ReportDialog extends StatefulWidget {
 }
 
 class _ReportDialogState extends State<_ReportDialog> {
-  static const reasons = {
-    1: '垃圾广告',
-    3: '刷屏',
-    4: '引战',
-    7: '人身攻击',
-    15: '侵犯隐私',
-    9: '违法违规',
-    2: '色情',
-    10: '低俗',
-    12: '赌博诈骗',
-    23: '违法信息外链',
-    19: '涉政谣言',
-    20: '涉社会事件谣言',
-    22: '虚假不实信息',
-    5: '剧透',
-    8: '视频不相关',
-    18: '违规抽奖',
-    17: '青少年不良信息',
-    0: '其他',
+  static Map<int, String> _reasons(AppLocalizations l10n) => {
+    1: l10n.sharedReportReasonSpam,
+    3: l10n.sharedReportReasonFlooding,
+    4: l10n.sharedReportReasonProvoking,
+    7: l10n.sharedReportReasonPersonalAttack,
+    15: l10n.sharedReportReasonPrivacy,
+    9: l10n.sharedReportReasonIllegal,
+    2: l10n.sharedReportReasonPornography,
+    10: l10n.sharedReportReasonVulgar,
+    12: l10n.sharedReportReasonGamblingFraud,
+    23: l10n.sharedReportReasonIllegalLinks,
+    19: l10n.sharedReportReasonPoliticalRumor,
+    20: l10n.sharedReportReasonSocialRumor,
+    22: l10n.sharedReportReasonFalseInfo,
+    5: l10n.sharedReportReasonSpoiler,
+    8: l10n.sharedReportReasonIrrelevant,
+    18: l10n.sharedReportReasonRaffle,
+    17: l10n.sharedReportReasonMinors,
+    0: l10n.sharedReportReasonOther,
   };
   int? _reason;
   String _description = '';
@@ -204,7 +218,7 @@ class _ReportDialogState extends State<_ReportDialog> {
     final reason = _reason;
     final required = reason == 0 || reason == 22;
     return AlertDialog(
-      title: const Text('举报评论'),
+      title: Text(context.l10n.sharedCommentReportTitle),
       scrollable: true,
       content: SizedBox(
         width: 360,
@@ -213,9 +227,11 @@ class _ReportDialogState extends State<_ReportDialog> {
           children: [
             DropdownButtonFormField<int>(
               isExpanded: true,
-              decoration: const InputDecoration(labelText: '举报理由'),
+              decoration: InputDecoration(
+                labelText: context.l10n.sharedReportReasonLabel,
+              ),
               items: [
-                for (final entry in reasons.entries)
+                for (final entry in _reasons(context.l10n).entries)
                   DropdownMenuItem(value: entry.key, child: Text(entry.value)),
               ],
               onChanged: (v) => setState(() => _reason = v),
@@ -226,7 +242,9 @@ class _ReportDialogState extends State<_ReportDialog> {
               minLines: 2,
               maxLines: 4,
               decoration: InputDecoration(
-                labelText: required ? '补充说明（必填）' : '补充说明（选填）',
+                labelText: required
+                    ? context.l10n.sharedReportDescriptionRequired
+                    : context.l10n.sharedReportDescriptionOptional,
               ),
               onChanged: (text) => setState(() => _description = text.trim()),
             ),
@@ -236,7 +254,7 @@ class _ReportDialogState extends State<_ReportDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(context.l10n.actionCancel),
         ),
         FilledButton(
           onPressed: reason == null || required && _description.isEmpty
@@ -245,7 +263,7 @@ class _ReportDialogState extends State<_ReportDialog> {
                   reason: reason,
                   description: _description,
                 )),
-          child: const Text('提交举报'),
+          child: Text(context.l10n.sharedReportSubmit),
         ),
       ],
     );
@@ -272,11 +290,13 @@ class _SaveCommentDialogState extends ConsumerState<_SaveCommentDialog> {
       if (!mounted) return;
       final path = await saver(png);
       if (mounted && path != null) {
-        showAppNotice(context, '评论图片已保存至 $path');
+        showAppNotice(context, context.l10n.sharedCommentImageSaved(path));
         Navigator.pop(context);
       }
     } catch (_) {
-      if (mounted) showAppNotice(context, '无法保存评论图片，请稍后重试');
+      if (mounted) {
+        showAppNotice(context, context.l10n.sharedCommentImageSaveFailed);
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -286,7 +306,7 @@ class _SaveCommentDialogState extends ConsumerState<_SaveCommentDialog> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_saving,
     child: AlertDialog(
-      title: const Text('保存评论'),
+      title: Text(context.l10n.sharedCommentSave),
       scrollable: true,
       content: SizedBox(
         width: 440,
@@ -311,11 +331,13 @@ class _SaveCommentDialogState extends ConsumerState<_SaveCommentDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(context.l10n.actionCancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: Text(_saving ? '保存中…' : '保存图片'),
+          child: Text(
+            _saving ? context.l10n.sharedSaving : context.l10n.sharedSaveImage,
+          ),
         ),
       ],
     ),

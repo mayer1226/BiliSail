@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/paging_tab_strip.dart';
 import '../../../shared/ui/retained_tab_view.dart';
 
@@ -97,7 +98,9 @@ class _ProfileHeaderState extends State<ProfileHeader> {
         ?messageAction,
         if (liveRoom case final room? when room.id.isValid)
           Tooltip(
-            message: room.isLive ? '进入正在直播的直播间' : '进入直播间，当前未开播',
+            message: room.isLive
+                ? context.l10n.profileEnterLiveRoomLive
+                : context.l10n.profileEnterLiveRoomOffline,
             child: OutlinedButton.icon(
               key: const ValueKey('profile-live-room'),
               onPressed: onOpenLiveRoom,
@@ -105,7 +108,11 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                 room.isLive ? Icons.live_tv : Icons.live_tv_outlined,
                 size: 18,
               ),
-              label: Text(room.isLive ? '正在直播' : '直播间'),
+              label: Text(
+                room.isLive
+                    ? context.l10n.profileNowLive
+                    : context.l10n.profileLiveRoom,
+              ),
             ),
           ),
       ],
@@ -177,7 +184,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
             ),
             if (isSelf)
               Text(
-                '我的主页',
+                context.l10n.profileMyHome,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.primary,
                 ),
@@ -216,25 +223,25 @@ class _ProfileHeaderState extends State<ProfileHeader> {
         _ProfileStatistic(
           key: const ValueKey('profile-following-stat'),
           count: profile.followingCount,
-          label: '关注',
+          label: context.l10n.accountFollowing,
           onTap: () => onSelectSection(ProfileSection.following),
         ),
         _ProfileStatistic(
           key: const ValueKey('profile-followers-stat'),
           count: profile.followerCount,
-          label: '粉丝',
+          label: context.l10n.accountFollowers,
           onTap: () => onSelectSection(ProfileSection.followers),
         ),
         _ProfileStatistic(
           key: const ValueKey('profile-likes-stat'),
           count: profile.likeCount,
-          label: '获赞',
+          label: context.l10n.profileLikes,
         ),
         if (profile.videoCount case final count?)
           _ProfileStatistic(
             key: const ValueKey('profile-videos-stat'),
             count: count,
-            label: '投稿',
+            label: context.l10n.profileUploads,
             onTap: () => onSelectSection(ProfileSection.videos),
           ),
       ],
@@ -294,7 +301,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                       left: 20,
                       bottom: 0,
                       child: Tooltip(
-                        message: '查看头像',
+                        message: context.l10n.profileViewAvatar,
                         child: Material(
                           type: MaterialType.transparency,
                           shape: const CircleBorder(),
@@ -333,7 +340,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                                         right: 4,
                                         bottom: 4,
                                         child: Semantics(
-                                          label: '大会员',
+                                          label: context.l10n.profileVip,
                                           child: Icon(
                                             Icons.workspace_premium,
                                             size: 22,
@@ -355,7 +362,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                         top: 8,
                         child: IconButton(
                           key: const ValueKey('profile-back'),
-                          tooltip: '返回',
+                          tooltip: context.l10n.profileBack,
                           onPressed: widget.onBack,
                           icon: const Icon(Icons.arrow_back),
                         ),
@@ -368,13 +375,13 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                         children: [
                           IconButton(
                             key: const ValueKey('profile-details'),
-                            tooltip: '用户资料',
+                            tooltip: context.l10n.profileDetailsTitle,
                             onPressed: onShowDetails,
                             icon: const Icon(Icons.info_outline, size: 20),
                           ),
                           PopupMenuButton<String>(
                             key: const ValueKey('profile-more'),
-                            tooltip: '主页更多操作',
+                            tooltip: context.l10n.profileMoreActions,
                             onSelected: (value) => switch (value) {
                               'uid' => onCopyUid?.call(),
                               'link' => onCopyLink?.call(),
@@ -393,40 +400,42 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                                       !widget.blockBusy,
                                   child: Text(
                                     widget.blockBusy
-                                        ? '正在读取黑名单状态…'
+                                        ? context.l10n.profileBlockStateLoading
                                         : widget.blocked == true
-                                        ? '移出黑名单'
+                                        ? context
+                                              .l10n
+                                              .profileRemoveFromBlocklist
                                         : widget.blocked == false
-                                        ? '加入黑名单'
-                                        : '刷新黑名单状态',
+                                        ? context.l10n.profileAddToBlocklist
+                                        : context.l10n.profileRefreshBlockState,
                                   ),
                                 ),
                                 PopupMenuItem(
                                   value: 'report',
                                   enabled: widget.onReport != null,
-                                  child: const Text('举报'),
+                                  child: Text(context.l10n.profileReport),
                                 ),
                                 const PopupMenuDivider(),
                               ],
                               PopupMenuItem(
                                 value: 'uid',
                                 enabled: onCopyUid != null,
-                                child: const Text('复制 UID'),
+                                child: Text(context.l10n.profileCopyUid),
                               ),
                               PopupMenuItem(
                                 value: 'link',
                                 enabled: onCopyLink != null,
-                                child: const Text('复制主页链接'),
+                                child: Text(context.l10n.profileCopyLink),
                               ),
                               PopupMenuItem(
                                 value: 'web',
                                 enabled: onOpenWebsite != null,
-                                child: const Text('在浏览器打开'),
+                                child: Text(context.l10n.profileOpenInBrowser),
                               ),
                               PopupMenuItem(
                                 value: 'refresh',
                                 enabled: onRefresh != null,
-                                child: const Text('刷新主页'),
+                                child: Text(context.l10n.profileRefreshHome),
                               ),
                             ],
                             icon: const Icon(Icons.more_horiz),
@@ -522,7 +531,11 @@ class _ProfileBiography extends StatelessWidget {
               TextButton(
                 key: const ValueKey('profile-signature-toggle'),
                 onPressed: onToggle,
-                child: Text(expanded ? '收起简介' : '展开简介'),
+                child: Text(
+                  expanded
+                      ? context.l10n.profileCollapseBio
+                      : context.l10n.profileExpandBio,
+                ),
               ),
           ],
         );
@@ -545,7 +558,10 @@ class _ProfileStatistic extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Tooltip(
-      message: '$label：${count ?? '未知'}',
+      message: context.l10n.profileStatTooltip(
+        label,
+        '${count ?? context.l10n.profileUnknown}',
+      ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -613,7 +629,8 @@ class ProfileSectionNavigation extends StatelessWidget {
           indicatorHeight: 3,
           unselectedColor: theme.colorScheme.onSurfaceVariant,
           itemKey: (entry) => ValueKey('profile-tab-${entry.name}'),
-          labelBuilder: (context, entry) => Text(profileSectionLabel(entry)),
+          labelBuilder: (context, entry) =>
+              Text(profileSectionLabel(context.l10n, entry)),
           buttonStyle: TextButton.styleFrom(
             minimumSize: const Size(0, 44),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -627,16 +644,17 @@ class ProfileSectionNavigation extends StatelessWidget {
   }
 }
 
-String profileSectionLabel(ProfileSection section) => switch (section) {
-  ProfileSection.videos => '投稿',
-  ProfileSection.dynamics => '动态',
-  ProfileSection.folders => '收藏夹',
-  ProfileSection.collections => '合集',
-  ProfileSection.bangumi => '追番',
-  ProfileSection.cinema => '追剧',
-  ProfileSection.following => '关注',
-  ProfileSection.followers => '粉丝',
-};
+String profileSectionLabel(AppLocalizations l10n, ProfileSection section) =>
+    switch (section) {
+      ProfileSection.videos => l10n.profileUploads,
+      ProfileSection.dynamics => l10n.navDynamic,
+      ProfileSection.folders => l10n.profileFolderLabel,
+      ProfileSection.collections => l10n.profileCollectionLabel,
+      ProfileSection.bangumi => l10n.profileLibraryBangumi,
+      ProfileSection.cinema => l10n.profileLibraryDrama,
+      ProfileSection.following => l10n.accountFollowing,
+      ProfileSection.followers => l10n.accountFollowers,
+    };
 
 class ProfileVideoToolbar extends StatefulWidget {
   const ProfileVideoToolbar({
@@ -680,7 +698,7 @@ class _ProfileVideoToolbarState extends State<ProfileVideoToolbar> {
     final onPlayAll = widget.onPlayAll;
     final playAll = Semantics(
       liveRegion: playAllLoading,
-      value: playAllLoading ? '正在加载播放列表' : null,
+      value: playAllLoading ? context.l10n.profileLoadingQueue : null,
       child: TextButton.icon(
         key: const ValueKey('profile-play-all'),
         onPressed: playAllLoading ? null : onPlayAll,
@@ -690,7 +708,7 @@ class _ProfileVideoToolbarState extends State<ProfileVideoToolbar> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.playlist_play, size: 18),
-        label: const Text('播放全部'),
+        label: Text(context.l10n.profilePlayAll),
       ),
     );
     final sort = DecoratedBox(
@@ -707,10 +725,19 @@ class _ProfileVideoToolbarState extends State<ProfileVideoToolbar> {
           borderRadius: BorderRadius.circular(8),
           style: theme.textTheme.bodyMedium,
           icon: const Icon(Icons.expand_more, size: 18),
-          items: const [
-            DropdownMenuItem(value: 'pubdate', child: Text('最新发布')),
-            DropdownMenuItem(value: 'click', child: Text('最多播放')),
-            DropdownMenuItem(value: 'stow', child: Text('最多收藏')),
+          items: [
+            DropdownMenuItem(
+              value: 'pubdate',
+              child: Text(context.l10n.profileSortLatest),
+            ),
+            DropdownMenuItem(
+              value: 'click',
+              child: Text(context.l10n.profileSortMostPlayed),
+            ),
+            DropdownMenuItem(
+              value: 'stow',
+              child: Text(context.l10n.profileSortMostFavorited),
+            ),
           ],
           onChanged: (value) {
             if (value != null) onOrderChanged(value);
@@ -722,7 +749,7 @@ class _ProfileVideoToolbarState extends State<ProfileVideoToolbar> {
       key: const ValueKey('profile-video-search'),
       controller: keywordController,
       focusNode: _searchFocus,
-      hintText: '搜索投稿',
+      hintText: context.l10n.profileSearchUploads,
       onSearch: onSearch,
     );
     return LayoutBuilder(
@@ -743,7 +770,9 @@ class _ProfileVideoToolbarState extends State<ProfileVideoToolbar> {
                     children: [
                       IconButton(
                         key: const ValueKey('profile-search-toggle'),
-                        tooltip: _searchExpanded ? '收起搜索' : '展开搜索',
+                        tooltip: _searchExpanded
+                            ? context.l10n.profileCollapseSearch
+                            : context.l10n.profileExpandSearch,
                         isSelected: _searchExpanded,
                         onPressed: () {
                           setState(() => _searchExpanded = !_searchExpanded);

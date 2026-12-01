@@ -7,6 +7,7 @@ import '../../../domain/comment_target.dart';
 import '../../../domain/content_link.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/comments_repository.dart';
 import '../domain/comment_composer.dart';
@@ -282,7 +283,7 @@ class CommentsController extends Notifier<CommentsState> {
       ? e.kind == AppFailureKind.cancelled
             ? null
             : e.message
-      : '评论加载失败，请稍后重试';
+      : CurrentL10n.value.commentLoadFailed;
   Future<void> load({CommentSort? sort, bool refresh = false}) async {
     if (!ref.mounted || state.busy) return;
     final reset = refresh || sort != null;
@@ -353,7 +354,7 @@ class CommentsController extends Notifier<CommentsState> {
     if (state.busy) return;
     final repository = _repository;
     if (repository is! CommentLocationRepository) {
-      state = state.copy(message: '当前评论区不支持定位');
+      state = state.copy(message: CurrentL10n.value.commentLocateUnsupported);
       return;
     }
     _read.cancel();
@@ -487,7 +488,9 @@ class CommentsController extends Notifier<CommentsState> {
     if (state.emotesLoading || state.emotePackages.isNotEmpty) return;
     final r = _repository;
     if (r is! CommentEmotesRepository) {
-      state = state.copy(emotesMessage: '表情服务暂不可用');
+      state = state.copy(
+        emotesMessage: CurrentL10n.value.commentEmoteUnavailable,
+      );
       return;
     }
     final scope = r.accountScope,
@@ -507,7 +510,9 @@ class CommentsController extends Notifier<CommentsState> {
         state = state.copy(
           emotePackages: packages,
           emotesLoading: false,
-          emotesMessage: packages.isEmpty ? '暂无可用表情' : null,
+          emotesMessage: packages.isEmpty
+              ? CurrentL10n.value.commentNoEmotes
+              : null,
         );
       }
     } catch (e) {
@@ -550,7 +555,7 @@ class CommentsController extends Notifier<CommentsState> {
       state = state.copy(
         busy: false,
         message: e is CommentWriteUncertain
-            ? '结果暂时无法确认，请核对评论后再操作，未自动重试。'
+            ? CurrentL10n.value.commentResultUncertain
             : _error(e),
         uncertain:
             e is CommentWriteUncertain &&
@@ -711,7 +716,7 @@ class CommentsController extends Notifier<CommentsState> {
         (target == null ? null : target.rootId ?? target.id);
     final parentId = target?.id ?? rootId;
     if (images.isNotEmpty && rootId != null) {
-      state = state.copy(message: '图片仅支持主评论，请取消回复后发布');
+      state = state.copy(message: CurrentL10n.value.commentImageRootOnly);
       return false;
     }
     CommentEntry? sent;
@@ -721,7 +726,10 @@ class CommentsController extends Notifier<CommentsState> {
       final pictures = <CommentPicture>[];
       if (images.isNotEmpty) {
         if (r is! CommentComposerRepository) {
-          throw const AppFailure(AppFailureKind.protocol, '当前无法上传评论图片');
+          throw AppFailure(
+            AppFailureKind.protocol,
+            CurrentL10n.value.commentImageUploadUnavailable,
+          );
         }
         for (final image in images) {
           if (cancellation.isCancelled) return;
@@ -752,15 +760,20 @@ class CommentsController extends Notifier<CommentsState> {
     });
     final entry = sent;
     if (!ok || entry == null) return false;
-    final label = rootId == null ? '评论' : '回复';
+    final l10n = CurrentL10n.value;
+    final isComment = rootId == null;
     final serverMessage = entry.submissionMessage?.trim();
     final notice = entry.visibility == CommentVisibility.restricted
-        ? '$label已提交，暂未公开，请稍后查看'
+        ? (isComment
+              ? l10n.commentSubmittedRestricted
+              : l10n.commentReplySubmittedRestricted)
         : serverMessage != null && serverMessage.isNotEmpty
         ? serverMessage
         : entry.visibility == CommentVisibility.normal
-        ? '$label已发送'
-        : '$label已提交，请刷新确认显示状态';
+        ? (isComment ? l10n.commentSent : l10n.commentReplySent)
+        : (isComment
+              ? l10n.commentSubmittedRefresh
+              : l10n.commentReplySubmittedRefresh);
     if (rootId == null) {
       state = state.copy(
         items: _merge([entry], state.items),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/emoticon_picker_dialog.dart';
@@ -65,7 +66,9 @@ class _MessageComposerBarState extends ConsumerState<MessageComposerBar> {
       if (mounted && _current(account)) {
         showAppNotice(
           context,
-          error is AppFailure ? error.message : '无法读取图片，请重新选择',
+          error is AppFailure
+              ? error.message
+              : context.l10n.inboxComposerImageReadFailed,
         );
       }
     } finally {
@@ -87,7 +90,7 @@ class _MessageComposerBarState extends ConsumerState<MessageComposerBar> {
     final end = selection.isValid ? selection.end : value.text.length;
     final text = value.text.replaceRange(start, end, emote.text);
     if (text.runes.length > 1000) {
-      showAppNotice(context, '私信最多输入 1000 个字符');
+      showAppNotice(context, context.l10n.inboxComposerTooLong);
       return;
     }
     widget.text.value = TextEditingValue(
@@ -124,12 +127,12 @@ class _MessageComposerBarState extends ConsumerState<MessageComposerBar> {
             Row(
               children: [
                 IconButton(
-                  tooltip: '私信表情',
+                  tooltip: context.l10n.inboxEmotesTitle,
                   onPressed: busy ? null : _emotes,
                   icon: const Icon(Icons.sentiment_satisfied_alt_outlined),
                 ),
                 IconButton(
-                  tooltip: '选择私信图片',
+                  tooltip: context.l10n.inboxPickImageTooltip,
                   onPressed: busy ? null : _pickImage,
                   icon: const Icon(Icons.image_outlined),
                 ),
@@ -152,7 +155,7 @@ class _MessageComposerBarState extends ConsumerState<MessageComposerBar> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '图片将单独发送',
+                          context.l10n.inboxImageSendSeparately,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         Wrap(
@@ -162,11 +165,11 @@ class _MessageComposerBarState extends ConsumerState<MessageComposerBar> {
                               onPressed: busy
                                   ? null
                                   : () => widget.onImageChanged(null),
-                              child: const Text('移除图片'),
+                              child: Text(context.l10n.inboxImageRemove),
                             ),
                             FilledButton(
                               onPressed: busy ? null : _sendImage,
-                              child: const Text('发送图片'),
+                              child: Text(context.l10n.inboxImageSend),
                             ),
                           ],
                         ),
@@ -186,9 +189,9 @@ class _MessageComposerBarState extends ConsumerState<MessageComposerBar> {
                   maxLines: 4,
                   maxLength: 1000,
                   onChanged: widget.onChanged,
-                  decoration: const InputDecoration(
-                    hintText: '输入私信消息',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    hintText: context.l10n.inboxComposerHint,
+                    border: const OutlineInputBorder(),
                     counterText: '',
                   ),
                 ),
@@ -196,7 +199,11 @@ class _MessageComposerBarState extends ConsumerState<MessageComposerBar> {
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: busy ? null : widget.onSend,
-                child: Text(widget.busy ? '发送中' : '发送'),
+                child: Text(
+                  widget.busy
+                      ? context.l10n.inboxSending
+                      : context.l10n.inboxSend,
+                ),
               ),
             ],
           ),
@@ -248,10 +255,10 @@ class _ImageDraftState extends State<_ImageDraft> {
       width: 84,
       height: 76,
       fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => const SizedBox(
+      errorBuilder: (_, _, _) => SizedBox(
         width: 84,
         height: 76,
-        child: Center(child: Text('无法预览')),
+        child: Center(child: Text(context.l10n.inboxImageNoPreview)),
       ),
     ),
   );
@@ -272,10 +279,10 @@ class _MessageEmoteDialog extends ConsumerWidget {
       ),
     );
     return EmoticonPickerDialog(
-      title: '私信表情',
+      title: context.l10n.inboxEmotesTitle,
       loading: state.$2,
       message: state.$3,
-      emptyMessage: '暂无可用私信表情',
+      emptyMessage: context.l10n.inboxEmotesDialogEmpty,
       onRetry: ref.read(messagesControllerProvider.notifier).loadEmotes,
       packageNames: [for (final package in state.$1) package.name],
       packageBuilder: (context, packageIndex) {

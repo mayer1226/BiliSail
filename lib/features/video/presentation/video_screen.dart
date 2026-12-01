@@ -1,5 +1,7 @@
 import '../../../core/presentation/motion_preferences.dart';
 
+import '../../translation/presentation/translated_text_builder.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -23,6 +25,7 @@ import '../../../shared/ui/playback_split_layout.dart';
 import '../../../shared/ui/responsive_layout_scope.dart';
 import '../../../shared/ui/width_layout_builder.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../domain/playback_mode.dart';
 import '../../../shared/ui/state_view.dart';
 import '../../../shared/ui/playback_page_layout.dart';
@@ -279,17 +282,19 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
     final video = loaded ?? (transitioning ? _lastVideo : null);
     if (video == null) {
       return detail.when(
-        loading: () => const StateView.loading(message: '正在加载视频详情…'),
+        loading: () =>
+            StateView.loading(message: context.l10n.videoDetailLoading),
         error: (error, _) => StateView.error(
-          message: _failure(error, '视频详情加载失败'),
+          message: _failure(error, context.l10n.videoDetailLoadFailed),
           onAction: () => ref.invalidate(videoDetailProvider(widget.id)),
         ),
-        data: (_) => const StateView.empty(message: '视频详情不可用'),
+        data: (_) =>
+            StateView.empty(message: context.l10n.videoDetailUnavailable),
       );
     }
     if (video.parts.isEmpty) {
-      return const StateView.empty(
-        message: '这个视频没有可播放的分 P',
+      return StateView.empty(
+        message: context.l10n.videoNoPlayableParts,
         icon: Icons.videocam_off_outlined,
       );
     }
@@ -466,13 +471,15 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
                         labels: [
                           Text(
                             PlaybackSplitLayout.infoBelowOf(context)
-                                ? (hasCollection ? '选集与推荐' : '相关推荐')
-                                : '简介',
+                                ? (hasCollection
+                                      ? context.l10n.videoCollectionAndRelated
+                                      : context.l10n.videoRelated)
+                                : context.l10n.videoSynopsis,
                           ),
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text('评论'),
+                              Text(context.l10n.commentTitle),
                               const SizedBox(width: 4),
                               Text(
                                 compactCount(video.replyCount),
@@ -664,8 +671,8 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
                                       info: info,
                                       toggleInfo: toggleInfo,
                                       toggleTooltip: visible
-                                          ? '收起视频信息'
-                                          : '展开视频信息',
+                                          ? context.l10n.videoCollapseInfo
+                                          : context.l10n.videoExpandInfo,
                                     );
                                   },
                                 ),
@@ -678,10 +685,10 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
           },
         ),
         if (transitioning)
-          const Positioned.fill(
+          Positioned.fill(
             child: ColoredBox(
-              color: Color(0xB8000000),
-              child: StateView.loading(message: '正在加载下一个视频…'),
+              color: const Color(0xB8000000),
+              child: StateView.loading(message: context.l10n.videoLoadingNext),
             ),
           ),
       ],
@@ -747,12 +754,17 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
             children: [
               Expanded(
                 child: SelectionArea(
-                  child: Text(
-                    video.summary.title,
-                    maxLines: below && !expanded ? 2 : null,
-                    overflow: below && !expanded ? TextOverflow.ellipsis : null,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(height: 22 / 16),
+                  child: TranslatedTextBuilder(
+                    text: video.summary.title,
+                    builder: (context, title) => Text(
+                      title,
+                      maxLines: below && !expanded ? 2 : null,
+                      overflow: below && !expanded
+                          ? TextOverflow.ellipsis
+                          : null,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(height: 22 / 16),
+                    ),
                   ),
                 ),
               ),
@@ -770,7 +782,11 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(expanded ? '收起' : '展开'),
+                    Text(
+                      expanded
+                          ? context.l10n.videoCollapse
+                          : context.l10n.videoExpand,
+                    ),
                     AnimatedRotation(
                       turns: expanded ? .5 : 0,
                       duration: shouldReduceMotion(context)
@@ -792,7 +808,7 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
               if (video.isInteractive)
                 _Meta(
                   icon: Icons.alt_route_rounded,
-                  label: '互动视频',
+                  label: context.l10n.videoInteractive,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               _Meta(
@@ -850,7 +866,7 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
                   SelectionArea(
                     child: Text(
                       video.description.isEmpty
-                          ? 'UP 主还没有填写简介'
+                          ? context.l10n.videoNoDescription
                           : video.description,
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(height: _descriptionLineHeight),
@@ -989,7 +1005,10 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
       if (mounted &&
           session.sourceGeneration == generation &&
           session.sourceMatchesAccount) {
-        showAppNotice(context, _failure(error, '相关视频加载失败，已停止连续播放'));
+        showAppNotice(
+          context,
+          _failure(error, context.l10n.videoRelatedLoadStopped),
+        );
       }
       return;
     } finally {
@@ -1206,16 +1225,16 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('关闭播放列表？'),
-        content: const Text('关闭后，当前视频将按普通视频播放。'),
+        title: Text(context.l10n.videoClosePlaylistTitle),
+        content: Text(context.l10n.videoClosePlaylistMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('关闭'),
+            child: Text(context.l10n.accountClose),
           ),
         ],
       ),
@@ -1371,12 +1390,12 @@ final class _VideoScreenState extends ConsumerState<VideoScreen> {
             ),
           );
       if (removed && mounted && current()) {
-        showAppNotice(context, '已从稍后再看删除');
+        showAppNotice(context, context.l10n.videoRemovedFromWatchLater);
       }
     } on UnknownWriteOutcome {
       uncertain = true;
       if (mounted && current()) {
-        showAppNotice(context, '删除结果暂时无法确认，请刷新稍后再看列表核对');
+        showAppNotice(context, context.l10n.videoRemoveUncertain);
       }
     } on AppFailure catch (failure) {
       if (mounted && current() && failure.kind != AppFailureKind.cancelled) {
@@ -1483,16 +1502,20 @@ final class _RelatedVideosSliverState
   Widget build(BuildContext context) => ref
       .watch(filteredRelatedVideosProvider(widget.id))
       .when(
-        loading: () => _state(const StateView.loading(message: '正在加载相关推荐…')),
+        loading: () => _state(
+          StateView.loading(message: context.l10n.videoRelatedLoading),
+        ),
         error: (error, _) => _state(
           StateView.error(
-            message: _failure(error, '相关推荐加载失败'),
+            message: _failure(error, context.l10n.videoRelatedLoadFailed),
             onAction: () => ref.invalidate(relatedVideosProvider(widget.id)),
           ),
         ),
         data: (videos) {
           if (videos.isEmpty) {
-            return _state(const StateView.empty(message: '暂无相关推荐'));
+            return _state(
+              StateView.empty(message: context.l10n.videoNoRelated),
+            );
           }
           final cached = _cached;
           final onOpen = widget.onOpenVideo;

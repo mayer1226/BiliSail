@@ -7,14 +7,16 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../domain/app_failure.dart';
 import '../../domain/local_image.dart';
+import '../../l10n/current_l10n.dart';
 
 Future<List<LocalImage>> pickLocalImages(
   int remaining, {
   ImagePicker? imagePicker,
   int? viewId,
-  String label = '图片',
+  String? label,
   int maxCount = LocalImage.maxCount,
 }) async {
+  label ??= CurrentL10n.value.miscImagesLabel;
   final limit = remaining.clamp(0, maxCount.clamp(1, 18));
   if (limit == 0) return const [];
   final mobile =
@@ -45,16 +47,25 @@ Future<List<LocalImage>> pickLocalImages(
           ],
         );
   if (files.length > limit) {
-    throw AppFailure(AppFailureKind.storage, '本次最多可添加 $limit 张图片，请重新选择');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.miscPickerTooMany(limit),
+    );
   }
   final images = <LocalImage>[];
   for (final file in files) {
     if (await file.length() > LocalImage.maxBytes) {
-      throw const AppFailure(AppFailureKind.storage, '每张图片不能超过 10 MB');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.miscPickerTooBig,
+      );
     }
     final bytes = await file.readAsBytes();
     if (bytes.isEmpty || bytes.length > LocalImage.maxBytes) {
-      throw const AppFailure(AppFailureKind.storage, '图片为空或超过 10 MB');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.miscPickerEmptyOrTooBig,
+      );
     }
     final mime =
         bytes.length >= 8 &&
@@ -73,7 +84,10 @@ Future<List<LocalImage>> pickLocalImages(
         ? 'image/gif'
         : null;
     if (mime == null) {
-      throw const AppFailure(AppFailureKind.storage, '请选择 JPG、PNG 或 GIF 图片');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.miscPickerBadFormat,
+      );
     }
     final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
     ui.ImageDescriptor? descriptor;
@@ -82,7 +96,10 @@ Future<List<LocalImage>> pickLocalImages(
       if (descriptor.width > 20000 ||
           descriptor.height > 20000 ||
           descriptor.width * descriptor.height > 40000000) {
-        throw const AppFailure(AppFailureKind.storage, '图片尺寸过大，请缩小后添加');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.miscPickerDimensionsTooLarge,
+        );
       }
     } finally {
       descriptor?.dispose();
@@ -97,7 +114,10 @@ const _desktopPicker = MethodChannel('bilisail/image_picker');
 
 Future<List<XFile>> _pickWindowImages(int? viewId) async {
   if (viewId == null) {
-    throw const AppFailure(AppFailureKind.storage, '无法确定图片选择窗口，请重新打开页面');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.miscPickerWindowUnknown,
+    );
   }
   // The desktop plugins only query the implicit view, which can be absent in
   // macOS multiview. The runner instead binds the dialog to this caller's view.
@@ -105,7 +125,10 @@ Future<List<XFile>> _pickWindowImages(int? viewId) async {
     'viewId': viewId,
   });
   if (paths == null || paths.any((path) => path.isEmpty)) {
-    throw const AppFailure(AppFailureKind.storage, '无法读取所选图片');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.miscPickerReadFailed,
+    );
   }
   return [for (final path in paths) XFile(path)];
 }

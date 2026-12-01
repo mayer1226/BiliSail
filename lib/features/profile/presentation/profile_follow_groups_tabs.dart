@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/content_section_tabs.dart';
 import '../application/profile_controller.dart';
 
@@ -55,7 +56,7 @@ class _ProfileFollowGroupsTabsState
         children: [
           ContentSectionTabs<String>(
             entries: [
-              ('all', '全部关注'),
+              ('all', context.l10n.profileAllFollowing),
               for (final group in groups ?? []) (group.id, group.name),
             ],
             value: selected ?? 'all',
@@ -73,7 +74,7 @@ class _ProfileFollowGroupsTabsState
                 onPressed: controller.loadFollowGroups,
                 icon: const Icon(Icons.refresh, size: 16),
                 label: Text(
-                  '$message，点击重试',
+                  context.l10n.profileMessageTapRetry(message),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

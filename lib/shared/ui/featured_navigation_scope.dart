@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import 'playback_sidebar_toggle.dart';
 
 enum FeaturedNavigationPlacement {
@@ -9,6 +10,14 @@ enum FeaturedNavigationPlacement {
   const FeaturedNavigationPlacement(this.label);
 
   final String label;
+
+  String toggleTooltip(AppLocalizations l10n, {required bool visible}) =>
+      switch (this) {
+        bottom =>
+          visible ? l10n.sharedCollapseBottomBar : l10n.sharedExpandBottomBar,
+        sidebar =>
+          visible ? l10n.sharedCollapseSidebar : l10n.sharedExpandSidebar,
+      };
 }
 
 typedef FeaturedNavigation = ({
@@ -48,8 +57,10 @@ class FeaturedNavigationToggle extends StatelessWidget {
     return PlaybackSidebarToggle.controlled(
       color: color,
       expanded: navigation.visible,
-      tooltip:
-          '${navigation.visible ? '收起' : '展开'}${navigation.placement.label}',
+      tooltip: navigation.placement.toggleTooltip(
+        context.l10n,
+        visible: navigation.visible,
+      ),
       onToggle: navigation.onToggle,
     );
   }

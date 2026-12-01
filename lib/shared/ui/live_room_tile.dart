@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/translation/presentation/translated_text_builder.dart';
 import '../../features/live/domain/live_room.dart';
+import '../../l10n/l10n.dart';
 import 'catalog_card_cover.dart';
 import 'highlighted_text.dart';
 import 'live_card_cover.dart';
@@ -81,19 +83,22 @@ final class _LiveRoomTileState extends State<LiveRoomTile> {
                         : '♨ ${compactCountLabel(null, widget.popularity)}',
                     right: widget.area,
                     badge: switch (widget.isLive) {
-                      true => '直播中',
-                      false => '未开播',
-                      null => '直播',
+                      true => context.l10n.sharedLiveBadgeLive,
+                      false => context.l10n.sharedLiveBadgeOffline,
+                      null => context.l10n.sharedLiveBadgeGeneric,
                     },
                   ),
                 ),
               ),
               const SizedBox(height: 8),
-              HighlightedText(
-                widget.title,
-                query: widget.highlightQuery,
-                maxLines: 2,
-                style: theme.textTheme.titleSmall,
+              TranslatedTextBuilder(
+                text: widget.title,
+                builder: (context, title) => HighlightedText(
+                  title,
+                  query: widget.highlightQuery,
+                  maxLines: 2,
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
               const SizedBox(height: 4),
               if (openAuthor == null)

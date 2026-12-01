@@ -1,0 +1,4 @@
+{
+  "translateContentTitle": "翻译视频标题",
+  "translateContentDescription": "在标题显示到屏幕上时，将中文视频标题翻译为应用语言。文本会发送到 Google 翻译，结果仅在本次运行内缓存，失败时保留原标题。默认关闭。"
+}

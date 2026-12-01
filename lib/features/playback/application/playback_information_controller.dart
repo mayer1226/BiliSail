@@ -4,8 +4,11 @@ import 'package:bili_player/bili_player.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../settings/domain/app_settings.dart';
+import '../../../l10n/current_l10n.dart';
+import '../../../domain/video_quality.dart';
 import '../domain/content_playback.dart';
 import '../domain/playback_repository.dart';
+import 'playback_domain_labels.dart';
 import 'playback_session.dart';
 
 final class PlaybackInformation {
@@ -69,12 +72,13 @@ final class PlaybackInformationController
       isLive: session.isLive,
       audioOnly: session.audioOnly,
       sourceType: switch (session.contentTarget) {
-        OfflinePlaybackTarget() => '本地离线',
+        OfflinePlaybackTarget() => CurrentL10n.value.playbackInfoSourceOffline,
         _ => switch (media?.kind) {
-          PlaybackMediaKind.dash => 'DASH 音视频分轨',
-          PlaybackMediaKind.progressive => '渐进式媒体',
-          PlaybackMediaKind.liveHls => '直播 HLS',
-          PlaybackMediaKind.liveFlv => '直播 FLV',
+          PlaybackMediaKind.dash => CurrentL10n.value.playbackInfoSourceDash,
+          PlaybackMediaKind.progressive =>
+            CurrentL10n.value.playbackInfoSourceProgressive,
+          PlaybackMediaKind.liveHls => CurrentL10n.value.playbackInfoSourceHls,
+          PlaybackMediaKind.liveFlv => CurrentL10n.value.playbackInfoSourceFlv,
           null => '—',
         },
       },
@@ -82,8 +86,9 @@ final class PlaybackInformationController
           ? '—'
           : media.qualityLabels[media.quality] ??
                 (session.isLive
-                    ? AppSettings.liveQualityOptions[media.quality] ??
-                          '${media.quality}'
+                    ? localizedLiveQuality(CurrentL10n.value, media.quality)
+                    : media.quality == 126
+                    ? CurrentL10n.value.playbackQualityDolbyVision
                     : videoQualityLabel(media.quality)),
       videoCodec: session.audioOnly ? null : media?.video.codec,
       audioCodec: session.audioOnly

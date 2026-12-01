@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/app_notice.dart';
+import '../../../l10n/l10n.dart';
 import '../application/log_export_controller.dart';
 
 final class LogExportButton extends ConsumerWidget {
@@ -26,23 +27,28 @@ final class LogExportButton extends ConsumerWidget {
               await showAppDialog<void>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: const Text('日志已导出'),
+                  title: Text(context.l10n.settingsLogExportedTitle),
                   content: SingleChildScrollView(
-                    child: SelectableText('压缩包已保存到：\n$path'),
+                    child: SelectableText(
+                      context.l10n.settingsLogExportedPath(path),
+                    ),
                   ),
                   actions: [
                     TextButton(
                       onPressed: () async {
                         await Clipboard.setData(ClipboardData(text: path));
                         if (context.mounted) {
-                          showAppNotice(context, '已复制保存位置');
+                          showAppNotice(
+                            context,
+                            context.l10n.settingsLogLocationCopied,
+                          );
                         }
                       },
-                      child: const Text('复制位置'),
+                      child: Text(context.l10n.settingsLogCopyLocation),
                     ),
                     FilledButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('完成'),
+                      child: Text(context.l10n.settingsActionDone),
                     ),
                   ],
                 ),
@@ -55,7 +61,9 @@ final class LogExportButton extends ConsumerWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : const Icon(Icons.file_download_outlined);
-    final label = state.isLoading ? '正在导出…' : '导出日志';
+    final label = state.isLoading
+        ? context.l10n.settingsLogExporting
+        : context.l10n.settingsLogExport;
     if (compact) {
       return IconButton(
         key: const ValueKey('export-logs'),

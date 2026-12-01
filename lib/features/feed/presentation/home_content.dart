@@ -45,8 +45,10 @@ import '../domain/dynamic_author.dart';
 import '../application/favorite_playback_queue.dart';
 import '../application/watch_later_removal_controller.dart';
 import '../domain/home_channel.dart';
+import 'home_channel_label.dart';
 import '../domain/home_repository.dart';
 import '../../dynamic/domain/dynamic_link.dart';
+import '../../../l10n/l10n.dart';
 
 final class HomeContent extends ConsumerStatefulWidget {
   const HomeContent({
@@ -117,10 +119,13 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
     if (needsLogin && !widget.isSignedIn) {
       return SingleChildScrollView(
         child: StateView.empty(
-          message:
-              '登录后可查看${widget.section == '我的追番' ? '我的追番' : widget.channel.label}',
+          message: context.l10n.browseSignInToView(
+            widget.section == '我的追番'
+                ? localizedHomeSection(context.l10n, '我的追番')
+                : widget.channel.localized(context.l10n),
+          ),
           icon: Icons.person_outline,
-          actionLabel: '登录账号',
+          actionLabel: context.l10n.browseSignInAccount,
           onAction: widget.onLogin,
         ),
       );
@@ -189,7 +194,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
     final controller = ref.read(provider.notifier);
     final favoriteFilter = controller.favoriteFilter;
     final folderTitle = favoriteFilter.searchesAllFolders
-        ? '我的全部收藏'
+        ? context.l10n.browseAllMyFavorites
         : _folder?.title ?? widget.section;
     final favoriteRequest = _favoriteRequest =
         widget.channel == HomeChannel.favorites &&
@@ -301,7 +306,9 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
                                         )
                                       : const Icon(Icons.playlist_play),
                                   label: Text(
-                                    favoriteQueue.isLoading ? '加载中' : '播放全部',
+                                    favoriteQueue.isLoading
+                                        ? context.l10n.browseLoading
+                                        : context.l10n.browsePlayAll,
                                   ),
                                 ),
                           filter: favoriteFilter,
@@ -341,8 +348,8 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
                           ? SliverToBoxAdapter(
                               child: StateView.empty(
                                 message: favoriteFilter.keyword.isEmpty
-                                    ? '这里暂时没有内容'
-                                    : '没有找到匹配的收藏视频',
+                                    ? context.l10n.browseNothingHere
+                                    : context.l10n.browseNoMatchingFavorites,
                               ),
                             )
                           : _itemsSliver(
@@ -358,9 +365,11 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
                         children: [
                           const SizedBox(height: 16),
                           if (feed.limitReached)
-                            const Center(
+                            Center(
                               child: Text(
-                                '已显示 ${HomeController.maxFavoriteEntries} 条内容，可刷新重新加载',
+                                context.l10n.browseShowingEntries(
+                                  '${HomeController.maxFavoriteEntries}',
+                                ),
                               ),
                             ),
                           if (feed.loadingMore)
@@ -374,7 +383,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
                             Center(
                               child: OutlinedButton(
                                 onPressed: controller.loadMore,
-                                child: const Text('加载更多'),
+                                child: Text(context.l10n.browseLoadMore),
                               ),
                             ),
                         ],
@@ -545,9 +554,9 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
             coverUrl: item.coverUrl,
             label: widget.channel == HomeChannel.favorites
                 ? widget.section == '我的追剧'
-                      ? '追剧'
-                      : '追番'
-                : widget.channel.label,
+                      ? context.l10n.browseFollowDrama
+                      : context.l10n.browseFollowAnime
+                : widget.channel.localized(context.l10n),
             onTap: () => _open(item),
           );
         }
@@ -574,7 +583,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
         Expanded(
           child: ContentSectionTabs<String>(
             entries: [
-              ('', '全部'),
+              ('', context.l10n.browseAll),
               for (final item in items) (item.id, item.title),
             ],
             value: parent
@@ -598,7 +607,9 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
           SizedBox.square(
             dimension: 44,
             child: IconButton(
-              tooltip: _expandedAreas ? '收起分区' : '展开分区',
+              tooltip: _expandedAreas
+                  ? context.l10n.browseCollapseAreas
+                  : context.l10n.browseExpandAreas,
               onPressed: () => setState(() => _expandedAreas = !_expandedAreas),
               icon: Icon(
                 _expandedAreas ? Icons.expand_less : Icons.expand_more,
@@ -609,8 +620,9 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
     );
   }
 
-  String _message(Object? error) =>
-      error is AppFailure ? error.message : '内容加载失败，请重试';
+  String _message(Object? error) => error is AppFailure
+      ? error.message
+      : context.l10n.browseContentLoadFailed;
 
   Future<void> _removeWatchLater(HomeEntry entry, String scope) async {
     if (!mounted ||
@@ -637,7 +649,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
           widget.active &&
           WorkspaceActivity.isActive(context) &&
           ref.read(homeRepositoryProvider).accountScope == scope) {
-        showAppNotice(context, '已从稍后再看删除');
+        showAppNotice(context, context.l10n.browseRemovedFromWatchLater);
       }
     } on UnknownWriteOutcome {
       uncertain = true;
@@ -645,7 +657,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
           widget.active &&
           WorkspaceActivity.isActive(context) &&
           ref.read(homeRepositoryProvider).accountScope == scope) {
-        showAppNotice(context, '删除结果暂时无法确认，请刷新稍后再看列表核对');
+        showAppNotice(context, context.l10n.browseWatchLaterRemoveUncertain);
       }
     } on AppFailure catch (failure) {
       if (mounted &&
@@ -675,16 +687,16 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
-        title: const Text('取消订阅'),
-        content: Text('确定取消订阅“${entry.title}”吗？'),
+        title: Text(context.l10n.browseUnsubscribe),
+        content: Text(context.l10n.browseUnsubscribeConfirm(entry.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('确认取消'),
+            child: Text(context.l10n.browseConfirmCancel),
           ),
         ],
       ),
@@ -692,7 +704,9 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
     if (confirmed != true || !mounted || !current()) return;
     try {
       final removed = await controller.unsubscribeFavorite(entry);
-      if (removed && mounted && current()) showAppNotice(context, '已取消订阅');
+      if (removed && mounted && current()) {
+        showAppNotice(context, context.l10n.browseUnsubscribed);
+      }
     } catch (error) {
       if (!mounted ||
           !current() ||
@@ -705,7 +719,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
                 error.kind != AppFailureKind.network &&
                 error.kind != AppFailureKind.timeout
             ? error.message
-            : '取消订阅结果未确认，请刷新列表查看',
+            : context.l10n.browseUnsubscribeUncertain,
       );
     }
   }
@@ -728,7 +742,9 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
         ref.read(homeRepositoryProvider).accountScope == query.scope &&
         ref.read(sessionEpochProvider)() == epoch;
     if (!current()) return;
-    final label = deleteFolder ? '删除收藏夹' : '取消收藏';
+    final label = deleteFolder
+        ? context.l10n.browseDeleteFolder
+        : context.l10n.browseUnfavorite;
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -736,17 +752,21 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
         title: Text(label),
         content: Text(
           deleteFolder
-              ? '确定删除收藏夹“${entry.title}”吗？夹内的收藏记录也会一并删除，此操作不可恢复。'
-              : '确定将“${entry.title}”从当前收藏夹中移除吗？',
+              ? context.l10n.browseDeleteFolderConfirm(entry.title)
+              : context.l10n.browseUnfavoriteConfirm(entry.title),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(deleteFolder ? '确认删除' : '确认取消'),
+            child: Text(
+              deleteFolder
+                  ? context.l10n.browseConfirmDelete
+                  : context.l10n.browseConfirmCancel,
+            ),
           ),
         ],
       ),
@@ -757,7 +777,12 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
           ? await controller.deleteFavoriteFolder(entry)
           : await controller.removeFavorite(entry);
       if (!mounted || !current() || !removed) return;
-      showAppNotice(context, deleteFolder ? '收藏夹已删除' : '已取消收藏');
+      showAppNotice(
+        context,
+        deleteFolder
+            ? context.l10n.browseFolderDeleted
+            : context.l10n.browseUnfavorited,
+      );
       if (deleteFolder) {
         final children = _visitedQueries
             .where((q) => q.scope == query.scope && q.folderId == entry.id)
@@ -792,10 +817,14 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
       showAppNotice(
         context,
         error is UnknownWriteOutcome
-            ? '$label结果未确认，请刷新列表查看'
+            ? deleteFolder
+                  ? context.l10n.browseFolderDeleteUncertain
+                  : context.l10n.browseUnfavoriteUncertain
             : error is AppFailure
             ? error.message
-            : '$label失败，请重试',
+            : deleteFolder
+            ? context.l10n.browseFolderDeleteFailed
+            : context.l10n.browseUnfavoriteFailed,
       );
     }
   }
@@ -812,7 +841,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
         ref.read(homeRepositoryProvider).accountScope != scope) {
       return;
     }
-    showAppNotice(context, '收藏夹已修改');
+    showAppNotice(context, context.l10n.browseFolderUpdated);
     await ref
         .read(
           homeControllerProvider((
@@ -847,7 +876,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
           ).toString(),
         );
       } else {
-        showAppNotice(context, '影视地址无效');
+        showAppNotice(context, context.l10n.browseInvalidCinemaUrl);
       }
       return;
     }
@@ -855,7 +884,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
       if (RegExp(r'^[1-9][0-9]*$').hasMatch(entry.id)) {
         context.openWorkspaceLink('/live/${entry.id}');
       } else {
-        showAppNotice(context, '直播房间地址无效');
+        showAppNotice(context, context.l10n.browseInvalidLiveUrl);
       }
       return;
     }
@@ -943,7 +972,9 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
     } on PlatformException {
       opened = false;
     }
-    if (mounted && !opened) showAppNotice(context, '无法打开链接，请稍后重试');
+    if (mounted && !opened) {
+      showAppNotice(context, context.l10n.browseCannotOpenLink);
+    }
   }
 
   Future<void> _openLink(Uri uri) async {
@@ -954,7 +985,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
       opened = false;
     }
     if (mounted && !opened) {
-      showAppNotice(context, '无法打开浏览器，请稍后重试');
+      showAppNotice(context, context.l10n.browseCannotOpenBrowser);
     }
   }
 
@@ -970,7 +1001,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
         ? (page: 1, cursor: null, reconcile: false)
         : controller.queuePageFor(initial);
     if (origin == null) {
-      showAppNotice(context, '该视频已不在当前列表，请刷新后重试');
+      showAppNotice(context, context.l10n.browseVideoNotInList);
       return;
     }
     final queue = await ref
@@ -1000,7 +1031,7 @@ final class _HomeContentState extends ConsumerState<HomeContent> {
     }
     final id = initial ?? queue.items.first.video.id;
     if (queue.indexOf(id) < 0) {
-      showAppNotice(context, '该视频不在当前收藏夹播放列表内，请刷新后重试');
+      showAppNotice(context, context.l10n.browseVideoNotInFavoritesQueue);
       return;
     }
     context.openWorkspaceLink(
@@ -1102,9 +1133,12 @@ final class _EntryCard extends StatelessWidget {
                     ),
                   ),
                 if (entry.kind == HomeEntryKind.dynamic)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
-                    child: Text('外部打开 ↗', style: TextStyle(fontSize: 12)),
+                    child: Text(
+                      context.l10n.browseOpenExternal,
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
               ],
             ),

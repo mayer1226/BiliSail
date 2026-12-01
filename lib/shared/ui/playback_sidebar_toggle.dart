@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
+
 /// The playback page owns the panel state, including manual overrides.
 class PlaybackInfoScope extends InheritedWidget {
   const PlaybackInfoScope({
@@ -63,7 +65,9 @@ class _SidebarEdgeToggle extends StatelessWidget {
     child: Material(
       type: MaterialType.transparency,
       child: IconButton(
-        tooltip: showInfo ? '收起右侧信息栏' : '展开右侧信息栏',
+        tooltip: showInfo
+            ? context.l10n.sharedCollapseInfoPanel
+            : context.l10n.sharedExpandInfoPanel,
         onPressed: onToggle,
         style: IconButton.styleFrom(
           foregroundColor: Colors.white,

@@ -19,6 +19,8 @@ import '../../../shared/ui/workspace_link.dart';
 import 'history_content_card.dart';
 import '../application/library_controller.dart';
 import '../domain/library_repository.dart';
+import 'history_label.dart';
+import '../../../l10n/l10n.dart';
 
 final class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key, this.showHeading = true});
@@ -37,13 +39,14 @@ final class HistoryScreen extends ConsumerStatefulWidget {
     if (!WorkspaceActivity.isActive(context)) return;
     final scope = ref.read(libraryRepositoryProvider).accountScope;
     final epoch = ref.read(sessionEpochProvider)();
+    final uncertain = context.l10n.browseHistoryActionUncertain;
     String? message;
     try {
       if (await operation(ref.read(historyProvider.notifier))) {
         message = success;
       }
     } on HistoryWriteUncertain {
-      message = '操作结果暂时无法确认，请刷新历史记录核对';
+      message = uncertain;
     } on AppFailure catch (failure) {
       if (failure.kind != AppFailureKind.cancelled) message = failure.message;
     }
@@ -64,14 +67,12 @@ final class HistoryScreen extends ConsumerStatefulWidget {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: const Text('清空观看历史？'),
-        content: const Text(
-          '将清空当前账号在所有设备上的全部云端观看历史，包括视频、影视、直播、专栏和课程等记录。此操作无法撤销。',
-        ),
+        title: Text(context.l10n.browseClearHistoryTitle),
+        content: Text(context.l10n.browseClearHistoryBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -79,7 +80,7 @@ final class HistoryScreen extends ConsumerStatefulWidget {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('确认清空'),
+            child: Text(context.l10n.browseConfirmClear),
           ),
         ],
       ),
@@ -94,14 +95,16 @@ final class HistoryScreen extends ConsumerStatefulWidget {
       context,
       ref,
       (controller) => controller.clear(),
-      '已清空云端观看历史',
+      context.l10n.browseCloudHistoryCleared,
     );
   }
 
-  static String _watchedAt(DateTime value) {
+  static String _watchedAt(BuildContext context, DateTime value) {
     final date = value.toLocal();
     String two(int value) => value.toString().padLeft(2, '0');
-    return '观看于 ${date.year}-${two(date.month)}-${two(date.day)} ${two(date.hour)}:${two(date.minute)}';
+    return context.l10n.browseWatchedAt(
+      '${date.year}-${two(date.month)}-${two(date.day)} ${two(date.hour)}:${two(date.minute)}',
+    );
   }
 
   static String _watchDate(DateTime value) {
@@ -167,7 +170,7 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       contentVersion: history.items,
       onLoadMore: controller.loadMore,
       onRefresh: controller.refresh,
-      refreshTooltip: '刷新云端观看历史',
+      refreshTooltip: context.l10n.browseRefreshCloudHistory,
       builder: (scrollController) => AppRefreshIndicator(
         onRefresh: controller.refresh,
         child: CustomScrollView(
@@ -230,7 +233,7 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                   children: [
                                     if (widget.showHeading) ...[
                                       Text(
-                                        '观看历史',
+                                        context.l10n.watchHistory,
                                         style: Theme.of(context)
                                             .textTheme
                                             .titleLarge,
@@ -241,7 +244,10 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                       entries: [
                                         for (final category
                                             in HistoryCategory.values)
-                                          (category, category.label),
+                                          (
+                                            category,
+                                            category.localized(context.l10n),
+                                          ),
                                       ],
                                       value: history.category,
                                       onSelected:
@@ -253,7 +259,7 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                           : controller.selectCategory,
                                     ),
                                     if (history.writeUncertain)
-                                      const Text('清空结果待确认，请刷新核对'),
+                                      Text(context.l10n.browseClearUncertain),
                                   ],
                                 ),
                               ),
@@ -263,7 +269,9 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                               ] else
                                 IconButton(
                                   key: const ValueKey('history-search-toggle'),
-                                  tooltip: _searchExpanded ? '收起搜索' : '展开搜索',
+                                  tooltip: _searchExpanded
+                                      ? context.l10n.browseCollapseSearch
+                                      : context.l10n.browseExpandSearch,
                                   isSelected: _searchExpanded,
                                   onPressed: history.writeBusy
                                       ? null
@@ -285,7 +293,7 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                   key: const ValueKey('history-clear'),
                                   onPressed: action,
                                   icon: icon,
-                                  label: const Text('清空历史'),
+                                  label: Text(context.l10n.browseClearHistory),
                                   style: TextButton.styleFrom(
                                     foregroundColor: Theme.of(context)
                                         .colorScheme
@@ -297,7 +305,7 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                               else
                                 IconButton(
                                   key: const ValueKey('history-clear'),
-                                  tooltip: '清空历史',
+                                  tooltip: context.l10n.browseClearHistory,
                                   onPressed: action,
                                   icon: icon,
                                   color: Theme.of(context).colorScheme.error,
@@ -344,14 +352,14 @@ final class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                             child: StateView.error(
                               message: error is AppFailure
                                   ? error.message
-                                  : '更多历史加载失败',
+                                  : context.l10n.browseMoreHistoryLoadFailed,
                               onAction: controller.loadMore,
                             ),
                           ),
                         if (history.limitReached)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.all(16),
-                            child: Text('已显示 500 条记录，可更换关键词继续查找'),
+                            child: Text(context.l10n.browseHistoryLimitReached),
                           ),
                       ],
                     ),
@@ -402,7 +410,7 @@ final class _HistorySearchField extends ConsumerWidget {
           textInputAction: TextInputAction.search,
           style: theme.textTheme.bodyMedium,
           decoration: InputDecoration(
-            hintText: '搜索观看历史',
+            hintText: context.l10n.browseSearchHistory,
             filled: true,
             fillColor: theme.colorScheme.surfaceContainerLow,
             border: OutlineInputBorder(
@@ -419,7 +427,7 @@ final class _HistorySearchField extends ConsumerWidget {
               children: [
                 if (value.text.isNotEmpty || keyword.isNotEmpty)
                   IconButton(
-                    tooltip: '清除搜索',
+                    tooltip: context.l10n.browseClearSearch,
                     onPressed: enabled
                         ? () {
                             textController.clear();
@@ -434,7 +442,7 @@ final class _HistorySearchField extends ConsumerWidget {
                     visualDensity: VisualDensity.standard,
                   ),
                 IconButton(
-                  tooltip: '搜索观看历史',
+                  tooltip: context.l10n.browseSearchHistory,
                   onPressed: enabled
                       ? () => _submit(context, ref, textController.text)
                       : null,
@@ -480,7 +488,9 @@ final class _HistoryEntriesSliver extends ConsumerWidget {
         child: SizedBox(
           height: 300,
           child: StateView.error(
-            message: error is AppFailure ? error.message : '历史记录加载失败',
+            message: error is AppFailure
+                ? error.message
+                : context.l10n.browseHistoryLoadFailed,
             onAction: controller.refresh,
           ),
         ),
@@ -491,10 +501,12 @@ final class _HistoryEntriesSliver extends ConsumerWidget {
                 height: 280,
                 child: StateView.empty(
                   message: searching
-                      ? '未找到相关观看记录，试试其他关键词'
+                      ? context.l10n.browseHistoryNoResults
                       : category == HistoryCategory.all
-                      ? '还没有云端观看记录'
-                      : '还没有${category.label}观看记录',
+                      ? context.l10n.browseHistoryEmptyAll
+                      : context.l10n.browseHistoryEmptyCategory(
+                          category.localized(context.l10n),
+                        ),
                 ),
               ),
             )
@@ -522,7 +534,10 @@ final class _HistoryEntriesSliver extends ConsumerWidget {
                   if (!opened &&
                       context.mounted &&
                       WorkspaceActivity.isActive(context)) {
-                    showAppNotice(context, '无法打开官网页面');
+                    showAppNotice(
+                      context,
+                      context.l10n.browseCannotOpenWebsite,
+                    );
                   }
                 }
 
@@ -530,7 +545,7 @@ final class _HistoryEntriesSliver extends ConsumerWidget {
                   context,
                   ref,
                   (controller) => controller.delete(entry),
-                  '已删除观看记录',
+                  context.l10n.browseRecordDeleted,
                 );
                 final video = entry.video;
                 if (video == null) {
@@ -538,7 +553,10 @@ final class _HistoryEntriesSliver extends ConsumerWidget {
                     key: ValueKey(entry.identity),
                     entry: entry,
                     date: HistoryScreen._watchDate(entry.watchedAt),
-                    dateTooltip: HistoryScreen._watchedAt(entry.watchedAt),
+                    dateTooltip: HistoryScreen._watchedAt(
+                      context,
+                      entry.watchedAt,
+                    ),
                     onOpen: open,
                     onDelete: writeBlocked ? null : remove,
                     busy: writeBlocked,
@@ -562,7 +580,10 @@ final class _HistoryEntriesSliver extends ConsumerWidget {
                   ),
                   onTap: open,
                   publishText: HistoryScreen._watchDate(entry.watchedAt),
-                  publishTooltip: HistoryScreen._watchedAt(entry.watchedAt),
+                  publishTooltip: HistoryScreen._watchedAt(
+                    context,
+                    entry.watchedAt,
+                  ),
                   progress: duration <= 0
                       ? null
                       : (entry.position.inMilliseconds / duration).clamp(0, 1),

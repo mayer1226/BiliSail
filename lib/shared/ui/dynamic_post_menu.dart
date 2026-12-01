@@ -13,6 +13,7 @@ import '../../features/dynamic/domain/dynamic_draft.dart' show DynamicMention;
 import '../../features/image_viewer/application/image_viewer_controller.dart';
 import '../../features/profile/application/profile_actions_controller.dart';
 import '../../features/video/domain/video_card_interactions.dart';
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 import 'app_notice.dart';
 import 'save_widget_image.dart';
@@ -79,11 +80,11 @@ class DynamicPostMenu extends ConsumerWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('取消'),
+                child: Text(context.l10n.actionCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('确定'),
+                child: Text(context.l10n.dynamicuiConfirm),
               ),
             ],
           ),
@@ -97,7 +98,9 @@ class DynamicPostMenu extends ConsumerWidget {
       if (!sameAccount()) return;
       if (needsLogin && !auth.isSignedIn) {
         onLogin?.call();
-        if (onLogin == null) showAppNotice(context, '请先登录后操作');
+        if (onLogin == null) {
+          showAppNotice(context, context.l10n.dynamicuiLoginRequired);
+        }
         return;
       }
       if (await work()) {
@@ -121,9 +124,13 @@ class DynamicPostMenu extends ConsumerWidget {
     Future<void> copy(String value) async {
       try {
         await Clipboard.setData(ClipboardData(text: value));
-        if (context.mounted) showAppNotice(context, '已复制');
+        if (context.mounted) {
+          showAppNotice(context, context.l10n.dynamicuiCopied);
+        }
       } on PlatformException {
-        if (context.mounted) showAppNotice(context, '复制失败，请重试');
+        if (context.mounted) {
+          showAppNotice(context, context.l10n.dynamicuiCopyFailed);
+        }
       }
     }
 
@@ -132,7 +139,7 @@ class DynamicPostMenu extends ConsumerWidget {
     return PopScope(
       canPop: !state.busy,
       child: DynamicFormDialog(
-        title: '动态操作',
+        title: context.l10n.dynamicuiPostActions,
         canClose: !state.busy,
         body: ListView(
           children: [
@@ -140,19 +147,19 @@ class DynamicPostMenu extends ConsumerWidget {
               current.authorName,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            item('分享动态', Icons.share_outlined, () {
+            item(context.l10n.dynamicuiSharePost, Icons.share_outlined, () {
               Navigator.pop(context);
               onShare?.call();
             }),
             item(
-              '复制动态链接',
+              context.l10n.dynamicuiCopyPostLink,
               Icons.link,
               () => copy(
                 Uri.https('t.bilibili.com', '/${current.id}').toString(),
               ),
             ),
             item(
-              '复制动态正文',
+              context.l10n.dynamicuiCopyPostText,
               Icons.copy,
               () => copy(
                 [
@@ -161,90 +168,115 @@ class DynamicPostMenu extends ConsumerWidget {
                 ].where((s) => s.isNotEmpty).join('\n'),
               ),
             ),
-            item('保存动态', Icons.save_alt, () async {
+            item(context.l10n.dynamicuiSavePost, Icons.save_alt, () async {
               await showAppDialog<void>(
                 context: context,
                 builder: (_) => DynamicPostSaveDialog(post: current),
               );
             }),
             if (video != null && toggle is VideoCardWatchLaterToggle)
-              item('稍后再看', Icons.watch_later_outlined, () async {
-                final result = await (toggle as VideoCardWatchLaterToggle)
-                    .addWatchLater(video.id);
-                if (context.mounted) {
-                  final message = watchLaterResultMessage(result);
-                  if (message != null) showAppNotice(context, message);
-                }
-              }),
+              item(
+                context.l10n.channelWatchLater,
+                Icons.watch_later_outlined,
+                () async {
+                  final result = await (toggle as VideoCardWatchLaterToggle)
+                      .addWatchLater(video.id);
+                  if (context.mounted) {
+                    final message = watchLaterResultMessage(result);
+                    if (message != null) showAppNotice(context, message);
+                  }
+                },
+              ),
             if (!current.unavailable &&
                 current.authorId != null &&
                 const {11, 12, 17}.contains(current.commentTarget?.type.value))
               item(
-                '分享至消息',
+                context.l10n.dynamicuiShareToMessage,
                 Icons.forward_to_inbox,
                 () =>
                     sharePostToMessage(context, ref, current, onLogin: onLogin),
               ),
             if (current.authorId != null && !own)
-              item('临时屏蔽该UP主', Icons.visibility_off_outlined, () {
-                ref
-                    .read(dynamicContentProvider.notifier)
-                    .hideAuthor(current.authorId!.value, current.authorName);
-                Navigator.pop(context);
-              }),
+              item(
+                context.l10n.dynamicuiTempBlockUploader,
+                Icons.visibility_off_outlined,
+                () {
+                  ref
+                      .read(dynamicContentProvider.notifier)
+                      .hideAuthor(current.authorId!.value, current.authorName);
+                  Navigator.pop(context);
+                },
+              ),
             if (overlay.hiddenAuthors.isNotEmpty)
               item(
-                '管理临时屏蔽',
+                context.l10n.dynamicuiManageTempBlocks,
                 Icons.manage_accounts_outlined,
                 () => showTemporaryDynamicBlocks(context),
               ),
             if (own) ...[
               const Divider(),
               item(
-                current.pinned ? '取消置顶' : '置顶动态',
+                current.pinned
+                    ? context.l10n.dynamicuiUnpin
+                    : context.l10n.dynamicuiPinPost,
                 Icons.vertical_align_top,
-                () => run(() => controller.pin(current), '置顶设置已更新'),
+                () => run(
+                  () => controller.pin(current),
+                  context.l10n.dynamicuiPinUpdated,
+                ),
                 action: 'pin',
               ),
-              item('可见范围', Icons.visibility_outlined, () async {
-                final value = await showAppDialog<bool>(
-                  context: context,
-                  builder: (context) => SimpleDialog(
-                    title: const Text('可见范围'),
-                    children: [
-                      SimpleDialogOption(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: const Text('所有人可见'),
-                      ),
-                      SimpleDialogOption(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: const Text('仅自己可见'),
-                      ),
-                    ],
-                  ),
-                );
-                if (value != null && sameAccount()) {
-                  await run(
-                    () => controller.visibility(current, value),
-                    '可见范围已更新',
+              item(
+                context.l10n.dynamicuiVisibility,
+                Icons.visibility_outlined,
+                () async {
+                  final updatedMessage =
+                      context.l10n.dynamicuiVisibilityUpdated;
+                  final value = await showAppDialog<bool>(
+                    context: context,
+                    builder: (context) => SimpleDialog(
+                      title: Text(context.l10n.dynamicuiVisibility),
+                      children: [
+                        SimpleDialogOption(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: Text(context.l10n.dynamicuiVisibleEveryone),
+                        ),
+                        SimpleDialogOption(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: Text(context.l10n.dynamicuiVisibleOnlyMe),
+                        ),
+                      ],
+                    ),
                   );
-                }
-              }, action: 'visibility'),
-              if (current.commentTarget != null)
-                item('互动设置', Icons.mark_unread_chat_alt_outlined, () async {
-                  if (!await controller.loadInteraction(current)) {
-                    notice();
-                    return;
-                  }
-                  if (context.mounted) {
-                    await showAppDialog<void>(
-                      context: context,
-                      builder: (_) => _DynamicInteractionDialog(post: current),
+                  if (value != null && sameAccount()) {
+                    await run(
+                      () => controller.visibility(current, value),
+                      updatedMessage,
                     );
                   }
-                }),
+                },
+                action: 'visibility',
+              ),
+              if (current.commentTarget != null)
+                item(
+                  context.l10n.dynamicuiInteractionSettings,
+                  Icons.mark_unread_chat_alt_outlined,
+                  () async {
+                    if (!await controller.loadInteraction(current)) {
+                      notice();
+                      return;
+                    }
+                    if (context.mounted) {
+                      await showAppDialog<void>(
+                        context: context,
+                        builder: (_) =>
+                            _DynamicInteractionDialog(post: current),
+                      );
+                    }
+                  },
+                ),
               if (current.editable)
-                item('编辑动态', Icons.edit_note, () async {
+                item(context.l10n.dynamicuiEditPost, Icons.edit_note, () async {
                   final draft = await controller.editDraft(current);
                   if (draft == null) {
                     notice();
@@ -279,65 +311,91 @@ class DynamicPostMenu extends ConsumerWidget {
                   );
                   if (success == true && context.mounted) {
                     await controller.refresh();
-                    if (context.mounted) showAppNotice(context, '动态修改已保存');
+                    if (context.mounted) {
+                      showAppNotice(context, context.l10n.dynamicuiEditSaved);
+                    }
                   }
                 }, action: 'edit'),
-              item('检查动态公开可见性', Icons.fact_check_outlined, () async {
-                final ok = await controller.checkPublic(current);
-                if (!context.mounted) return;
-                if (!ok) {
-                  notice();
-                  return;
-                }
-                final visible = ref.read(provider).publicVisible;
-                await showAppDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('动态公开可见性'),
-                    content: SingleChildScrollView(
-                      child: Text(
-                        visible == true
-                            ? '游客可以读取这条动态。'
-                            : '游客暂时不能读取这条动态；仅自己可见或内容审核等情况也可能产生此结果。',
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('关闭'),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              item('删除动态', Icons.delete_outline, () async {
-                if (await confirm('删除动态', '确定删除这条动态？删除后无法恢复。') &&
-                    sameAccount()) {
-                  if (await controller.remove(current)) {
-                    if (context.mounted) Navigator.pop(context);
-                  } else {
+              item(
+                context.l10n.dynamicuiCheckPublicVisibility,
+                Icons.fact_check_outlined,
+                () async {
+                  final ok = await controller.checkPublic(current);
+                  if (!context.mounted) return;
+                  if (!ok) {
                     notice();
+                    return;
                   }
-                }
-              }, action: 'remove'),
+                  final visible = ref.read(provider).publicVisible;
+                  await showAppDialog<void>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text(context.l10n.dynamicuiPublicVisibility),
+                      content: SingleChildScrollView(
+                        child: Text(
+                          visible == true
+                              ? context.l10n.dynamicuiPublicVisible
+                              : context.l10n.dynamicuiPublicNotVisible,
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(context.l10n.dynamicuiClose),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              item(
+                context.l10n.dynamicuiDeletePost,
+                Icons.delete_outline,
+                () async {
+                  if (await confirm(
+                        context.l10n.dynamicuiDeletePost,
+                        context.l10n.dynamicuiDeleteConfirm,
+                      ) &&
+                      sameAccount()) {
+                    if (await controller.remove(current)) {
+                      if (context.mounted) Navigator.pop(context);
+                    } else {
+                      notice();
+                    }
+                  }
+                },
+                action: 'remove',
+              ),
             ] else if (current.authorId != null) ...[
               const Divider(),
-              item('举报动态', Icons.flag_outlined, () async {
+              item(
+                context.l10n.dynamicuiReportPost,
+                Icons.flag_outlined,
+                () async {
+                  if (!auth.isSignedIn) {
+                    onLogin?.call();
+                    if (onLogin == null) {
+                      showAppNotice(
+                        context,
+                        context.l10n.dynamicuiLoginToReport,
+                      );
+                    }
+                    return;
+                  }
+                  await showAppDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => _DynamicReportDialog(post: current),
+                  );
+                },
+                action: 'report',
+              ),
+              item(context.l10n.dynamicuiBlockUploader, Icons.block, () async {
                 if (!auth.isSignedIn) {
                   onLogin?.call();
-                  if (onLogin == null) showAppNotice(context, '请先登录后举报');
-                  return;
-                }
-                await showAppDialog<void>(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (_) => _DynamicReportDialog(post: current),
-                );
-              }, action: 'report'),
-              item('拉黑该UP主', Icons.block, () async {
-                if (!auth.isSignedIn) {
-                  onLogin?.call();
-                  if (onLogin == null) showAppNotice(context, '请先登录后拉黑');
+                  if (onLogin == null) {
+                    showAppNotice(context, context.l10n.dynamicuiLoginToBlock);
+                  }
                   return;
                 }
                 final blocked = await showAppDialog<bool>(
@@ -358,12 +416,15 @@ class DynamicPostMenu extends ConsumerWidget {
               }),
             ],
             item(
-              '刷新动态状态',
+              context.l10n.dynamicuiRefreshPostState,
               Icons.refresh,
-              () => run(controller.refresh, '动态状态已刷新', needsLogin: false),
+              () => run(
+                controller.refresh,
+                context.l10n.dynamicuiPostStateRefreshed,
+                needsLogin: false,
+              ),
             ),
-            if (locks.isNotEmpty)
-              const Text('部分操作结果待核对，已阻止重复提交。请先刷新动态并核对已发布内容。'),
+            if (locks.isNotEmpty) Text(context.l10n.dynamicuiLocksNotice),
             if (state.message case final message?)
               Padding(padding: const EdgeInsets.all(12), child: Text(message)),
           ],
@@ -380,11 +441,12 @@ Future<void> showTemporaryDynamicBlocks(BuildContext context) =>
         builder: (context, ref, _) {
           final authors = ref.watch(dynamicContentProvider).hiddenAuthors;
           return DynamicFormDialog(
-            title: '临时屏蔽的UP主',
+            title: context.l10n.dynamicuiTemporaryBlockedUploaders,
             body: ListView(
               children: [
-                const Text('重新启动或切换账号后恢复。'),
-                if (authors.isEmpty) const Text('没有临时屏蔽的UP主'),
+                Text(context.l10n.dynamicuiTempBlocksRestoreHint),
+                if (authors.isEmpty)
+                  Text(context.l10n.dynamicuiNoTempBlockedUploaders),
                 for (final e in authors.entries)
                   ListTile(
                     title: Text(e.value),
@@ -393,7 +455,7 @@ Future<void> showTemporaryDynamicBlocks(BuildContext context) =>
                       onPressed: () => ref
                           .read(dynamicContentProvider.notifier)
                           .restoreAuthor(e.key),
-                      child: const Text('恢复显示'),
+                      child: Text(context.l10n.dynamicuiRestoreVisible),
                     ),
                   ),
               ],
@@ -418,12 +480,12 @@ class _DynamicInteractionDialog extends ConsumerWidget {
             ?.contains('interaction') ==
         true;
     return DynamicFormDialog(
-      title: '互动设置',
+      title: context.l10n.dynamicuiInteractionSettings,
       canClose: !state.busy,
       body: ListView(
         children: [
           SwitchListTile(
-            title: const Text('评论精选'),
+            title: Text(context.l10n.dynamicuiSelectedComments),
             value: s?.selected ?? false,
             onChanged: state.busy || locked || s?.canSelect != true
                 ? null
@@ -432,7 +494,7 @@ class _DynamicInteractionDialog extends ConsumerWidget {
                       .setInteraction(post, v ? 1 : 2),
           ),
           SwitchListTile(
-            title: const Text('允许评论'),
+            title: Text(context.l10n.dynamicuiReplyAllow),
             value: s?.comments ?? false,
             onChanged: state.busy || locked || s?.canComment != true
                 ? null
@@ -448,7 +510,7 @@ class _DynamicInteractionDialog extends ConsumerWidget {
           onPressed: state.busy
               ? null
               : () => ref.read(provider.notifier).loadInteraction(post),
-          child: const Text('刷新设置'),
+          child: Text(context.l10n.dynamicuiRefreshSettings),
         ),
       ],
     );
@@ -475,23 +537,23 @@ class _DynamicBlockDialog extends ConsumerWidget {
     return PopScope(
       canPop: !state.busy,
       child: AlertDialog(
-        title: const Text('拉黑UP主'),
+        title: Text(context.l10n.dynamicuiBlockUploaderTitle),
         content: SingleChildScrollView(
           child: Text(
             !current
-                ? '账号已变化，请重新打开'
+                ? context.l10n.dynamicuiAccountChanged
                 : state.message ??
                       (state.blocked == null
-                          ? '正在读取黑名单状态…'
+                          ? context.l10n.dynamicuiReadingBlocklist
                           : state.blocked == true
-                          ? '该UP主已在黑名单'
-                          : '确定拉黑 $name？'),
+                          ? context.l10n.dynamicuiAlreadyBlocked
+                          : context.l10n.dynamicuiBlockConfirm(name)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: state.busy ? null : () => Navigator.pop(context),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed:
@@ -511,7 +573,11 @@ class _DynamicBlockDialog extends ConsumerWidget {
                       Navigator.pop(context, true);
                     }
                   },
-            child: Text(state.blocked == null ? '刷新状态' : '确定'),
+            child: Text(
+              state.blocked == null
+                  ? context.l10n.dynamicuiRefreshStatus
+                  : context.l10n.dynamicuiConfirm,
+            ),
           ),
         ],
       ),
@@ -559,27 +625,18 @@ class _DynamicReportDialogState extends ConsumerState<_DynamicReportDialog> {
     return PopScope(
       canPop: !state.busy,
       child: DynamicFormDialog(
-        title: '举报动态',
+        title: context.l10n.dynamicuiReportPost,
         canClose: !state.busy,
         body: ListView(
           children: [
             DropdownButtonFormField<int>(
               initialValue: _reason,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: '举报理由'),
+              decoration: InputDecoration(
+                labelText: context.l10n.dynamicuiReportReason,
+              ),
               items: [
-                for (final e in const {
-                  4: '垃圾广告',
-                  8: '引战',
-                  1: '色情',
-                  5: '人身攻击',
-                  3: '违法信息',
-                  9: '涉政谣言',
-                  10: '涉社会事件谣言',
-                  12: '虚假不实信息',
-                  13: '违法信息外链',
-                  0: '其他（请填写说明）',
-                }.entries)
+                for (final e in _reportReasons(context.l10n).entries)
                   DropdownMenuItem(value: e.key, child: Text(e.value)),
               ],
               onChanged: state.busy || locked
@@ -592,10 +649,12 @@ class _DynamicReportDialogState extends ConsumerState<_DynamicReportDialog> {
               maxLength: 500,
               minLines: 3,
               maxLines: 6,
-              decoration: const InputDecoration(labelText: '补充说明'),
+              decoration: InputDecoration(
+                labelText: context.l10n.dynamicuiReportDetail,
+              ),
             ),
             if (state.message case final message?) Text(message),
-            if (locked) const Text('举报已提交或结果未确认，请勿重复举报。'),
+            if (locked) Text(context.l10n.dynamicuiReportLocked),
           ],
         ),
         actions: [
@@ -604,7 +663,10 @@ class _DynamicReportDialogState extends ConsumerState<_DynamicReportDialog> {
                 ? null
                 : () async {
                     if (_reason == 0 && _text.text.trim().isEmpty) {
-                      showAppNotice(context, '请填写举报说明');
+                      showAppNotice(
+                        context,
+                        context.l10n.dynamicuiReportDetailRequired,
+                      );
                       return;
                     }
                     if (await ref
@@ -612,16 +674,32 @@ class _DynamicReportDialogState extends ConsumerState<_DynamicReportDialog> {
                             .report(widget.post, _reason, _text.text) &&
                         context.mounted) {
                       Navigator.pop(context);
-                      showAppNotice(context, '举报已提交');
+                      showAppNotice(
+                        context,
+                        context.l10n.dynamicuiReportSubmitted,
+                      );
                     }
                   },
-            child: const Text('提交举报'),
+            child: Text(context.l10n.dynamicuiSubmitReport),
           ),
         ],
       ),
     );
   }
 }
+
+Map<int, String> _reportReasons(AppLocalizations l10n) => {
+  4: l10n.dynamicuiPostReasonSpam,
+  8: l10n.dynamicuiPostReasonFlameWar,
+  1: l10n.dynamicuiReasonPorn,
+  5: l10n.dynamicuiPostReasonAbuse,
+  3: l10n.dynamicuiPostReasonIllegal,
+  9: l10n.dynamicuiPostReasonPoliticalRumor,
+  10: l10n.dynamicuiPostReasonSocialRumor,
+  12: l10n.dynamicuiPostReasonFalseInfo,
+  13: l10n.dynamicuiPostReasonIllegalLink,
+  0: l10n.dynamicuiPostReasonOther,
+};
 
 class DynamicPostSaveDialog extends ConsumerStatefulWidget {
   const DynamicPostSaveDialog({super.key, required this.post});
@@ -639,9 +717,11 @@ class _DynamicPostSaveDialogState extends ConsumerState<DynamicPostSaveDialog> {
     try {
       final exporter = ref.read(imageExportServiceProvider);
       await exporter.save(await captureWidgetPng(_key));
-      if (mounted) showAppNotice(context, '动态图片已保存');
+      if (mounted) showAppNotice(context, context.l10n.dynamicuiPostImageSaved);
     } catch (_) {
-      if (mounted) showAppNotice(context, '无法保存动态图片，请稍后重试或复制动态链接');
+      if (mounted) {
+        showAppNotice(context, context.l10n.dynamicuiPostImageSaveFailed);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -651,7 +731,7 @@ class _DynamicPostSaveDialogState extends ConsumerState<DynamicPostSaveDialog> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_busy,
     child: DynamicFormDialog(
-      title: '保存动态',
+      title: context.l10n.dynamicuiSavePost,
       canClose: !_busy,
       body: SingleChildScrollView(
         child: RepaintBoundary(
@@ -681,7 +761,11 @@ class _DynamicPostSaveDialogState extends ConsumerState<DynamicPostSaveDialog> {
           onPressed: _busy || !ref.watch(imageExportServiceProvider).supported
               ? null
               : _save,
-          child: Text(_busy ? '保存中…' : '保存图片'),
+          child: Text(
+            _busy
+                ? context.l10n.dynamicuiSaving
+                : context.l10n.dynamicuiSaveImage,
+          ),
         ),
       ],
     ),
@@ -696,7 +780,7 @@ Future<void> sharePostToMessage(
 }) async {
   if (!ref.read(authControllerProvider).isSignedIn) {
     if (onLogin == null) {
-      showAppNotice(context, '请先登录后操作');
+      showAppNotice(context, context.l10n.dynamicuiLoginRequired);
     } else {
       onLogin();
     }
@@ -714,7 +798,7 @@ Future<void> sharePostToMessage(
     builder: (_) => const DynamicMentionPicker(),
   );
   if (user == null || !context.mounted || !current()) return;
-  final noun = post.commentTarget?.type.value == 12 ? '专栏' : '动态';
+  final article = post.commentTarget?.type.value == 12;
   final needsConfirmation =
       ref
           .read(dynamicContentProvider)
@@ -724,20 +808,28 @@ Future<void> sharePostToMessage(
   final confirmed = await showAppDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('分享至消息'),
+      title: Text(context.l10n.dynamicuiShareToMessage),
       content: Text(
         needsConfirmation
-            ? '上一次发送给 ${user.name} 的结果未确认。请先核对该会话，确认这条$noun未发送后再试。'
-            : '发送这条$noun给 ${user.name}？',
+            ? (article
+                  ? context.l10n.dynamicuiShareRetryArticle(user.name)
+                  : context.l10n.dynamicuiShareRetryPost(user.name))
+            : (article
+                  ? context.l10n.dynamicuiShareConfirmArticle(user.name)
+                  : context.l10n.dynamicuiShareConfirmPost(user.name)),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('取消'),
+          child: Text(context.l10n.actionCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: Text(needsConfirmation ? '确认未发送并重试' : '确定'),
+          child: Text(
+            needsConfirmation
+                ? context.l10n.dynamicuiConfirmNotSentRetry
+                : context.l10n.dynamicuiConfirm,
+          ),
         ),
       ],
     ),
@@ -754,7 +846,9 @@ Future<void> sharePostToMessage(
           confirmedUnsent: needsConfirmation,
         );
     if (!context.mounted || !current()) return;
-    final message = success ? '已发送至消息' : ref.read(provider).message;
+    final message = success
+        ? context.l10n.dynamicuiSentToMessage
+        : ref.read(provider).message;
     if (message != null) showAppNotice(context, message);
   } finally {
     subscription.close();

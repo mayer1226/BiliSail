@@ -11,6 +11,7 @@ import '../application/pgc_danmaku_controller.dart';
 import '../domain/pgc_danmaku_repository.dart';
 import '../domain/pgc_repository.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../../l10n/l10n.dart';
 
 final class PgcDanmakuComposer extends ConsumerStatefulWidget {
   const PgcDanmakuComposer({
@@ -128,7 +129,9 @@ final class _PgcDanmakuComposerState extends ConsumerState<PgcDanmakuComposer> {
               style: const TextStyle(fontSize: 12, color: Colors.white),
               onSubmitted: (_) => _send(),
               decoration: InputDecoration(
-                hintText: state.signedIn ? '发个友善的弹幕见证当下' : '登录后发送弹幕',
+                hintText: state.signedIn
+                    ? context.l10n.browsePgcDanmakuHint
+                    : context.l10n.browseSignInToSendDanmaku,
                 hintStyle: const TextStyle(fontSize: 12, color: Colors.white60),
                 counterText: '',
                 isDense: true,
@@ -139,19 +142,24 @@ final class _PgcDanmakuComposerState extends ConsumerState<PgcDanmakuComposer> {
           ),
           if (state.uncertain)
             Tooltip(
-              message: '核对上一条弹幕的发送结果后恢复发送',
+              message: context.l10n.browsePgcVerifyToResume,
               child: TextButton(
                 onPressed: state.busy
                     ? null
                     : ref.read(provider.notifier).acknowledgeUncertain,
-                child: const Text('已核对', style: TextStyle(fontSize: 12)),
+                child: Text(
+                  context.l10n.browseVerified,
+                  style: TextStyle(fontSize: 12),
+                ),
               ),
             )
           else
             TextButton(
               onPressed: state.busy ? null : _send,
               child: Text(
-                state.busy ? '发送中' : '发送',
+                state.busy
+                    ? context.l10n.browseSending
+                    : context.l10n.browseSend,
                 style: const TextStyle(fontSize: 12),
               ),
             ),

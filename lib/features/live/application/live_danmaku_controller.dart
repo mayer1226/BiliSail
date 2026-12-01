@@ -6,6 +6,7 @@ import '../../auth/application/auth_controller.dart';
 import '../domain/live_danmaku_repository.dart';
 import '../domain/live_room.dart';
 import 'live_controller.dart';
+import '../../../l10n/current_l10n.dart';
 
 final liveDanmakuRepositoryProvider = Provider<LiveDanmakuRepository>(
   (ref) =>
@@ -162,7 +163,9 @@ final class LiveDanmakuController extends Notifier<LiveDanmakuState> {
       if (!current()) return;
       state = state.copyWith(
         emoticonsLoading: false,
-        emoticonsMessage: error is AppFailure ? error.message : '表情包加载失败，请重试',
+        emoticonsMessage: error is AppFailure
+            ? error.message
+            : CurrentL10n.value.browseEmoticonsLoadFailed,
       );
     }
   }
@@ -203,7 +206,7 @@ final class LiveDanmakuController extends Notifier<LiveDanmakuState> {
         busy: false,
         draft: '',
         clearSelected: true,
-        message: '弹幕已发送',
+        message: CurrentL10n.value.browseDanmakuSent,
       );
       return true;
     } catch (error) {
@@ -217,12 +220,12 @@ final class LiveDanmakuController extends Notifier<LiveDanmakuState> {
         busy: false,
         uncertain: uncertain,
         message: uncertain
-            ? '发送结果暂时无法确认，请核对聊天记录后再发送'
+            ? CurrentL10n.value.browseLiveSendUncertain
             : error is AppFailure
             ? (error.kind == AppFailureKind.permission
-                  ? '发送被拒绝，请检查禁言、弹幕长度或表情权限'
+                  ? CurrentL10n.value.browseLiveSendRejected
                   : error.message)
-            : '弹幕发送失败，请稍后重试',
+            : CurrentL10n.value.browseDanmakuSendFailed,
       );
       return false;
     }

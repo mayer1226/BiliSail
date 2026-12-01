@@ -5,6 +5,7 @@ import 'package:bili_api/bili_api.dart';
 
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
 import '../domain/comment_video_link.dart';
@@ -40,12 +41,21 @@ final class PublicCommentVideoLinkRepository
       return await _resolve(uri, cancellation).timeout(timeout);
     } on TimeoutException {
       cancellation.cancel();
-      throw const AppFailure(AppFailureKind.timeout, '视频链接解析超时，请稍后重试');
+      throw AppFailure(
+        AppFailureKind.timeout,
+        CurrentL10n.value.commentVideoLinkTimeout,
+      );
     } on IOException {
       _check(cancellation);
-      throw const AppFailure(AppFailureKind.network, '视频链接解析失败，请检查网络后重试');
+      throw AppFailure(
+        AppFailureKind.network,
+        CurrentL10n.value.commentVideoLinkFailed,
+      );
     } on FormatException {
-      throw const AppFailure(AppFailureKind.protocol, '视频链接格式异常');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.commentVideoLinkInvalid,
+      );
     } finally {
       untrack();
     }
@@ -68,7 +78,10 @@ final class PublicCommentVideoLinkRepository
       }
       if (!isBilibiliShortLink(target)) return null;
       if (redirects == 3 || !seen.add(target)) {
-        throw const AppFailure(AppFailureKind.protocol, '视频短链接重定向异常');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.commentShortLinkRedirectInvalid,
+        );
       }
       final location = await expand(target, cancellation, timeout);
       _check(cancellation);
@@ -80,7 +93,10 @@ final class PublicCommentVideoLinkRepository
 
   static void _check(RequestCancellation cancellation) {
     if (cancellation.isCancelled) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.commentRequestCancelled,
+      );
     }
   }
 }
@@ -106,12 +122,18 @@ Future<Uri?> readBilibiliShortLinkLocation(
         if ([301, 302, 303, 307, 308].contains(response.statusCode)) {
           final location = response.headers.value(HttpHeaders.locationHeader);
           if (location == null) {
-            throw const AppFailure(AppFailureKind.protocol, '视频短链接缺少目标地址');
+            throw AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.commentShortLinkNoTarget,
+            );
           }
           return uri.resolve(location);
         }
         if (response.statusCode == HttpStatus.ok) return null;
-        throw const AppFailure(AppFailureKind.network, '视频短链接暂时无法访问');
+        throw AppFailure(
+          AppFailureKind.network,
+          CurrentL10n.value.commentShortLinkUnreachable,
+        );
       } finally {
         // No HTML body is needed, including on unsupported/error responses.
         await response.listen((_) {}).cancel();

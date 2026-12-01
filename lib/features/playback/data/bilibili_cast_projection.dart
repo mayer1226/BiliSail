@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:pointycastle/export.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/casting.dart';
 
 /// Bilibili's UPnP extension identifies the content so the receiver can fetch
@@ -26,7 +27,10 @@ String encodeBilibiliCastProjection(CastMedia media) {
       request.position.isNegative ||
       !request.speed.isFinite ||
       request.speed <= 0) {
-    throw const AppFailure(AppFailureKind.protocol, '当前内容缺少有效的 B站投屏信息');
+    throw AppFailure(
+      AppFailureKind.protocol,
+      CurrentL10n.value.playbackFailCastNoBiliInfo,
+    );
   }
   final contentType = request.isLive ? 3 : (episodeId == null ? 0 : 1);
   final position = request.isLive ? 0 : request.position.inSeconds;

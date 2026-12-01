@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/presentation/workspace_activity.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../../shared/ui/paging_tab_strip.dart';
 import '../../../shared/ui/retained_tab_view.dart';
@@ -25,6 +26,13 @@ enum AccountContentTab {
     watchLater => '稍后再看',
     favorites => '我的收藏',
     downloads => '下载',
+  };
+
+  String localized(AppLocalizations l10n) => switch (this) {
+    history => l10n.accountHistory,
+    watchLater => l10n.channelWatchLater,
+    favorites => l10n.channelFavorites,
+    downloads => l10n.navDownloads,
   };
 }
 
@@ -116,7 +124,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               if (widget.showSettings)
                 IconButton(
                   key: const ValueKey('account-open-settings'),
-                  tooltip: '设置',
+                  tooltip: context.l10n.navSettings,
                   icon: const Icon(Icons.settings_outlined),
                   onPressed: () => widget.onNavigate?.call('/settings'),
                 ),
@@ -142,7 +150,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     onSelected: _select,
                     progress: _progress,
                     itemKey: (tab) => ValueKey('account-tab-${tab.name}'),
-                    labelBuilder: (context, tab) => Text(tab.label),
+                    labelBuilder: (context, tab) =>
+                        Text(tab.localized(context.l10n)),
                     spacing: 0,
                     fullWidthIndicator: true,
                     unselectedColor: theme.colorScheme.onSurfaceVariant,
@@ -217,14 +226,17 @@ class _AccountProfileBar extends StatelessWidget {
         ? IconButton(
             onPressed: onRetry,
             tooltip: overview.error is AppFailure
-                ? '${(overview.error as AppFailure).message}，重试账号资料'
-                : '账号资料加载失败，重试账号资料',
+                ? context.l10n.accountRetryProfileWithReason(
+                    (overview.error as AppFailure).message,
+                  )
+                : context.l10n.accountRetryProfile,
             icon: const Icon(Icons.refresh, size: 18),
           )
         : null;
     final statistics = [
       _AccountStatistic(
-        label: '关注',
+        label: context.l10n.accountFollowing,
+        keyName: '关注',
         value: data?.following,
         inline: largeText,
         onTap: onOpenSection == null
@@ -232,7 +244,8 @@ class _AccountProfileBar extends StatelessWidget {
             : () => onOpenSection?.call('following'),
       ),
       _AccountStatistic(
-        label: '粉丝',
+        label: context.l10n.accountFollowers,
+        keyName: '粉丝',
         value: data?.followers,
         inline: largeText,
         onTap: onOpenSection == null
@@ -240,7 +253,8 @@ class _AccountProfileBar extends StatelessWidget {
             : () => onOpenSection?.call('followers'),
       ),
       _AccountStatistic(
-        label: '动态',
+        label: context.l10n.navDynamic,
+        keyName: '动态',
         value: data?.dynamics,
         inline: largeText,
         onTap: onOpenSection == null
@@ -255,14 +269,17 @@ class _AccountProfileBar extends StatelessWidget {
               padding: EdgeInsets.only(top: topPadding),
               child: Text(
                 prefix,
-                semanticsLabel: '$prefix币',
+                semanticsLabel: '$prefix${context.l10n.accountCoinSuffix}',
                 style: theme.textTheme.bodySmall,
               ),
             ),
             Padding(
               padding: EdgeInsets.only(top: topPadding),
               child: ExcludeSemantics(
-                child: Text('币', style: theme.textTheme.bodySmall),
+                child: Text(
+                  context.l10n.accountCoinSuffix,
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
             ),
             Padding(
@@ -284,8 +301,12 @@ class _AccountProfileBar extends StatelessWidget {
             defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              balanceRow('硬', data?.coins),
-              balanceRow('B', data?.bCoins, topPadding: 2),
+              balanceRow(context.l10n.accountCoinPrefix, data?.coins),
+              balanceRow(
+                context.l10n.accountBCoinPrefix,
+                data?.bCoins,
+                topPadding: 2,
+              ),
             ],
           ),
         ),
@@ -309,7 +330,11 @@ class _AccountProfileBar extends StatelessWidget {
                   textStyle: theme.textTheme.bodySmall,
                 )
               : null,
-          child: Text(signedIn ? '退出登录' : '登录账号'),
+          child: Text(
+            signedIn
+                ? context.l10n.accountSignOut
+                : context.l10n.accountSignInAction,
+          ),
         );
         final identity = _AccountIdentity(
           auth: auth,
@@ -406,9 +431,13 @@ class _AccountIdentity extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Tooltip(
-                      message: signedIn ? auth.userName ?? '我的账号' : '未登录',
+                      message: signedIn
+                          ? auth.userName ?? context.l10n.accountMyAccount
+                          : context.l10n.accountNotSignedIn,
                       child: Text(
-                        signedIn ? auth.userName ?? '我的账号' : '未登录',
+                        signedIn
+                            ? auth.userName ?? context.l10n.accountMyAccount
+                            : context.l10n.accountNotSignedIn,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium,
@@ -421,13 +450,18 @@ class _AccountIdentity extends StatelessWidget {
                         runSpacing: 2,
                         children: [
                           Text(
-                            '等级 ${level ?? '—'}',
+                            context.l10n.accountLevel('${level ?? '—'}'),
                             style: theme.textTheme.bodySmall,
                           ),
                           Text(
                             level != null && level >= 6
-                                ? '已满级 · ${data?.currentExperience ?? '—'}'
-                                : '经验 ${data?.currentExperience ?? '—'} / ${data?.nextExperience ?? '—'}',
+                                ? context.l10n.accountMaxLevel(
+                                    '${data?.currentExperience ?? '—'}',
+                                  )
+                                : context.l10n.accountExperience(
+                                    '${data?.currentExperience ?? '—'}',
+                                    '${data?.nextExperience ?? '—'}',
+                                  ),
                             style: theme.textTheme.bodySmall,
                           ),
                         ],
@@ -445,10 +479,13 @@ class _AccountIdentity extends StatelessWidget {
                                   value: progress,
                                   minHeight: 2,
                                   borderRadius: BorderRadius.circular(2),
-                                  semanticsLabel: '经验进度',
+                                  semanticsLabel:
+                                      context.l10n.accountExperienceProgress,
                                 )
                               : Semantics(
-                                  label: '经验进度未知',
+                                  label: context
+                                      .l10n
+                                      .accountExperienceProgressUnknown,
                                   child: SizedBox(
                                     key: const ValueKey(
                                       'account-experience-progress-unknown',
@@ -463,7 +500,10 @@ class _AccountIdentity extends StatelessWidget {
                         ),
                       ),
                     ] else
-                      Text('登录后同步观看内容', style: theme.textTheme.bodySmall),
+                      Text(
+                        context.l10n.accountLoginToSyncWatching,
+                        style: theme.textTheme.bodySmall,
+                      ),
                   ],
                 ),
               ),
@@ -478,12 +518,14 @@ class _AccountIdentity extends StatelessWidget {
 class _AccountStatistic extends StatelessWidget {
   const _AccountStatistic({
     required this.label,
+    required this.keyName,
     required this.value,
     required this.onTap,
     this.inline = false,
   });
 
   final String label;
+  final String keyName;
   final int? value;
   final VoidCallback? onTap;
   final bool inline;
@@ -492,7 +534,7 @@ class _AccountStatistic extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return TextButton(
-      key: ValueKey('account-statistic-$label'),
+      key: ValueKey('account-statistic-$keyName'),
       onPressed: onTap,
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),

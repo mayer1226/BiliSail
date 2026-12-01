@@ -2,6 +2,7 @@ import '../../../domain/user.dart';
 import '../../../domain/comment_target.dart';
 import '../../../domain/content_link.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 
 import 'package:bili_api/bili_api.dart';
 
@@ -158,7 +159,10 @@ final class ApiCommentsRepository
         const Duration(seconds: 15),
         onTimeout: () {
           cancellation.cancel();
-          throw const AppFailure(AppFailureKind.timeout, '评论定位超时，请稍后重试');
+          throw AppFailure(
+            AppFailureKind.timeout,
+            CurrentL10n.value.commentLocateTimeout,
+          );
         },
       );
     } finally {

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/content_detail_page.dart';
 import '../../../shared/ui/content_link_scope.dart';
 import '../../../shared/ui/dynamic_post_interactions.dart';
@@ -38,11 +39,15 @@ class DynamicDetailScreen extends ConsumerWidget {
         ? ref.watch(provider)
         : null;
     Widget frame(Widget body) => ContentDetailPage(
-      title: '动态详情',
+      title: context.l10n.tabDynamicDetail,
       backButtonKey: const ValueKey('dynamic-detail-back'),
       body: body,
     );
-    if (state == null) return frame(const StateView.empty(message: '动态地址无效'));
+    if (state == null) {
+      return frame(
+        StateView.empty(message: context.l10n.dynamicuiDetailInvalidAddress),
+      );
+    }
     return state.when(
       skipLoadingOnRefresh: false,
       data: (post) => DynamicDetailPage(
@@ -54,10 +59,14 @@ class DynamicDetailScreen extends ConsumerWidget {
         onOpenLink: onOpenLink,
         onLogin: onLogin,
       ),
-      loading: () => frame(const StateView.loading(message: '正在加载动态…')),
+      loading: () => frame(
+        StateView.loading(message: context.l10n.dynamicuiDetailLoading),
+      ),
       error: (error, _) => frame(
         StateView.error(
-          message: error is AppFailure ? error.message : '动态加载失败，请稍后再试',
+          message: error is AppFailure
+              ? error.message
+              : context.l10n.dynamicuiDetailLoadFailed,
           onAction: () => ref.invalidate(provider),
         ),
       ),

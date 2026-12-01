@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:xml/xml.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/casting.dart';
 import 'bilibili_cast_projection.dart';
@@ -243,7 +244,10 @@ final class DlnaCastRepository implements CastDeviceRepository {
       );
       if (!search.isCancelled && workingSockets == 0) {
         fail(
-          const AppFailure(AppFailureKind.network, '无法搜索投屏设备，请检查局域网权限和网络连接'),
+          AppFailure(
+            AppFailureKind.network,
+            CurrentL10n.value.playbackFailDlnaSearch,
+          ),
           StackTrace.current,
         );
       }
@@ -257,7 +261,10 @@ final class DlnaCastRepository implements CastDeviceRepository {
         start().catchError((Object error, StackTrace stack) {
           fail(
             error is IOException
-                ? const AppFailure(AppFailureKind.network, '无法读取局域网接口，请检查网络连接')
+                ? AppFailure(
+                    AppFailureKind.network,
+                    CurrentL10n.value.playbackFailDlnaInterfaces,
+                  )
                 : error,
             stack,
           );
@@ -352,13 +359,19 @@ final class DlnaCastRepository implements CastDeviceRepository {
     // identity-only projection using this sender's metadata and session.
     final enhanced = media.receiverResolves;
     if (enhanced && device.bilibiliService == null) {
-      throw const AppFailure(AppFailureKind.protocol, '投屏设备不支持电视弹幕模式');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.playbackFailDlnaNoTvDanmaku,
+      );
     }
     final uri = enhanced
         ? Uri.parse('bilibili://projection?proj_source=bilibili&_nva_ext_=')
         : media.uri;
     if (uri == null || (!enhanced && !isDlnaHttpUri(uri))) {
-      throw const AppFailure(AppFailureKind.protocol, '未取得可投屏的媒体地址');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.playbackFailDlnaNoMediaUri,
+      );
     }
     final projection = enhanced ? encodeBilibiliCastProjection(media) : null;
     final metadata = XmlBuilder()
@@ -439,7 +452,10 @@ final class DlnaCastRepository implements CastDeviceRepository {
     final service = device.bilibiliService;
     if (service == null ||
         !sameDlnaHost(service.controlUri, device.controlUri)) {
-      throw const AppFailure(AppFailureKind.protocol, '投屏设备不支持弹幕控制');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.playbackFailDlnaNoDanmakuControl,
+      );
     }
     return _action(
       device,
@@ -512,7 +528,10 @@ final class DlnaCastRepository implements CastDeviceRepository {
       }
     }
     throw failure ??
-        const AppFailure(AppFailureKind.network, '无法连接投屏设备，请重新搜索后重试');
+        AppFailure(
+          AppFailureKind.network,
+          CurrentL10n.value.playbackFailDlnaConnect,
+        );
   }
 
   Future<void> _performAction(
@@ -531,7 +550,10 @@ final class DlnaCastRepository implements CastDeviceRepository {
             RegExp(
               r'^urn:(app-bilibili-com|schemas-upnp-org):service:NirvanaControl:[1-9][0-9]*$',
             ).hasMatch(type))) {
-      throw const AppFailure(AppFailureKind.protocol, '投屏设备协议不受支持');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.playbackFailDlnaProtocol,
+      );
     }
     final builder = XmlBuilder();
     builder.element(
@@ -571,13 +593,16 @@ final class DlnaCastRepository implements CastDeviceRepository {
           .map((node) => node.name.local)
           .toSet();
       if (names.contains('Fault') || !names.contains('${action}Response')) {
-        throw const AppFailure(
+        throw AppFailure(
           AppFailureKind.playback,
-          '设备未接受投屏操作，请在电视上检查播放状态后重试',
+          CurrentL10n.value.playbackFailDlnaRejected,
         );
       }
     } on XmlException {
-      throw const AppFailure(AppFailureKind.protocol, '投屏设备返回了无法识别的数据');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.playbackFailDlnaUnrecognized,
+      );
     }
   }
 
@@ -591,7 +616,10 @@ final class DlnaCastRepository implements CastDeviceRepository {
   }) async {
     _check(cancellation);
     if (!isDlnaHttpUri(uri)) {
-      throw const AppFailure(AppFailureKind.protocol, '投屏设备地址无效');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.playbackFailDlnaBadAddress,
+      );
     }
     final host = DlnaHost.parse(uri.host, uriHost: true);
     // Scope selects a local interface, not the HTTP Host or TLS peer identity.
@@ -649,37 +677,43 @@ final class DlnaCastRepository implements CastDeviceRepository {
         final bytes = <int>[];
         await for (final chunk in response) {
           if (bytes.length + chunk.length > 256 * 1024) {
-            throw const AppFailure(AppFailureKind.protocol, '投屏设备响应过大');
+            throw AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.playbackFailDlnaTooLarge,
+            );
           }
           bytes.addAll(chunk);
         }
         _check(cancellation);
         if (response.statusCode < 200 || response.statusCode >= 300) {
-          throw const AppFailure(
+          throw AppFailure(
             AppFailureKind.playback,
-            '投屏设备拒绝了操作，请检查设备状态后重试',
+            CurrentL10n.value.playbackFailDlnaRefused,
           );
         }
         return utf8.decode(bytes);
       })().timeout(timeout);
     } on TimeoutException {
       _check(cancellation);
-      const failure = AppFailure(
+      final failure = AppFailure(
         AppFailureKind.timeout,
-        '投屏设备响应超时，请检查电视播放状态后重试',
+        CurrentL10n.value.playbackFailDlnaTimeout,
       );
       if (action != null && !connected) throw _DlnaConnectionFailure(failure);
       throw failure;
     } on IOException {
       _check(cancellation);
-      const failure = AppFailure(
+      final failure = AppFailure(
         AppFailureKind.network,
-        '无法连接投屏设备，请确认设备与本机在同一局域网',
+        CurrentL10n.value.playbackFailDlnaUnreachable,
       );
       if (action != null && !connected) throw _DlnaConnectionFailure(failure);
       throw failure;
     } on FormatException {
-      throw const AppFailure(AppFailureKind.protocol, '投屏设备返回了无法识别的数据');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.playbackFailDlnaUnrecognized,
+      );
     } finally {
       client.close(force: true);
       _clients.remove(client);
@@ -688,7 +722,10 @@ final class DlnaCastRepository implements CastDeviceRepository {
 
   void _check(RequestCancellation cancellation) {
     if (cancellation.isCancelled || _disposed) {
-      throw const AppFailure(AppFailureKind.cancelled, '投屏操作已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.playbackFailDlnaCancelled,
+      );
     }
   }
 

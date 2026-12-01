@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/comment_target.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/comments_panel.dart';
 import '../../auth/application/auth_controller.dart';
@@ -111,14 +112,16 @@ class _MessageReplyDialog extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '回复 @${entry.replyContext?.author ?? ''}',
+                      context.l10n.inboxReplyTo(
+                        entry.replyContext?.author ?? '',
+                      ),
                       style: Theme.of(context).textTheme.titleMedium,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   IconButton(
-                    tooltip: '关闭回复',
+                    tooltip: context.l10n.inboxReplyClose,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
                   ),
@@ -145,7 +148,7 @@ class _MessageReplyDialog extends ConsumerWidget {
                     onOpenTarget?.call(targetUrl);
                   },
                   icon: const Icon(Icons.play_circle_outline, size: 18),
-                  label: const Text('查看原视频或内容'),
+                  label: Text(context.l10n.inboxReplyViewOriginal),
                 ),
               ),
             Flexible(

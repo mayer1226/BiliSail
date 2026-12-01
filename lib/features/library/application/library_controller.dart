@@ -4,6 +4,7 @@ import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/library_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final libraryRepositoryProvider = Provider<LibraryRepository>(
   (ref) =>
@@ -77,7 +78,10 @@ final class HistoryController extends Notifier<HistoryState> {
   void _validateCursor(WatchHistoryPage page) {
     if (page.hasMore &&
         (page.nextCursor == null || _seenCursors.contains(page.nextCursor))) {
-      throw const AppFailure(AppFailureKind.protocol, '历史分页游标没有前进，请刷新重试');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseHistoryCursorStalled,
+      );
     }
   }
 
@@ -115,7 +119,10 @@ final class HistoryController extends Notifier<HistoryState> {
       limitReached: limit,
       writeUncertain: !refreshed && state.writeUncertain,
       pageError: page.hasMore && !limit && _emptyPages >= 3
-          ? const AppFailure(AppFailureKind.protocol, '连续多页没有新增记录，可重试继续加载')
+          ? AppFailure(
+              AppFailureKind.protocol,
+              CurrentL10n.value.browseHistoryNoNewRecords,
+            )
           : null,
     );
   }
@@ -227,7 +234,10 @@ final class HistoryController extends Notifier<HistoryState> {
     if (key == null ||
         !RegExp(r'^(archive|pgc|live|article|article-list|cheese)_[1-9][0-9]*$')
             .hasMatch(key)) {
-      throw const AppFailure(AppFailureKind.protocol, '该记录缺少历史标识，请刷新后重试');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseHistoryMissingId,
+      );
     }
     if (!(state.items.asData?.value.contains(entry) ?? false)) return false;
     return _write(key);
@@ -244,7 +254,10 @@ final class HistoryController extends Notifier<HistoryState> {
     }
     final repository = ref.read(libraryRepositoryProvider);
     if (repository is! WatchHistoryMutations) {
-      throw const AppFailure(AppFailureKind.protocol, '历史操作暂不可用');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseHistoryUnavailable,
+      );
     }
     final previous = _cancellation;
     if (previous == null || !_current(_generation, previous)) return false;

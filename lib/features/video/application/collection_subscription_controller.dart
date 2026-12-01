@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/collection_subscription_repository.dart';
 import '../domain/video_actions_repository.dart';
@@ -102,7 +103,9 @@ class CollectionSubscriptionController
       state = CollectionSubscriptionState(
         signedIn: true,
         subscribed: null,
-        message: _message(error) ?? '订阅状态加载失败，请刷新',
+        message:
+            _message(error) ??
+            CurrentL10n.value.videoCollectionSubscriptionLoadFailed,
       );
     }
   }
@@ -152,7 +155,9 @@ class CollectionSubscriptionController
         signedIn: true,
         subscribed: uncertain ? null : !subscribed,
         uncertain: uncertain,
-        message: uncertain ? '订阅结果暂时无法确认，请刷新状态后再操作' : _message(error),
+        message: uncertain
+            ? CurrentL10n.value.videoCollectionSubscriptionUncertain
+            : _message(error),
       );
       return false;
     }
@@ -162,5 +167,5 @@ class CollectionSubscriptionController
       ? error.kind == AppFailureKind.cancelled
             ? null
             : error.message
-      : '合集订阅操作失败，请稍后重试';
+      : CurrentL10n.value.videoCollectionSubscriptionFailed;
 }

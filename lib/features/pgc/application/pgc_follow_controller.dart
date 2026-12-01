@@ -5,6 +5,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/pgc_follow_repository.dart';
 import '../domain/pgc_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final pgcFollowRepositoryProvider = Provider<PgcFollowRepository>(
   (ref) =>
@@ -131,7 +132,9 @@ class PgcFollowController extends Notifier<PgcFollowState> {
         signedIn: true,
         followed: uncertain ? null : followed,
         uncertain: uncertain,
-        message: uncertain ? '追番结果暂时无法确认，请刷新状态后再操作' : _message(error),
+        message: uncertain
+            ? CurrentL10n.value.browsePgcFollowUncertain
+            : _message(error),
       );
       return false;
     }
@@ -141,5 +144,5 @@ class PgcFollowController extends Notifier<PgcFollowState> {
       ? error.kind == AppFailureKind.cancelled
             ? null
             : error.message
-      : '追番操作失败，请稍后重试';
+      : CurrentL10n.value.browsePgcFollowFailed;
 }

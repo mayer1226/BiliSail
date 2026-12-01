@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:bili_player/bili_player.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/playback_session.dart';
 import '../domain/playback_repository.dart';
 import '../domain/content_playback.dart';
 import 'live_stream_picker.dart';
+import '../application/playback_domain_labels.dart';
 import 'playback_snapshot_builder.dart';
 import 'player_control_labels.dart';
 import 'listening_sleep_timer_button.dart';
@@ -53,12 +55,12 @@ class PlayerMoreDialog extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '更多播放选项',
+                      context.l10n.playbackMoreOptions,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
                   IconButton(
-                    tooltip: '关闭更多播放选项',
+                    tooltip: context.l10n.playbackCloseMoreOptions,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
                   ),
@@ -140,23 +142,26 @@ class PlayerMoreDialog extends StatelessWidget {
               session.contentTarget is! OfflinePlaybackTarget &&
               !session.isResolving))
         action(
-          '重新加载',
+          context.l10n.playbackReload,
           Icons.refresh,
           () => leave(() => unawaited(session.retry())),
         ),
       if (media != null && (session.isLive || media.qualities.length > 1))
         ExpansionTile(
-          title: const Text('清晰度'),
+          title: Text(context.l10n.playbackVideoQuality),
           children: [
             if (session.isLive)
               choice(
-                '清晰度 自动',
+                context.l10n.playbackMoreQualityAuto,
                 session.requestedQuality == 0,
                 () => unawaited(session.changeQuality(0)),
               ),
             for (final quality in media.qualities)
               choice(
-                '清晰度 ${media.qualityLabels[quality] ?? playbackQualityLabel(quality)}',
+                context.l10n.playbackMoreQuality(
+                  media.qualityLabels[quality] ??
+                      playbackQualityLabel(quality, context.l10n),
+                ),
                 quality == media.quality &&
                     (!session.isLive || session.requestedQuality != 0),
                 () => unawaited(session.changeQuality(quality)),
@@ -165,7 +170,7 @@ class PlayerMoreDialog extends StatelessWidget {
         ),
       if (!session.isLive)
         ExpansionTile(
-          title: const Text('播放速度'),
+          title: Text(context.l10n.playbackSpeed),
           subtitle: Text('${snapshot.rate}x'),
           children: [
             for (final rate in session.playbackRates)
@@ -178,15 +183,17 @@ class PlayerMoreDialog extends StatelessWidget {
         ),
       if (!session.isLive && media != null && media.audioTracks.isNotEmpty)
         ExpansionTile(
-          title: const Text('音质'),
+          title: Text(context.l10n.playbackAudioQuality),
           subtitle: switch (media.audioQuality) {
-            final quality? => Text(playbackAudioQualityLabel(quality)),
+            final quality? => Text(
+              playbackAudioQualityLabel(quality, context.l10n),
+            ),
             null => null,
           },
           children: [
             for (final option in media.audioTracks)
               choice(
-                playbackAudioQualityLabel(option.quality),
+                playbackAudioQualityLabel(option.quality, context.l10n),
                 media.audioQuality == option.quality,
                 () => unawaited(session.changeAudioQuality(option.quality)),
               ),
@@ -194,16 +201,16 @@ class PlayerMoreDialog extends StatelessWidget {
         ),
       if (session.subtitleTracks.isNotEmpty)
         ExpansionTile(
-          title: const Text('字幕'),
+          title: Text(context.l10n.playbackSubtitles),
           children: [
             choice(
-              '关闭字幕',
+              context.l10n.playbackSubtitlesOff,
               session.selectedSubtitle == -1,
               () => unawaited(session.selectSubtitle(-1)),
             ),
             for (var i = 0; i < session.subtitleTracks.length; i++)
               choice(
-                playbackSubtitleLabel(session.subtitleTracks[i]),
+                playbackSubtitleLabel(session.subtitleTracks[i], context.l10n),
                 session.selectedSubtitle == i,
                 () => unawaited(session.selectSubtitle(i)),
               ),
@@ -211,14 +218,16 @@ class PlayerMoreDialog extends StatelessWidget {
         ),
       if (session.voiceTracks.isNotEmpty)
         ExpansionTile(
-          title: const Text('语音翻译'),
+          title: Text(context.l10n.playbackVoiceTranslation),
           children: [
             for (final voice in [
               const PlaybackVoice.original(),
               ...session.voiceTracks,
             ])
               choice(
-                '语音 ${playbackVoiceLabel(voice)}',
+                context.l10n.playbackMoreVoice(
+                  playbackVoiceLabel(voice, context.l10n),
+                ),
                 voice.key == session.selectedVoice.key,
                 () => unawaited(session.changeVoice(voice)),
               ),
@@ -226,7 +235,7 @@ class PlayerMoreDialog extends StatelessWidget {
         ),
       if (session.isLive && media != null) ...[
         action(
-          '直播流与线路',
+          context.l10n.playbackLiveStreamAndLine,
           Icons.settings_input_antenna,
           () => unawaited(
             showLiveStreamPicker(
@@ -239,11 +248,13 @@ class PlayerMoreDialog extends StatelessWidget {
         ),
         if (media.video.urls.length > 1)
           ExpansionTile(
-            title: const Text('直播线路'),
+            title: Text(context.l10n.playbackLiveLines),
             children: [
               for (var line = 0; line < media.video.urls.length; line++)
                 choice(
-                  '直播线路 ${liveLineLabel(line)}',
+                  context.l10n.playbackMoreLiveLine(
+                    localizedLiveLine(context.l10n, line),
+                  ),
                   line == session.liveLine,
                   () => unawaited(session.changeLiveLine(line)),
                 ),
@@ -255,7 +266,7 @@ class PlayerMoreDialog extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('音量 ${snapshot.volume.round()}%'),
+            Text(context.l10n.playbackVolumePercent(snapshot.volume.round())),
             Slider(
               key: const ValueKey('player-more-volume'),
               value: snapshot.volume.clamp(0, 100),
@@ -267,13 +278,29 @@ class PlayerMoreDialog extends StatelessWidget {
         ),
       ),
       const Divider(),
-      action('播放配置', Icons.settings_outlined, () => unawaited(onSettings(0))),
-      action('弹幕配置', Icons.tune, () => unawaited(onSettings(1))),
+      action(
+        context.l10n.playbackConfigPlayback,
+        Icons.settings_outlined,
+        () => unawaited(onSettings(0)),
+      ),
+      action(
+        context.l10n.playbackConfigDanmaku,
+        Icons.tune,
+        () => unawaited(onSettings(1)),
+      ),
       if (!session.isLive)
-        action('字幕样式', Icons.text_fields, () => unawaited(onSettings(2))),
+        action(
+          context.l10n.playbackConfigSubtitle,
+          Icons.text_fields,
+          () => unawaited(onSettings(2)),
+        ),
       if (session.contentTarget == null ||
           session.contentTarget is PgcPlaybackTarget)
-        action('空降助手', Icons.fast_forward, () => unawaited(onSettings(3))),
+        action(
+          context.l10n.playbackSettingsTabSponsor,
+          Icons.fast_forward,
+          () => unawaited(onSettings(3)),
+        ),
     ];
   }
 }

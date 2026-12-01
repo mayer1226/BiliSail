@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/presentation/workspace_activity.dart';
 import '../../domain/video.dart';
 import '../../features/video/domain/video_card_interactions.dart';
+import '../../l10n/current_l10n.dart';
+import '../../l10n/l10n.dart';
 import 'video_card_interaction_scope.dart';
 
 Future<T?> showVideoCardMenuSheet<T>(
@@ -70,7 +72,7 @@ Future<void> showVideoCardWatchLaterMenu(
   final loaded = await toggle.refreshWatchLater();
   if (!context.mounted || !current() || toggle.isWatchLaterBusy(id)) return;
   if (!loaded) {
-    scope.onNotice(context, '无法读取稍后再看状态，请稍后重试');
+    scope.onNotice(context, context.l10n.sharedWatchLaterStatusUnavailable);
     return;
   }
   final removing = toggle.isAdded(id);
@@ -78,7 +80,9 @@ Future<void> showVideoCardWatchLaterMenu(
     (
       value: true,
       icon: Icons.watch_later_outlined,
-      label: removing ? '取消稍后再看' : '稍后再看',
+      label: removing
+          ? context.l10n.sharedCancelWatchLater
+          : context.l10n.channelWatchLater,
     ),
   ]);
   if (selected != true ||
@@ -91,18 +95,30 @@ Future<void> showVideoCardWatchLaterMenu(
       ? await toggle.removeWatchLater(id)
       : await toggle.addWatchLater(id);
   if (!context.mounted || !current()) return;
-  final message = watchLaterResultMessage(result, removing: removing);
+  final message = watchLaterResultMessage(
+    result,
+    removing: removing,
+    l10n: context.l10n,
+  );
   if (message != null) scope.onNotice(context, message);
 }
 
 String? watchLaterResultMessage(
   WatchLaterResult result, {
   bool removing = false,
-}) => switch (result) {
-  WatchLaterResult.added || WatchLaterResult.alreadyAdded => '已加入稍后再看',
-  WatchLaterResult.removed => '已取消稍后再看',
-  WatchLaterResult.signIn => '请先登录后再操作稍后再看',
-  WatchLaterResult.uncertain => '操作结果暂时无法确认，可刷新稍后再看列表核对或重试',
-  WatchLaterResult.failed => removing ? '取消失败，请稍后重试' : '添加失败，请稍后重试',
-  WatchLaterResult.busy || WatchLaterResult.cancelled => null,
-};
+  AppLocalizations? l10n,
+}) {
+  final text = l10n ?? CurrentL10n.value;
+  return switch (result) {
+    WatchLaterResult.added ||
+    WatchLaterResult.alreadyAdded => text.sharedWatchLaterAdded,
+    WatchLaterResult.removed => text.sharedWatchLaterRemoved,
+    WatchLaterResult.signIn => text.sharedWatchLaterSignIn,
+    WatchLaterResult.uncertain => text.sharedWatchLaterUncertain,
+    WatchLaterResult.failed =>
+      removing
+          ? text.sharedWatchLaterRemoveFailed
+          : text.sharedWatchLaterAddFailed,
+    WatchLaterResult.busy || WatchLaterResult.cancelled => null,
+  };
+}

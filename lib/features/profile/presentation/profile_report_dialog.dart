@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/l10n.dart';
 import '../application/profile_report_controller.dart';
 import '../domain/profile_report.dart';
 import '../domain/profile_repository.dart';
@@ -51,7 +52,7 @@ class _ProfileReportDialogState extends ConsumerState<ProfileReportDialog> {
     return AlertDialog(
       key: const ValueKey('profile-report-dialog'),
       insetPadding: const EdgeInsets.all(16),
-      title: const Text('举报 UP 主'),
+      title: Text(context.l10n.profileReportTitle),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -61,20 +62,23 @@ class _ProfileReportDialogState extends ConsumerState<ProfileReportDialog> {
             children: [
               Text(widget.profile.name),
               Text(
-                'UID：${widget.profile.id.value}',
+                context.l10n.profileUidLabel(widget.profile.id.value),
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 20),
-              const Text('举报内容（必选，可多选）'),
+              Text(context.l10n.profileReportContentPrompt),
               for (final content in ProfileReportContent.values)
                 CheckboxListTile(
                   key: ValueKey(content),
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(switch (content) {
-                    ProfileReportContent.avatar => '头像违规',
-                    ProfileReportContent.nickname => '昵称违规',
-                    ProfileReportContent.signature => '签名违规',
+                    ProfileReportContent.avatar =>
+                      context.l10n.profileReportAvatar,
+                    ProfileReportContent.nickname =>
+                      context.l10n.profileReportNickname,
+                    ProfileReportContent.signature =>
+                      context.l10n.profileReportSignature,
                   }),
                   value: _contents.contains(content),
                   onChanged: state.canSubmit
@@ -88,7 +92,7 @@ class _ProfileReportDialogState extends ConsumerState<ProfileReportDialog> {
                       : null,
                 ),
               const SizedBox(height: 12),
-              const Text('举报理由（选填，单选）'),
+              Text(context.l10n.profileReportReasonPrompt),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -98,12 +102,18 @@ class _ProfileReportDialogState extends ConsumerState<ProfileReportDialog> {
                     FilterChip(
                       key: ValueKey(reason),
                       label: Text(switch (reason) {
-                        ProfileReportReason.sexualContent => '色情低俗',
-                        ProfileReportReason.misinformation => '不实信息',
-                        ProfileReportReason.prohibitedContent => '违禁',
-                        ProfileReportReason.personalAttack => '人身攻击',
-                        ProfileReportReason.gamblingFraud => '赌博诈骗',
-                        ProfileReportReason.illegalPromotion => '违规引流外链',
+                        ProfileReportReason.sexualContent =>
+                          context.l10n.profileReasonSexual,
+                        ProfileReportReason.misinformation =>
+                          context.l10n.profileReasonMisinformation,
+                        ProfileReportReason.prohibitedContent =>
+                          context.l10n.profileReasonProhibited,
+                        ProfileReportReason.personalAttack =>
+                          context.l10n.profileReasonPersonalAttack,
+                        ProfileReportReason.gamblingFraud =>
+                          context.l10n.profileReasonGamblingFraud,
+                        ProfileReportReason.illegalPromotion =>
+                          context.l10n.profileReasonIllegalPromotion,
                       }),
                       selected: _reason == reason,
                       onSelected: state.canSubmit
@@ -125,13 +135,19 @@ class _ProfileReportDialogState extends ConsumerState<ProfileReportDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(state.canSubmit ? '取消' : '关闭'),
+          child: Text(
+            state.canSubmit
+                ? context.l10n.actionCancel
+                : context.l10n.accountClose,
+          ),
         ),
         FilledButton(
           key: const ValueKey('profile-report-submit'),
           onPressed: state.canSubmit && _contents.isNotEmpty ? _submit : null,
           child: Text(
-            state.status == ProfileReportStatus.submitting ? '提交中…' : '提交举报',
+            state.status == ProfileReportStatus.submitting
+                ? context.l10n.profileSubmitting
+                : context.l10n.profileSubmitReport,
           ),
         ),
       ],

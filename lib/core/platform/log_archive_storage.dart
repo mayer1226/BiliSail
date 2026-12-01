@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import '../../domain/app_failure.dart';
+import '../../l10n/current_l10n.dart';
 import 'file_access_service.dart';
 
 final class LogArchiveStorage {
@@ -16,7 +17,10 @@ final class LogArchiveStorage {
 
   Future<String> save(Uint8List bytes, String name) async {
     if (!RegExp(r'^BiliSail-logs-\d+-\d+\.zip$').hasMatch(name)) {
-      throw const AppFailure(AppFailureKind.storage, '日志文件名无效');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.miscLogNameInvalid,
+      );
     }
     if (_android) {
       final location = await channel.invokeMethod<String>('save', {
@@ -24,7 +28,10 @@ final class LogArchiveStorage {
         'name': name,
       });
       if (location == null || location.isEmpty) {
-        throw const AppFailure(AppFailureKind.storage, '未取得日志保存位置');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.miscLogLocationMissing,
+        );
       }
       return location;
     }

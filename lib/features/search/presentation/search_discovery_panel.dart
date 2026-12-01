@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/search_discovery_controller.dart';
 import 'search_history_chip.dart';
 
@@ -105,19 +106,24 @@ final class _SearchDiscoveryPanelState
         children: [
           Row(
             children: [
-              Expanded(child: Text('搜索历史', style: theme.textTheme.titleSmall)),
+              Expanded(
+                child: Text(
+                  context.l10n.searchHistoryTitle,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
               TextButton(
                 onPressed: state.history.isEmpty && !state.historyError
                     ? null
                     : () => unawaited(controller.clearHistory()),
-                child: const Text('清空'),
+                child: Text(context.l10n.searchHistoryClear),
               ),
             ],
           ),
           if (ref.watch(searchHistoryRecordingWriterProvider) != null)
             Row(
               children: [
-                const Expanded(child: Text('记录搜索历史')),
+                Expanded(child: Text(context.l10n.searchHistoryRecord)),
                 Switch.adaptive(
                   key: const ValueKey('search-history-recording'),
                   value: ref.watch(searchHistoryRecordingProvider),
@@ -128,20 +134,23 @@ final class _SearchDiscoveryPanelState
               ],
             ),
           if (!ref.watch(searchHistoryRecordingProvider))
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text('已关闭历史记录，新搜索不会保存'),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(context.l10n.searchHistoryDisabledNote),
             ),
-          if (_recordingError) const Text('搜索历史设置保存失败，请重试'),
+          if (_recordingError) Text(context.l10n.searchHistorySettingFailed),
           if (state.historyError)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text('搜索历史读写失败，请稍后重试'),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(context.l10n.searchHistoryAccessFailed),
             ),
           if (state.history.isEmpty && !state.historyError)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text('暂无搜索历史', style: theme.textTheme.bodySmall),
+              child: Text(
+                context.l10n.searchHistoryEmpty,
+                style: theme.textTheme.bodySmall,
+              ),
             ),
           Wrap(
             spacing: 8,
@@ -160,7 +169,11 @@ final class _SearchDiscoveryPanelState
             Align(
               child: TextButton.icon(
                 onPressed: () => setState(() => _expanded = !_expanded),
-                label: Text(_expanded ? '收起' : '展开更多'),
+                label: Text(
+                  _expanded
+                      ? context.l10n.searchCollapse
+                      : context.l10n.searchExpandMore,
+                ),
                 icon: Icon(
                   _expanded ? Icons.expand_less : Icons.expand_more,
                   size: 16,
@@ -169,7 +182,10 @@ final class _SearchDiscoveryPanelState
               ),
             ),
           const SizedBox(height: 20),
-          Text('热搜', style: theme.textTheme.titleSmall),
+          Text(
+            context.l10n.searchTrendingTitle,
+            style: theme.textTheme.titleSmall,
+          ),
           const SizedBox(height: 8),
           state.trending.when(
             loading: () => const Padding(
@@ -178,18 +194,18 @@ final class _SearchDiscoveryPanelState
             ),
             error: (_, _) => Row(
               children: [
-                const Expanded(child: Text('热搜暂时无法加载')),
+                Expanded(child: Text(context.l10n.searchTrendingFailed)),
                 TextButton(
                   onPressed: () =>
                       unawaited(controller.loadTrending(force: true)),
-                  child: const Text('重试'),
+                  child: Text(context.l10n.searchRetry),
                 ),
               ],
             ),
             data: (items) => items.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text('暂无热搜'),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(context.l10n.searchTrendingEmpty),
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
@@ -305,7 +321,10 @@ final class _SearchSuggestionsState extends ConsumerState<_SearchSuggestions> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('搜索联想', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            context.l10n.searchSuggestionsTitle,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           for (final term in _items)
             ListTile(
               key: ValueKey(('search-suggestion', term)),
@@ -317,10 +336,10 @@ final class _SearchSuggestionsState extends ConsumerState<_SearchSuggestions> {
           if (result.hasError)
             Row(
               children: [
-                const Expanded(child: Text('搜索联想暂时无法加载')),
+                Expanded(child: Text(context.l10n.searchSuggestionsFailed)),
                 TextButton(
                   onPressed: () => ref.invalidate(provider),
-                  child: const Text('重试'),
+                  child: Text(context.l10n.searchRetry),
                 ),
               ],
             ),
@@ -328,9 +347,9 @@ final class _SearchSuggestionsState extends ConsumerState<_SearchSuggestions> {
               _items.isEmpty &&
               !result.isLoading &&
               !result.hasError)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('暂无联想词，可直接提交搜索'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(context.l10n.searchSuggestionsEmpty),
             ),
         ],
       ),

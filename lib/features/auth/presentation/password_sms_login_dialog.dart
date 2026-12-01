@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/platform/passport_captcha.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../application/auth_controller.dart';
 import '../domain/password_sms_auth_repository.dart';
 
@@ -66,7 +67,7 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
       setState(() {
         _busy = false;
         _finished = true;
-        _error = '登录已取消，请关闭后重新登录';
+        _error = context.l10n.accountLoginCancelledReopen;
       });
     }
   }
@@ -104,7 +105,10 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
           case PasswordSmsLoginStage.captcha:
             final gt = step.gt, challenge = step.challenge;
             if (gt == null || challenge == null) {
-              throw const AppFailure(AppFailureKind.protocol, '验证信息不完整');
+              throw AppFailure(
+                AppFailureKind.protocol,
+                context.l10n.accountVerifyInfoIncomplete,
+              );
             }
             try {
               proof = await ref.read(loginCaptchaPresenterProvider)(
@@ -122,8 +126,8 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
               throw AppFailure(
                 AppFailureKind.protocol,
                 error.configurationUnavailable
-                    ? '验证码配置已失效，请重新发起登录或使用扫码登录'
-                    : '人机验证加载失败，请检查网络后重试',
+                    ? context.l10n.accountCaptchaConfigExpired
+                    : context.l10n.accountCaptchaLoadFailed,
               );
             }
             if (proof == null || !mounted || generation != _generation) return;
@@ -164,7 +168,9 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
             return;
         }
       }
-      if (mounted) setState(() => _error = '验证未完成，请稍后重试');
+      if (mounted) {
+        setState(() => _error = context.l10n.accountVerifyIncomplete);
+      }
     } on AppFailure catch (error) {
       if (mounted &&
           generation == _generation &&
@@ -225,10 +231,14 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                 children: [
                   const SizedBox(width: 20),
                   Expanded(
-                    child: Text(_maskedPhone == null ? '登录哔哩哔哩' : '验证绑定手机号'),
+                    child: Text(
+                      _maskedPhone == null
+                          ? context.l10n.accountSignInBilibili
+                          : context.l10n.accountVerifyBoundPhone,
+                    ),
                   ),
                   IconButton(
-                    tooltip: '关闭密码短信登录',
+                    tooltip: context.l10n.accountClosePasswordSmsLogin,
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -244,9 +254,15 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                       children: [
                         if (_maskedPhone == null) ...[
                           SegmentedButton<bool>(
-                            segments: const [
-                              ButtonSegment(value: false, label: Text('密码登录')),
-                              ButtonSegment(value: true, label: Text('短信登录')),
+                            segments: [
+                              ButtonSegment(
+                                value: false,
+                                label: Text(context.l10n.accountPasswordLogin),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                label: Text(context.l10n.accountSmsLogin),
+                              ),
                             ],
                             selected: {_sms},
                             onSelectionChanged: disabled
@@ -266,8 +282,8 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                               controller: _username,
                               enabled: !disabled,
                               autofillHints: const [AutofillHints.username],
-                              decoration: const InputDecoration(
-                                labelText: '手机号 / 邮箱',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.accountPhoneOrEmail,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -278,8 +294,8 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                               autocorrect: false,
                               enableSuggestions: false,
                               autofillHints: const [AutofillHints.password],
-                              decoration: const InputDecoration(
-                                labelText: '密码',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.accountPassword,
                               ),
                               onSubmitted: disabled ? null : (_) => _submit(),
                             ),
@@ -291,8 +307,8 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
                               ],
-                              decoration: const InputDecoration(
-                                labelText: '国家 / 地区代码',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.accountCountryCode,
                                 prefixText: '+',
                               ),
                             ),
@@ -301,8 +317,8 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                               controller: _phone,
                               enabled: !disabled && !_sent,
                               keyboardType: TextInputType.phone,
-                              decoration: const InputDecoration(
-                                labelText: '手机号',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.accountPhone,
                               ),
                             ),
                           ],
@@ -318,8 +334,8 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
                             ],
-                            decoration: const InputDecoration(
-                              labelText: '短信验证码',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.accountSmsCode,
                             ),
                           ),
                           TextButton(
@@ -343,7 +359,9 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                                     );
                                   },
                             child: Text(
-                              _cooldown > 0 ? '${_cooldown}s 后重发' : '获取短信验证码',
+                              _cooldown > 0
+                                  ? context.l10n.accountResendIn('$_cooldown')
+                                  : context.l10n.accountGetSmsCode,
                             ),
                           ),
                         ],
@@ -364,7 +382,11 @@ class _PasswordSmsLoginDialogState extends ConsumerState<PasswordSmsLoginDialog>
                                   ((_sms || _maskedPhone != null) && !_sent)
                               ? null
                               : _submit,
-                          child: Text(_busy ? '正在处理…' : '登录'),
+                          child: Text(
+                            _busy
+                                ? context.l10n.accountProcessing
+                                : context.l10n.accountSignIn,
+                          ),
                         ),
                         if (_busy) const LinearProgressIndicator(),
                       ],

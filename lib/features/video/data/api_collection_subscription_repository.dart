@@ -3,6 +3,7 @@ import 'package:bili_api/bili_api.dart';
 import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/collection_subscription_repository.dart';
 import '../domain/video_actions_repository.dart';
 
@@ -31,7 +32,10 @@ final class ApiCollectionSubscriptionRepository
   ) => requests.run((context) async {
     final scope = accountScope;
     if (!scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.videoLoginRequired,
+      );
     }
     final result = await client.isSubscribed(
       target.videoId.value,
@@ -39,7 +43,10 @@ final class ApiCollectionSubscriptionRepository
       context: context,
     );
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.videoRequestCancelled,
+      );
     }
     return result;
   }, cancellation: cancellation);
@@ -52,7 +59,10 @@ final class ApiCollectionSubscriptionRepository
   ) => requests.run((context) async {
     final scope = accountScope;
     if (!scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.videoLoginRequired,
+      );
     }
     try {
       await client.setSubscribed(
@@ -73,7 +83,10 @@ final class ApiCollectionSubscriptionRepository
       rethrow;
     }
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.videoRequestCancelled,
+      );
     }
   }, cancellation: cancellation);
 }

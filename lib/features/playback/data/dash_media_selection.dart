@@ -1,6 +1,7 @@
 import 'package:bili_api/bili_api.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/audio_normalization.dart';
 import '../../../domain/media_cdn.dart';
 import '../../../domain/audio_quality.dart';
@@ -52,7 +53,9 @@ PlaybackMedia selectDashMedia(
   if (videos.isEmpty || !videoOnly && audios.isEmpty && !silent) {
     throw AppFailure(
       AppFailureKind.playback,
-      videoOnly ? '未取得可用的预览视频轨道' : '未取得可用的视频和音频轨道',
+      videoOnly
+          ? CurrentL10n.value.playbackFailNoPreviewTrack
+          : CurrentL10n.value.playbackFailNoMediaTracks,
     );
   }
   final selectedQuality =

@@ -6,9 +6,11 @@ import '../../../domain/app_failure.dart';
 import '../../../domain/audio_quality.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video_codec.dart';
+import '../../../l10n/l10n.dart';
 import '../application/download_controller.dart';
 import '../domain/download_models.dart';
 import 'download_destination_dialog.dart';
+import 'download_labels.dart';
 import 'downloads_screen.dart';
 
 Future<void> showDownloadDialog(
@@ -116,9 +118,9 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
       setState(() {
         _options = options;
         if (options.video.isEmpty) {
-          _error = '当前分集没有可下载的视频轨道';
+          _error = context.l10n.downloadDialogNoVideoTrack;
         } else if (options.audio.isEmpty) {
-          _error = '当前分集没有可下载的音频轨道';
+          _error = context.l10n.downloadDialogNoAudioTrack;
         }
         _loading = false;
       });
@@ -133,7 +135,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
       if (mounted && !cancellation.isCancelled && !_accountChanged) {
         setState(() {
           _loading = false;
-          _error = '读取下载选项失败，请重试';
+          _error = context.l10n.downloadDialogOptionsFailed;
         });
       }
     }
@@ -158,7 +160,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
         _selected.isEmpty ||
         _accountChanged) {
       if (_accountChanged) {
-        setState(() => _error = '账号已变化，请重新打开下载窗口');
+        setState(() => _error = context.l10n.downloadDialogAccountChanged);
       }
       return;
     }
@@ -181,21 +183,24 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
       if (!mounted) return;
       if (source.sessionEpoch != _openedEpoch ||
           source.accountScope != _openedScope) {
-        setState(() => _error = '账号已变化，请重新打开下载窗口');
+        setState(() => _error = context.l10n.downloadDialogAccountChanged);
         return;
       }
       final messenger = ScaffoldMessenger.maybeOf(context);
+      final addedMessage = context.l10n.downloadDialogAdded(selected.length);
       Navigator.pop(context);
       messenger?.showSnackBar(
         SnackBar(
-          content: Text('已添加 ${selected.length} 项下载任务'),
+          content: Text(addedMessage),
           duration: const Duration(milliseconds: 1500),
         ),
       );
     } on AppFailure catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted) setState(() => _error = '添加任务失败，请重试');
+      if (mounted) {
+        setState(() => _error = context.l10n.downloadDialogAddFailed);
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -203,6 +208,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final canMerge = ref.watch(downloadControllerProvider).canMerge;
     ref.watch(downloadSourceRepositoryProvider);
     final accountChanged = _accountChanged;
@@ -230,7 +236,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
         .firstOrNull;
     final output = canMerge ? _output : DownloadOutput.separate;
     return AlertDialog(
-      title: const Text('下载视频'),
+      title: Text(l10n.downloadDialogTitle),
       content: SizedBox(
         width: 540,
         child: ConstrainedBox(
@@ -242,7 +248,9 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('选择分 P 或剧集 · 已选 ${_selected.length} / $validCount'),
+                Text(
+                  l10n.downloadDialogSelectHint(_selected.length, validCount),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -258,13 +266,13 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                                     .map((item) => item.key),
                               ),
                             ),
-                      child: const Text('全选'),
+                      child: Text(l10n.downloadDialogSelectAll),
                     ),
                     TextButton(
                       onPressed: _submitting
                           ? null
                           : () => setState(_selected.clear),
-                      child: const Text('清空'),
+                      child: Text(l10n.downloadDialogClear),
                     ),
                   ],
                 ),
@@ -292,8 +300,10 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         subtitle: item.isValid
-                            ? Text('第 ${item.part.page} 集')
-                            : const Text('不可下载'),
+                            ? Text(
+                                l10n.downloadEpisodeNumber('${item.part.page}'),
+                              )
+                            : Text(l10n.downloadDialogNotDownloadable),
                         value: _selected.contains(item.key),
                         onChanged: item.isValid && !_submitting
                             ? (value) => _select(item.key, value ?? false)
@@ -306,16 +316,18 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                 if (_loading && !accountChanged) ...[
                   const LinearProgressIndicator(),
                   const SizedBox(height: 8),
-                  const Text('正在读取可用画质和音质…'),
+                  Text(l10n.downloadDialogLoadingOptions),
                 ] else ...[
                   DropdownButtonFormField<int>(
                     initialValue: quality,
-                    decoration: const InputDecoration(labelText: '画质'),
+                    decoration: InputDecoration(
+                      labelText: l10n.downloadDialogQuality,
+                    ),
                     items: [
                       for (final quality in qualities)
                         DropdownMenuItem(
                           value: quality,
-                          child: Text(downloadQualityText(quality)),
+                          child: Text(downloadQualityText(l10n, quality)),
                         ),
                     ],
                     onChanged: _submitting
@@ -325,12 +337,14 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<VideoCodecPreference>(
                     initialValue: codec,
-                    decoration: const InputDecoration(labelText: '视频编码'),
+                    decoration: InputDecoration(
+                      labelText: l10n.downloadDialogCodec,
+                    ),
                     items: [
                       for (final codec in codecs)
                         DropdownMenuItem(
                           value: codec,
-                          child: Text(downloadCodecText(codec)),
+                          child: Text(downloadCodecText(l10n, codec)),
                         ),
                     ],
                     onChanged: _submitting
@@ -345,7 +359,9 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                   DropdownButtonFormField<AudioQualityPreference>(
                     initialValue: audioQuality,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: '音质'),
+                    decoration: InputDecoration(
+                      labelText: l10n.downloadDialogAudioQuality,
+                    ),
                     items: [
                       for (final option in AudioQualityPreference.values)
                         if (audioOptions.contains(option))
@@ -367,20 +383,22 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                   ),
                   if (_selected.any((key) => key != _currentItem?.key))
                     Text(
-                      '其他分集缺少所选音质时会自动选择可用档位',
+                      l10n.downloadDialogAudioFallbackHint,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                 ],
                 const SizedBox(height: 12),
                 DropdownButtonFormField<DownloadOutput>(
                   initialValue: output,
-                  decoration: const InputDecoration(labelText: '保存格式'),
+                  decoration: InputDecoration(
+                    labelText: l10n.downloadDialogOutput,
+                  ),
                   items: [
                     for (final output in DownloadOutput.values)
                       DropdownMenuItem(
                         value: output,
                         enabled: !output.isMerged || canMerge,
-                        child: Text(output.label),
+                        child: Text(output.localized(l10n)),
                       ),
                   ],
                   onChanged: _submitting
@@ -391,12 +409,14 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  canMerge ? '保留原画质，字幕和弹幕单独保存' : '当前无法合并，可分轨保存',
+                  canMerge
+                      ? l10n.downloadDialogMergeHint
+                      : l10n.downloadDialogMergeUnavailableHint,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('保存弹幕'),
+                  title: Text(l10n.downloadDialogSaveDanmaku),
                   value: _danmaku,
                   onChanged: _submitting
                       ? null
@@ -404,7 +424,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('保存字幕'),
+                  title: Text(l10n.downloadDialogSaveSubtitles),
                   value: _subtitles,
                   onChanged: _submitting
                       ? null
@@ -413,7 +433,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                 if (accountChanged) ...[
                   const SizedBox(height: 8),
                   Text(
-                    '账号已变化，请重新打开下载窗口',
+                    l10n.downloadDialogAccountChanged,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -429,7 +449,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                   if (!_loading && (quality == null || audioQuality == null))
                     TextButton(
                       onPressed: _loadOptions,
-                      child: const Text('重新读取下载选项'),
+                      child: Text(l10n.downloadDialogReloadOptions),
                     ),
                 ],
               ],
@@ -440,7 +460,7 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
       actions: [
         TextButton(
           onPressed: _submitting ? null : () => Navigator.pop(context),
-          child: const Text('取消'),
+          child: Text(l10n.actionCancel),
         ),
         FilledButton(
           onPressed:
@@ -462,7 +482,9 @@ final class _DownloadDialogState extends ConsumerState<DownloadDialog> {
                   ),
                 )
               : null,
-          child: Text(_submitting ? '添加中…' : '开始下载'),
+          child: Text(
+            _submitting ? l10n.downloadDialogAdding : l10n.downloadDialogStart,
+          ),
         ),
       ],
     );

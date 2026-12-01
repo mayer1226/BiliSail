@@ -5,6 +5,7 @@ import '../../domain/app_failure.dart';
 import '../../features/dynamic/application/dynamic_compose_choices.dart';
 import '../../features/dynamic/application/dynamic_composer_controller.dart';
 import '../../features/dynamic/domain/dynamic_draft.dart';
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 import 'app_network_image.dart';
 import 'app_notice.dart';
@@ -17,10 +18,10 @@ class DynamicEmotePicker extends ConsumerWidget {
     final result = ref.watch(dynamicComposeEmotesProvider);
     final packages = result.asData?.value ?? const <DynamicEmotePackage>[];
     return EmoticonPickerDialog(
-      title: 'B站表情',
+      title: context.l10n.dynamicuiBilibiliEmotes,
       loading: result.isLoading,
-      message: result.hasError ? '表情加载失败，请重试' : null,
-      emptyMessage: '暂无可用表情',
+      message: result.hasError ? context.l10n.dynamicuiEmotesLoadFailed : null,
+      emptyMessage: context.l10n.dynamicuiEmotesEmpty,
       onRetry: () => ref.invalidate(dynamicComposeEmotesProvider),
       packageNames: [for (final p in packages) p.name],
       packageBuilder: (context, index) => GridView.builder(
@@ -80,7 +81,7 @@ class _DynamicMentionPickerState extends ConsumerState<DynamicMentionPicker> {
     final items = ref.watch(provider);
     void search() => setState(() => _keyword = _search.text.trim());
     return DynamicFormDialog(
-      title: '@用户',
+      title: context.l10n.dynamicuiMentionUser,
       body: Column(
         children: [
           TextField(
@@ -88,9 +89,9 @@ class _DynamicMentionPickerState extends ConsumerState<DynamicMentionPicker> {
             maxLength: 512,
             onSubmitted: (_) => search(),
             decoration: InputDecoration(
-              hintText: '搜索用户',
+              hintText: context.l10n.dynamicuiSearchUser,
               suffixIcon: IconButton(
-                tooltip: '搜索用户',
+                tooltip: context.l10n.dynamicuiSearchUser,
                 onPressed: search,
                 icon: const Icon(Icons.search),
               ),
@@ -102,11 +103,11 @@ class _DynamicMentionPickerState extends ConsumerState<DynamicMentionPicker> {
               error: (_, _) => Center(
                 child: TextButton(
                   onPressed: () => ref.invalidate(provider),
-                  child: const Text('加载失败，重试'),
+                  child: Text(context.l10n.dynamicuiLoadFailedRetry),
                 ),
               ),
               data: (users) => users.isEmpty
-                  ? const Center(child: Text('没有找到用户'))
+                  ? Center(child: Text(context.l10n.dynamicuiUserNotFound))
                   : ListView.builder(
                       itemCount: users.length,
                       itemBuilder: (context, i) => ListTile(
@@ -131,10 +132,10 @@ class DynamicFormDialog extends StatelessWidget {
     required this.body,
     this.actions = const [],
     this.canClose = true,
-    this.closeTooltip = '关闭',
+    this.closeTooltip,
   });
   final String title;
-  final String closeTooltip;
+  final String? closeTooltip;
   final Widget body;
   final List<Widget> actions;
   final bool canClose;
@@ -158,7 +159,7 @@ class DynamicFormDialog extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: closeTooltip,
+                  tooltip: closeTooltip ?? context.l10n.dynamicuiClose,
                   onPressed: canClose ? () => Navigator.pop(context) : null,
                   icon: const Icon(Icons.close),
                 ),
@@ -220,7 +221,7 @@ class _DynamicDateTimePickerState extends State<DynamicDateTimePicker> {
   late int _hour = widget.initial.hour, _minute = widget.initial.minute;
   @override
   Widget build(BuildContext context) => DynamicFormDialog(
-    title: '选择日期和时间',
+    title: context.l10n.dynamicuiChooseDateTime,
     body: ListView(
       children: [
         // The calendar follows Flutter's own bounded calendar text scale; other
@@ -244,7 +245,9 @@ class _DynamicDateTimePickerState extends State<DynamicDateTimePicker> {
               child: DropdownButtonFormField<int>(
                 initialValue: _hour,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: '小时'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.dynamicuiHour,
+                ),
                 items: [
                   for (var h = 0; h < 24; h++)
                     DropdownMenuItem(
@@ -260,7 +263,9 @@ class _DynamicDateTimePickerState extends State<DynamicDateTimePicker> {
               child: DropdownButtonFormField<int>(
                 initialValue: _minute,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: '分钟'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.dynamicuiMinute,
+                ),
                 items: [
                   for (var m = 0; m < 60; m++)
                     DropdownMenuItem(
@@ -275,7 +280,11 @@ class _DynamicDateTimePickerState extends State<DynamicDateTimePicker> {
         ),
         const SizedBox(height: 12),
         Text(
-          '本地时间 ${dynamicDateLabel(DateTime(_date.year, _date.month, _date.day, _hour, _minute))}',
+          context.l10n.dynamicuiLocalTime(
+            dynamicDateLabel(
+              DateTime(_date.year, _date.month, _date.day, _hour, _minute),
+            ),
+          ),
         ),
       ],
     ),
@@ -286,7 +295,7 @@ class _DynamicDateTimePickerState extends State<DynamicDateTimePicker> {
           context,
           DateTime(_date.year, _date.month, _date.day, _hour, _minute),
         ),
-        child: const Text('确定'),
+        child: Text(context.l10n.dynamicuiConfirm),
       ),
     ],
   );
@@ -344,7 +353,12 @@ class _DynamicPollEditorState extends ConsumerState<DynamicPollEditor> {
       }
     } catch (e) {
       if (mounted) {
-        showAppNotice(context, e is AppFailure ? e.message : '无法读取图片');
+        showAppNotice(
+          context,
+          e is AppFailure
+              ? e.message
+              : context.l10n.dynamicuiImageReadFailedShort,
+        );
       }
     } finally {
       if (mounted) setState(() => _picking = false);
@@ -353,25 +367,29 @@ class _DynamicPollEditorState extends ConsumerState<DynamicPollEditor> {
 
   @override
   Widget build(BuildContext context) => DynamicFormDialog(
-    title: '投票',
+    title: context.l10n.dynamicuiPoll,
     body: ListView(
       children: [
         TextField(
           key: const ValueKey('dynamic-poll-title'),
           controller: _title,
           maxLength: 100,
-          decoration: const InputDecoration(labelText: '投票标题'),
+          decoration: InputDecoration(
+            labelText: context.l10n.dynamicuiPollTitleLabel,
+          ),
         ),
         TextField(
           controller: _description,
           maxLength: 500,
           minLines: 1,
           maxLines: 4,
-          decoration: const InputDecoration(labelText: '补充说明（选填）'),
+          decoration: InputDecoration(
+            labelText: context.l10n.dynamicuiDescriptionOptional,
+          ),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('图片投票'),
+          title: Text(context.l10n.dynamicuiImagePoll),
           value: _withImages,
           onChanged: _picking ? null : (v) => setState(() => _withImages = v),
         ),
@@ -387,11 +405,13 @@ class _DynamicPollEditorState extends ConsumerState<DynamicPollEditor> {
                         key: ValueKey('dynamic-poll-option-$i'),
                         controller: option.text,
                         maxLength: 50,
-                        decoration: InputDecoration(labelText: '选项${i + 1}'),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.dynamicuiOptionLabel(i + 1),
+                        ),
                       ),
                     ),
                     IconButton(
-                      tooltip: '删除选项${i + 1}',
+                      tooltip: context.l10n.dynamicuiDeleteOption(i + 1),
                       onPressed: _picking || _options.length <= 2
                           ? null
                           : () => setState(() {
@@ -416,7 +436,11 @@ class _DynamicPollEditorState extends ConsumerState<DynamicPollEditor> {
                             cacheWidth: 96,
                             errorBuilder: (_, _, _) => const Icon(Icons.image),
                           ),
-                    label: Text(option.image == null ? '添加选项图片' : '更换选项图片'),
+                    label: Text(
+                      option.image == null
+                          ? context.l10n.dynamicuiAddOptionImage
+                          : context.l10n.dynamicuiChangeOptionImage,
+                    ),
                   ),
               ],
             ),
@@ -432,15 +456,24 @@ class _DynamicPollEditorState extends ConsumerState<DynamicPollEditor> {
                     )),
                   ),
             icon: const Icon(Icons.add),
-            label: const Text('添加选项'),
+            label: Text(context.l10n.dynamicuiAddOption),
           ),
         DropdownButtonFormField<int>(
           key: ValueKey('dynamic-poll-choices-$_choices'),
           initialValue: _choices,
-          decoration: const InputDecoration(labelText: '可选数量'),
+          decoration: InputDecoration(
+            labelText: context.l10n.dynamicuiChoiceCount,
+          ),
           items: [
             for (var i = 1; i <= _options.length; i++)
-              DropdownMenuItem(value: i, child: Text(i == 1 ? '单选' : '最多选$i项')),
+              DropdownMenuItem(
+                value: i,
+                child: Text(
+                  i == 1
+                      ? context.l10n.dynamicuiPollSingleChoice
+                      : context.l10n.dynamicuiPollChoiceLimit(i),
+                ),
+              ),
           ],
           onChanged: (v) => setState(() => _choices = v ?? 1),
         ),
@@ -455,7 +488,9 @@ class _DynamicPollEditorState extends ConsumerState<DynamicPollEditor> {
             );
             if (date != null && mounted) setState(() => _end = date);
           },
-          child: Text('截止时间 ${dynamicDateLabel(_end)}'),
+          child: Text(
+            context.l10n.dynamicuiPollDeadline(dynamicDateLabel(_end)),
+          ),
         ),
       ],
     ),
@@ -479,12 +514,12 @@ class _DynamicPollEditorState extends ConsumerState<DynamicPollEditor> {
                   withImages: _withImages,
                 );
                 if (!poll.validAt(ref.read(dynamicComposerClockProvider)())) {
-                  showAppNotice(context, '请填写标题和2至20个完整选项，截止时间须在未来90天内');
+                  showAppNotice(context, context.l10n.dynamicuiPollInvalid);
                   return;
                 }
                 Navigator.pop(context, poll);
               },
-        child: const Text('保存投票'),
+        child: Text(context.l10n.dynamicuiPollSave),
       ),
     ],
   );
@@ -512,18 +547,20 @@ class _DynamicReserveEditorState extends ConsumerState<DynamicReserveEditor> {
 
   @override
   Widget build(BuildContext context) => DynamicFormDialog(
-    title: '直播预约',
+    title: context.l10n.dynamicuiLiveReservation,
     body: ListView(
       children: [
         TextField(
           key: const ValueKey('dynamic-reserve-title'),
           controller: _title,
           maxLength: 50,
-          decoration: const InputDecoration(labelText: '预约标题'),
+          decoration: InputDecoration(
+            labelText: context.l10n.dynamicuiReservationTitleLabel,
+          ),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('大航海直播'),
+          title: Text(context.l10n.dynamicuiGuardLive),
           value: _members,
           onChanged: (v) => setState(() => _members = v),
         ),
@@ -537,9 +574,11 @@ class _DynamicReserveEditorState extends ConsumerState<DynamicReserveEditor> {
             );
             if (date != null && mounted) setState(() => _time = date);
           },
-          child: Text('开播时间 ${dynamicDateLabel(_time)}'),
+          child: Text(
+            context.l10n.dynamicuiLiveStartTime(dynamicDateLabel(_time)),
+          ),
         ),
-        const Text('点击发布时创建预约；请确认账号拥有对应直播权限。'),
+        Text(context.l10n.dynamicuiReservationHint),
       ],
     ),
     actions: [
@@ -551,12 +590,12 @@ class _DynamicReserveEditorState extends ConsumerState<DynamicReserveEditor> {
             onlyMembers: _members,
           );
           if (!draft.validAt(ref.read(dynamicComposerClockProvider)())) {
-            showAppNotice(context, '请填写标题，并选择未来90天内的开播时间');
+            showAppNotice(context, context.l10n.dynamicuiReservationInvalid);
             return;
           }
           Navigator.pop(context, draft);
         },
-        child: const Text('保存预约'),
+        child: Text(context.l10n.dynamicuiReservationSave),
       ),
     ],
   );

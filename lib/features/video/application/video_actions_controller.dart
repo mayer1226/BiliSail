@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/video_actions_repository.dart';
 
@@ -107,7 +108,10 @@ class VideoActionsController extends Notifier<VideoActionsState> {
 
   Future<List<FavoriteFolder>> folders() {
     if (!state.signedIn) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.videoLoginRequired,
+      );
     }
     return ref
         .read(videoActionsRepositoryProvider)
@@ -134,7 +138,9 @@ class VideoActionsController extends Notifier<VideoActionsState> {
     try {
       await operation(repo, _cancellation);
       if (!_current(generation, scope)) return false;
-      state = success(state).copyWith(busy: false, message: '操作成功');
+      state = success(
+        state,
+      ).copyWith(busy: false, message: CurrentL10n.value.videoActionSucceeded);
       return true;
     } catch (e) {
       if (!_current(generation, scope)) return false;
@@ -147,8 +153,8 @@ class VideoActionsController extends Notifier<VideoActionsState> {
         busy: false,
         message: unknown
             ? action == 'watchLater'
-                  ? '添加结果暂时无法确认，可刷新稍后再看列表核对或重试'
-                  : '结果暂时无法确认，未自动重试。请核对状态后再操作。'
+                  ? CurrentL10n.value.videoWatchLaterUncertain
+                  : CurrentL10n.value.videoResultUncertain
             : _message(e),
         uncertain: unknown && (action == 'coin' || action == 'send')
             ? Set.unmodifiable({...state.uncertain, action})
@@ -231,7 +237,9 @@ class VideoActionsController extends Notifier<VideoActionsState> {
     void Function(String? id)? onSent,
   }) async {
     if (colorful && !ref.read(authControllerProvider).isVip) {
-      state = state.copyWith(message: '会员彩色弹幕需要有效的大会员权益');
+      state = state.copyWith(
+        message: CurrentL10n.value.videoVipDanmakuRequired,
+      );
       return false;
     }
     String? id;
@@ -254,5 +262,5 @@ class VideoActionsController extends Notifier<VideoActionsState> {
   static bool _cancelled(Object e) =>
       e is AppFailure && e.kind == AppFailureKind.cancelled;
   static String _message(Object e) =>
-      e is AppFailure ? e.message : '操作失败，请稍后重试';
+      e is AppFailure ? e.message : CurrentL10n.value.videoActionFailed;
 }

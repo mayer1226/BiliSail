@@ -11,6 +11,7 @@ import '../../../shared/ui/video_card.dart' show compactCount;
 import '../application/article_provider.dart';
 import '../domain/article_document.dart';
 import 'article_page_frame.dart';
+import '../../../l10n/l10n.dart';
 
 final class ArticleCollectionScreen extends ConsumerStatefulWidget {
   const ArticleCollectionScreen({
@@ -38,23 +39,27 @@ class _ArticleCollectionScreenState
     final provider = articleCollectionProvider(widget.id);
     final state = widget.id.isValid ? ref.watch(provider) : null;
     return ArticlePageFrame(
-      title: '文集',
+      title: context.l10n.browseArticleCollection,
       actions: [
         if (state?.asData?.value.entries.isNotEmpty == true)
           IconButton(
-            tooltip: _reverse ? '切换为正序' : '切换为倒序',
+            tooltip: _reverse
+                ? context.l10n.browseSwitchToAscending
+                : context.l10n.browseSwitchToDescending,
             icon: Icon(_reverse ? Icons.arrow_upward : Icons.arrow_downward),
             onPressed: () => setState(() => _reverse = !_reverse),
           ),
         if (state != null)
           IconButton(
-            tooltip: '在浏览器打开',
+            tooltip: context.l10n.browseOpenInBrowser,
             icon: const Icon(Icons.open_in_new_outlined),
             onPressed: () => widget.onOpenWeb(widget.id.webUri),
           ),
       ],
       body: state == null
-          ? const StateView.empty(message: '文集地址无效')
+          ? StateView.empty(
+              message: context.l10n.browseArticleCollectionInvalid,
+            )
           : state.when(
               skipLoadingOnReload: false,
               data: (book) => Center(
@@ -78,7 +83,7 @@ class _ArticleCollectionScreenState
                       final info = [
                         if (entry.summary.isNotEmpty) entry.summary,
                         if (entry.views case final views?)
-                          '${compactCount(views)} 阅读',
+                          context.l10n.browseReadsCount(compactCount(views)),
                       ].join('\n');
                       return ListTile(
                         contentPadding: const EdgeInsets.symmetric(
@@ -90,7 +95,9 @@ class _ArticleCollectionScreenState
                             : _cover(entry.cover!, width: 84, height: 52),
                         title: Text(
                           entry.title.isEmpty
-                              ? '专栏 ${entry.address.id}'
+                              ? context.l10n.browseArticleWithId(
+                                  entry.address.id,
+                                )
                               : entry.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -109,9 +116,13 @@ class _ArticleCollectionScreenState
                   ),
                 ),
               ),
-              loading: () => const StateView.loading(message: '正在加载文集…'),
+              loading: () => StateView.loading(
+                message: context.l10n.browseLoadingCollection,
+              ),
               error: (e, _) => StateView.error(
-                message: e is AppFailure ? e.message : '文集加载失败',
+                message: e is AppFailure
+                    ? e.message
+                    : context.l10n.browseCollectionLoadFailed,
                 onAction: () => ref.invalidate(provider),
               ),
             ),
@@ -120,9 +131,11 @@ class _ArticleCollectionScreenState
 
   Widget _header(BuildContext context, ArticleCollection book) {
     final meta = [
-      '${book.entries.length} 篇专栏',
-      if (book.words case final words?) '${compactCount(words)} 字',
-      if (book.views case final views?) '${compactCount(views)} 阅读',
+      context.l10n.browseArticleCount('${book.entries.length}'),
+      if (book.words case final words?)
+        context.l10n.browseWordCount(compactCount(words)),
+      if (book.views case final views?)
+        context.l10n.browseReadsCount(compactCount(views)),
     ].join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +152,9 @@ class _ArticleCollectionScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    book.name.isEmpty ? '文集 ${widget.id.value}' : book.name,
+                    book.name.isEmpty
+                        ? context.l10n.browseCollectionWithId(widget.id.value)
+                        : book.name,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   if (book.author.isNotEmpty)
@@ -157,7 +172,8 @@ class _ArticleCollectionScreenState
         ),
         const SizedBox(height: 12),
         const Divider(height: 1),
-        if (book.entries.isEmpty) const StateView.empty(message: '文集暂无专栏'),
+        if (book.entries.isEmpty)
+          StateView.empty(message: context.l10n.browseCollectionEmpty),
       ],
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/download_repository.dart';
 import '../domain/offline_library.dart';
@@ -215,7 +216,10 @@ final class DownloadController extends Notifier<DownloadQueueState> {
           initialized: false,
           failure: error is AppFailure
               ? error
-              : const AppFailure(AppFailureKind.storage, '下载索引初始化失败'),
+              : AppFailure(
+                  AppFailureKind.storage,
+                  CurrentL10n.value.downloadErrIndexInitFailed,
+                ),
         );
       }),
     );
@@ -234,7 +238,10 @@ final class DownloadController extends Notifier<DownloadQueueState> {
 
   PublicDownloadStorage get _publicStorage =>
       ref.read(publicDownloadStorageProvider) ??
-      (throw const AppFailure(AppFailureKind.storage, '文件夹选择不可用'));
+      (throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrFolderPickerUnavailable,
+      ));
 
   Future<bool> requestDirectoryAccess() =>
       _publicStorage.requestDirectoryAccess();
@@ -272,7 +279,10 @@ final class _UnavailableDownloadRepository implements DownloadRepository {
     List<DownloadItem> items,
     DownloadSelection selection,
   ) async {
-    throw const AppFailure(AppFailureKind.storage, '下载服务尚未初始化');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.downloadErrServiceNotInitialized,
+    );
   }
 
   @override
@@ -296,8 +306,10 @@ final class _UnavailableDownloadRepository implements DownloadRepository {
   @override
   Future<void> sessionChanged() async {}
   @override
-  Future<DownloadTask> offlineTask(String id) async =>
-      throw const AppFailure(AppFailureKind.notFound, '离线下载不存在');
+  Future<DownloadTask> offlineTask(String id) async => throw AppFailure(
+    AppFailureKind.notFound,
+    CurrentL10n.value.downloadErrOfflineNotFound,
+  );
   @override
   Future<void> close() => _changes.close();
 }

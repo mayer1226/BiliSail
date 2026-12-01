@@ -1,6 +1,7 @@
 import 'package:bili_player/bili_player.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/playback_repository.dart';
 
 /// Selects the actual CDN line and media tracks for one resolved request.
@@ -29,7 +30,10 @@ selectPlaybackSource(
     if (isLive ||
         resolved.kind != PlaybackMediaKind.dash ||
         audioTrack == null) {
-      throw const AppFailure(AppFailureKind.playback, '当前内容没有独立音轨，请返回视频播放');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.playbackFailNoSeparateAudio,
+      );
     }
     return (
       source: ProgressiveSource(audioTrack, isAudioOnly: true),
@@ -38,12 +42,18 @@ selectPlaybackSource(
     );
   }
   if (resolved.video.urls.isEmpty) {
-    throw const AppFailure(AppFailureKind.playback, '未取得视频播放地址');
+    throw AppFailure(
+      AppFailureKind.playback,
+      CurrentL10n.value.playbackFailNoVideoUrl,
+    );
   }
   if (resolved.kind == PlaybackMediaKind.dash &&
       audioTrack == null &&
       !resolved.isIntentionallySilent) {
-    throw const AppFailure(AppFailureKind.playback, '未取得点播音频轨道');
+    throw AppFailure(
+      AppFailureKind.playback,
+      CurrentL10n.value.playbackFailNoAudioTrack,
+    );
   }
   // Live lines follow url_info order, independently of VOD CDN preferences.
   final liveLineIndex =

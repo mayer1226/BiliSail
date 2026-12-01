@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Compact, keyboard-accessible list actions that stay outside the scroll area.
 final class ScrollFloatingActions extends StatelessWidget {
   const ScrollFloatingActions({
@@ -44,7 +46,7 @@ final class ScrollFloatingActions extends StatelessWidget {
         if (onToTop != null) ...[
           const SizedBox(height: 8),
           Tooltip(
-            message: '回到顶部',
+            message: context.l10n.sharedBackToTop,
             child: TextButton(
               onPressed: onToTop,
               style: style,
@@ -53,7 +55,7 @@ final class ScrollFloatingActions extends StatelessWidget {
                 children: [
                   const Icon(Icons.arrow_upward_rounded, size: 20),
                   Text(
-                    '顶部',
+                    context.l10n.sharedTop,
                     textScaler: MediaQuery.textScalerOf(context)
                         .clamp(maxScaleFactor: 1.3),
                     style: const TextStyle(fontSize: 10, height: 1.2),

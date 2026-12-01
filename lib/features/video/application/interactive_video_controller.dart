@@ -4,6 +4,7 @@ import '../../../core/network/api_requests.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/interactive_video_repository.dart';
 
 final interactiveVideoRepositoryProvider = Provider<InteractiveVideoRepository>(
@@ -37,7 +38,10 @@ final interactiveVideoChoicesProvider = FutureProvider.autoDispose
         interactiveVideoGraphProvider(node.graph).future,
       );
       if (cancellation.isCancelled || epoch() != node.graph.epoch) {
-        throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.videoRequestCancelled,
+        );
       }
       return repository.loadChoices(
         node.graph.id,

@@ -5,6 +5,7 @@ import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/pgc_follow_repository.dart';
 import '../domain/pgc_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final class ApiPgcFollowRepository implements PgcFollowRepository {
   ApiPgcFollowRepository(
@@ -25,14 +26,20 @@ final class ApiPgcFollowRepository implements PgcFollowRepository {
   String _requireAccount() {
     final scope = accountScope;
     if (!scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录后再追番');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.browsePgcFollowLogin,
+      );
     }
     return scope;
   }
 
   void _checkScope(String scope) {
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
   }
 

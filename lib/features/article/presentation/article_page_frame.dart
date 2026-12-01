@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/playback_navigation.dart';
 
 class ArticlePageFrame extends StatelessWidget {
@@ -25,7 +26,7 @@ class ArticlePageFrame extends StatelessWidget {
           child: Row(
             children: [
               IconButton(
-                tooltip: '返回',
+                tooltip: context.l10n.browseBack,
                 icon: const Icon(Icons.arrow_back),
                 onPressed:
                     onBack ??

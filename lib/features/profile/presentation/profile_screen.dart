@@ -13,6 +13,7 @@ import '../../../core/presentation/page_back_scope.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/playback_navigation.dart';
@@ -38,9 +39,12 @@ import '../application/profile_controller.dart';
 import '../application/profile_actions_controller.dart';
 import '../domain/profile_repository.dart';
 
-String _collectionOrderLabel(ProfileCollectionOrder order) => switch (order) {
-  ProfileCollectionOrder.original => '默认排序',
-  ProfileCollectionOrder.reversed => '倒序排序',
+String _collectionOrderLabel(
+  AppLocalizations l10n,
+  ProfileCollectionOrder order,
+) => switch (order) {
+  ProfileCollectionOrder.original => l10n.profileOrderDefault,
+  ProfileCollectionOrder.reversed => l10n.profileOrderReversed,
 };
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -88,7 +92,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       await Clipboard.setData(ClipboardData(text: value));
       if (mounted) showAppNotice(context, notice);
     } catch (_) {
-      if (mounted) showAppNotice(context, '复制失败，请重试');
+      if (mounted) showAppNotice(context, context.l10n.profileCopyFailed);
     }
   }
 
@@ -97,9 +101,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final opened = await ref.read(externalLinkOpenerProvider)(
         Uri.https('space.bilibili.com', '/${widget.id.value}'),
       );
-      if (mounted && !opened) showAppNotice(context, '无法打开主页链接');
+      if (mounted && !opened) {
+        showAppNotice(context, context.l10n.profileOpenHomeLinkFailed);
+      }
     } catch (_) {
-      if (mounted) showAppNotice(context, '无法打开主页链接');
+      if (mounted) {
+        showAppNotice(context, context.l10n.profileOpenHomeLinkFailed);
+      }
     }
   }
 
@@ -125,7 +133,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!mounted || submitted != true) return;
     final current = ref.read(profileRepositoryProvider);
     if (account == (current.accountScope, current.sessionEpoch)) {
-      showAppNotice(context, '举报已提交');
+      showAppNotice(context, context.l10n.profileReportSubmitted);
     }
   }
 
@@ -150,16 +158,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(blocked ? '加入黑名单' : '移出黑名单'),
-        content: Text(blocked ? '确定将该用户加入黑名单？' : '确定将该用户移出黑名单？'),
+        title: Text(
+          blocked
+              ? context.l10n.profileAddToBlocklist
+              : context.l10n.profileRemoveFromBlocklist,
+        ),
+        content: Text(
+          blocked
+              ? context.l10n.profileBlockConfirmAdd
+              : context.l10n.profileBlockConfirmRemove,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('确认'),
+            child: Text(context.l10n.profileConfirm),
           ),
         ],
       ),
@@ -266,7 +282,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               left: 24,
               child: IconButton.filledTonal(
                 key: const ValueKey('profile-back'),
-                tooltip: '返回',
+                tooltip: context.l10n.profileBack,
                 onPressed: navigation.onBack,
                 icon: const Icon(Icons.arrow_back),
               ),
@@ -310,7 +326,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     if (p == null && navigation != null)
                       IconButton.filledTonal(
                         key: const ValueKey('profile-back'),
-                        tooltip: '返回',
+                        tooltip: context.l10n.profileBack,
                         onPressed: navigation.onBack,
                         icon: const Icon(Icons.arrow_back),
                       ),
@@ -342,13 +358,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           details: details,
                           detailsMessage: detailsMessage,
                         ),
-                        onCopyUid: () => _copy(widget.id.value, '已复制 UID'),
+                        onCopyUid: () => _copy(
+                          widget.id.value,
+                          context.l10n.profileUidCopied,
+                        ),
                         onCopyLink: () => _copy(
                           Uri.https(
                             'space.bilibili.com',
                             '/${widget.id.value}',
                           ).toString(),
-                          '已复制主页链接',
+                          context.l10n.profileLinkCopied,
                         ),
                         onOpenWebsite: _openWebsite,
                         onRefresh: controller.refresh,
@@ -377,7 +396,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                           : () => widget.onMessage?.call(p)
                                     : widget.onLogin,
                                 icon: const Icon(Icons.mail_outline, size: 18),
-                                label: const Text('私信'),
+                                label: Text(context.l10n.profileDirectMessage),
                               ),
                         onSelectSection: controller.select,
                         liveRoom: liveRoom,
@@ -396,7 +415,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     if (liveRoomMessage case final message?)
                       StateView.error(
-                        message: '直播间：$message',
+                        message: context.l10n.profileLiveRoomMessage(message),
                         onAction: controller.loadLiveRoom,
                       ),
                     if (detailsMessage != null)
@@ -404,7 +423,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         key: const ValueKey('profile-details-retry'),
                         onPressed: controller.loadDetails,
                         icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('扩展资料加载失败，点击重试'),
+                        label: Text(context.l10n.profileDetailsRetry),
                       ),
                   ],
                 ),
@@ -551,7 +570,7 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
     }
     final index = initial == null ? 0 : queue.indexOf(initial);
     if (index < 0) {
-      showAppNotice(context, '该视频不在当前收藏夹播放列表内，请刷新后重试');
+      showAppNotice(context, context.l10n.profileVideoNotInFolderQueue);
       return;
     }
     widget.onOpenPlaylist?.call(queue.items[index].video, queue.id);
@@ -603,7 +622,9 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
     } on PlatformException {
       opened = false;
     }
-    if (mounted && !opened) showAppNotice(context, '无法打开链接，请稍后重试');
+    if (mounted && !opened) {
+      showAppNotice(context, context.l10n.profileOpenLinkFailed);
+    }
   }
 
   Future<void> _playAll() async {
@@ -780,7 +801,7 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                     FavoriteContentToolbar(
                       title: folderTitle ?? '',
                       onBack: controller.closeFolder,
-                      backTooltip: '返回收藏夹',
+                      backTooltip: context.l10n.profileBackToFolders,
                       filter: folderFilter,
                       onChanged: list.isHidden
                           ? null
@@ -818,7 +839,7 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                                     ),
                                   )
                                 : const Icon(Icons.playlist_play),
-                            label: const Text('播放全部'),
+                            label: Text(context.l10n.profilePlayAll),
                           );
                         },
                       ),
@@ -828,7 +849,7 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                     Row(
                       children: [
                         IconButton(
-                          tooltip: '返回合集',
+                          tooltip: context.l10n.profileBackToCollections,
                           onPressed: controller.closeCollection,
                           icon: const Icon(Icons.arrow_back),
                         ),
@@ -841,15 +862,21 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                         ),
                         PopupMenuButton<ProfileCollectionOrder>(
                           key: const ValueKey('profile-collection-sort'),
-                          tooltip:
-                              '排序方式（${_collectionOrderLabel(collectionOrder)}）',
+                          tooltip: context.l10n.profileSortBy(
+                            _collectionOrderLabel(
+                              context.l10n,
+                              collectionOrder,
+                            ),
+                          ),
                           icon: const Icon(Icons.sort),
                           itemBuilder: (context) => [
                             for (final order in ProfileCollectionOrder.values)
                               CheckedPopupMenuItem(
                                 value: order,
                                 checked: order == collectionOrder,
-                                child: Text(_collectionOrderLabel(order)),
+                                child: Text(
+                                  _collectionOrderLabel(context.l10n, order),
+                                ),
                               ),
                           ],
                           onSelected: (order) {
@@ -873,7 +900,9 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                     ),
                   if (list.isHidden)
                     StateView.empty(
-                      message: '该用户未公开${profileSectionLabel(widget.section)}列表',
+                      message: context.l10n.profileSectionNotPublic(
+                        profileSectionLabel(context.l10n, widget.section),
+                      ),
                       icon: Icons.visibility_off_outlined,
                     ),
                   if (list.items.isEmpty &&
@@ -882,12 +911,14 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                       list.message == null)
                     StateView.empty(
                       message: followingQuery.$3
-                          ? '黑名单为空'
+                          ? context.l10n.profileBlocklistEmpty
                           : followingQuery.$1.isNotEmpty
-                          ? '没有找到匹配的关注用户'
+                          ? context.l10n.profileNoMatchingFollowing
                           : folderFilter.keyword.isNotEmpty
-                          ? '没有找到匹配的收藏视频'
-                          : '${profileSectionLabel(widget.section)}暂无公开内容',
+                          ? context.l10n.profileNoMatchingFavorites
+                          : context.l10n.profileSectionEmpty(
+                              profileSectionLabel(context.l10n, widget.section),
+                            ),
                     ),
                 ],
               ),
@@ -923,8 +954,8 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                           ? const CircularProgressIndicator()
                           : Text(
                               list.items.length >= 500
-                                  ? '已显示 500 条，请通过搜索或排序查找更多'
-                                  : '已显示全部可见内容',
+                                  ? context.l10n.profileShownCap
+                                  : context.l10n.profileShownAll,
                             ),
                     ),
                   Align(
@@ -934,7 +965,7 @@ class _ProfileSectionPageState extends ConsumerState<_ProfileSectionPage> {
                         controller.refresh();
                       },
                       icon: const Icon(Icons.refresh),
-                      label: const Text('刷新'),
+                      label: Text(context.l10n.profileRefresh),
                     ),
                   ),
                 ],

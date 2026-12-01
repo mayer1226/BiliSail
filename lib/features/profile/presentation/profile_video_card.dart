@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_cover_image.dart';
 import '../../../shared/ui/bili_icons.dart';
 import '../../../shared/ui/video_card.dart';
@@ -46,7 +47,7 @@ class _ProfileVideoCardState extends State<ProfileVideoCard> {
       final progress = widget.watchProgress;
       final duration = durationLabel(video.duration);
       final coverLabel = switch (progress) {
-        1.0 => '已看完',
+        1.0 => context.l10n.profileWatched,
         final fraction? when video.duration > Duration.zero =>
           '${durationLabel(video.duration * fraction)}/$duration',
         _ => duration,
@@ -153,21 +154,23 @@ class _ProfileVideoCardState extends State<ProfileVideoCard> {
                               context,
                               BiliIcons.playCount,
                               video.playCount,
-                              '观看',
+                              context.l10n.profileViewsLabel,
                             ),
                             _count(
                               context,
                               BiliIcons.danmaku,
                               video.danmakuCount,
-                              '弹幕',
+                              context.l10n.profileDanmakuLabel,
                             ),
                           ],
                         ),
                         const SizedBox(height: 4),
                         Text(
                           date == null
-                              ? '发布时间未知'
-                              : '发表于 ${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+                              ? context.l10n.profilePublishedUnknown
+                              : context.l10n.profilePublishedOn(
+                                  '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+                                ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(

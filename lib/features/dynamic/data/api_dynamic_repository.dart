@@ -3,6 +3,7 @@ import 'package:bili_api/bili_api.dart';
 import '../../../core/network/api_requests.dart';
 import '../../../domain/dynamic_post.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../shared/data/dynamic_post_mapper.dart';
 import '../domain/dynamic_repository.dart';
 import '../domain/dynamic_reservation_repository.dart';
@@ -109,9 +110,9 @@ final class ApiDynamicRepository
   ) => requests.run((context) async {
     final d = await client.editDraft(id, context: context);
     if (d == null) {
-      throw const AppFailure(
+      throw AppFailure(
         AppFailureKind.permission,
-        '该动态包含尚不支持编辑的内容，请用官方客户端编辑',
+        CurrentL10n.value.dynamicuiEditUnsupported,
       );
     }
     var offset = 0;

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/presentation/workspace_activity.dart';
 import '../../domain/video.dart';
 import '../../features/video/domain/video_card_interactions.dart';
+import '../../l10n/l10n.dart';
 import 'card_hover_preview.dart';
 import 'bili_icons.dart';
 import 'scroll_aware_hover_region.dart';
@@ -174,7 +175,11 @@ class _VideoCardCoverState extends State<VideoCardCover> {
       return;
     }
     setState(() => _busy = false);
-    final message = watchLaterResultMessage(result, removing: remove);
+    final message = watchLaterResultMessage(
+      result,
+      removing: remove,
+      l10n: context.l10n,
+    );
     if (message != null && _active) scope.onNotice(context, message);
   }
 
@@ -295,9 +300,9 @@ class _VideoCardCoverState extends State<VideoCardCover> {
       child: Tooltip(
         message: added
             ? toggle != null
-                  ? '取消稍后再看'
-                  : '已加入稍后再看'
-            : '添加稍后再看',
+                  ? context.l10n.sharedCancelWatchLater
+                  : context.l10n.sharedWatchLaterAdded
+            : context.l10n.sharedAddWatchLater,
         child: Material(
           color: const Color(0x99000000),
           borderRadius: BorderRadius.circular(5),

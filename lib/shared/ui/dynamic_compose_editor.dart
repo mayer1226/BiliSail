@@ -6,6 +6,7 @@ import '../../domain/local_image.dart';
 import '../../features/dynamic/application/dynamic_composer_controller.dart';
 import '../../features/dynamic/domain/dynamic_composer_repository.dart';
 import '../../features/dynamic/domain/dynamic_draft.dart';
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 import 'app_notice.dart';
 import 'dynamic_publish_forms.dart';
@@ -66,7 +67,9 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
           controller.isCurrent(draft.accountScope, draft.sessionEpoch)) {
         showAppNotice(
           context,
-          error is AppFailure ? error.message : '无法读取图片，请重新选择',
+          error is AppFailure
+              ? error.message
+              : context.l10n.dynamicuiImageReadFailed,
         );
       }
     } finally {
@@ -147,7 +150,7 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
       publishAt: date,
     );
     if (!options.validAt(ref.read(dynamicComposerClockProvider)())) {
-      showAppNotice(context, '请选择6分钟后至7天内的时间');
+      showAppNotice(context, context.l10n.dynamicuiScheduleRange);
       return;
     }
     controller.setOptions(options);
@@ -196,12 +199,14 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                   children: [
                     Expanded(
                       child: Text(
-                        state.editId == null ? '发布动态' : '编辑动态',
+                        state.editId == null
+                            ? context.l10n.dynamicuiPublishPost
+                            : context.l10n.dynamicuiEditPost,
                         style: theme.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
-                      tooltip: '清空草稿',
+                      tooltip: context.l10n.dynamicuiClearDraft,
                       onPressed: !enabled || state.uncertain
                           ? null
                           : () {
@@ -212,7 +217,9 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                       icon: const Icon(Icons.delete_sweep_outlined),
                     ),
                     IconButton(
-                      tooltip: state.editId == null ? '关闭并保留草稿' : '关闭编辑',
+                      tooltip: state.editId == null
+                          ? context.l10n.dynamicuiCloseKeepDraft
+                          : context.l10n.dynamicuiCloseEdit,
                       onPressed: busy ? null : () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                     ),
@@ -253,7 +260,10 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                                     Align(
                                       alignment: Alignment.topRight,
                                       child: IconButton.filledTonal(
-                                        tooltip: '移除已有图片${i + 1}',
+                                        tooltip: context.l10n
+                                            .dynamicuiRemoveExistingImage(
+                                              i + 1,
+                                            ),
                                         onPressed: enabled
                                             ? () => controller
                                                   .removeExistingPicture(
@@ -268,7 +278,8 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                               ),
                           ],
                         ),
-                      if (state.reserveId != null) const Text('已保留原直播预约'),
+                      if (state.reserveId != null)
+                        Text(context.l10n.dynamicuiKeptLiveReservation),
                       if (state.topic case final topic?)
                         Align(
                           alignment: Alignment.centerLeft,
@@ -288,8 +299,8 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                         controller: _title,
                         enabled: enabled,
                         maxLength: 20,
-                        decoration: const InputDecoration(
-                          hintText: '标题（选填，最多20字）',
+                        decoration: InputDecoration(
+                          hintText: context.l10n.dynamicuiTitleHint,
                           border: InputBorder.none,
                         ),
                         style: theme.textTheme.titleMedium,
@@ -301,8 +312,8 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                         enabled: enabled,
                         minLines: 4,
                         maxLines: null,
-                        decoration: const InputDecoration(
-                          hintText: '分享新鲜事…',
+                        decoration: InputDecoration(
+                          hintText: context.l10n.dynamicuiTextHint,
                           border: InputBorder.none,
                         ),
                         onChanged: controller.setText,
@@ -402,7 +413,8 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                                           top: 0,
                                           right: 0,
                                           child: IconButton.filledTonal(
-                                            tooltip: '移除图片${i + 1}',
+                                            tooltip: context.l10n
+                                                .dynamicuiRemoveImage(i + 1),
                                             onPressed: enabled
                                                 ? () => controller.removeImage(
                                                     image,
@@ -418,21 +430,30 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                                           bottom: 0,
                                           right: 0,
                                           child: PopupMenuButton<int>(
-                                            tooltip: '调整图片${i + 1}顺序',
+                                            tooltip: context.l10n
+                                                .dynamicuiReorderImage(i + 1),
                                             enabled: enabled,
                                             icon: const Icon(Icons.swap_horiz),
                                             onSelected: (d) =>
                                                 controller.moveImage(i, d),
                                             itemBuilder: (_) => [
                                               if (i > 0)
-                                                const PopupMenuItem(
+                                                PopupMenuItem(
                                                   value: -1,
-                                                  child: Text('前移'),
+                                                  child: Text(
+                                                    context
+                                                        .l10n
+                                                        .dynamicuiMoveEarlier,
+                                                  ),
                                                 ),
                                               if (i + 1 < state.images.length)
-                                                const PopupMenuItem(
+                                                PopupMenuItem(
                                                   value: 1,
-                                                  child: Text('后移'),
+                                                  child: Text(
+                                                    context
+                                                        .l10n
+                                                        .dynamicuiMoveLater,
+                                                  ),
                                                 ),
                                             ],
                                           ),
@@ -448,13 +469,15 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
-                            '${state.images.length}/18 张 · 点击预览或裁剪',
+                            context.l10n.dynamicuiImageCountHint(
+                              state.images.length,
+                            ),
                             style: theme.textTheme.bodySmall,
                           ),
                         ),
                       if (state.poll case final poll?)
                         _attachment(
-                          '投票：${poll.title}',
+                          context.l10n.dynamicuiPollAttachment(poll.title),
                           Icons.poll_outlined,
                           enabled && !state.uncertain ? _poll : null,
                           enabled && !state.uncertain
@@ -463,7 +486,9 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                         ),
                       if (state.reserve case final reserve?)
                         _attachment(
-                          '直播预约：${reserve.title}',
+                          context.l10n.dynamicuiReservationAttachment(
+                            reserve.title,
+                          ),
                           Icons.live_tv,
                           enabled && !state.uncertain ? _reserve : null,
                           enabled && !state.uncertain
@@ -478,7 +503,7 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                         children: [
                           PopupMenuButton<DynamicReplyPolicy>(
                             enabled: enabled,
-                            tooltip: '评论权限',
+                            tooltip: context.l10n.dynamicuiCommentPermission,
                             onSelected: (p) => controller.setOptions(
                               DynamicPublishOptions(
                                 replyPolicy: p,
@@ -490,7 +515,7 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                               for (final p in DynamicReplyPolicy.values)
                                 PopupMenuItem(
                                   value: p,
-                                  child: Text(_replyLabel(p)),
+                                  child: Text(_replyLabel(context.l10n, p)),
                                 ),
                             ],
                             child: Chip(
@@ -498,12 +523,14 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                                 Icons.chat_bubble_outline,
                                 size: 18,
                               ),
-                              label: Text(_replyLabel(options.replyPolicy)),
+                              label: Text(
+                                _replyLabel(context.l10n, options.replyPolicy),
+                              ),
                             ),
                           ),
                           PopupMenuButton<bool>(
                             enabled: enabled,
-                            tooltip: '可见范围',
+                            tooltip: context.l10n.dynamicuiVisibility,
                             onSelected: (v) => controller.setOptions(
                               DynamicPublishOptions(
                                 replyPolicy: options.replyPolicy,
@@ -512,14 +539,18 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                               ),
                             ),
                             itemBuilder: (_) => [
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: false,
-                                child: Text('所有人可见'),
+                                child: Text(
+                                  context.l10n.dynamicuiVisibleEveryone,
+                                ),
                               ),
                               PopupMenuItem(
                                 value: true,
                                 enabled: options.publishAt == null,
-                                child: const Text('仅自己可见'),
+                                child: Text(
+                                  context.l10n.dynamicuiVisibleOnlyMe,
+                                ),
                               ),
                             ],
                             child: Chip(
@@ -529,12 +560,20 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                                     : Icons.public,
                                 size: 18,
                               ),
-                              label: Text(options.onlySelf ? '仅自己可见' : '所有人可见'),
+                              label: Text(
+                                options.onlySelf
+                                    ? context.l10n.dynamicuiVisibleOnlyMe
+                                    : context.l10n.dynamicuiVisibleEveryone,
+                              ),
                             ),
                           ),
                           if (options.publishAt case final date?)
                             InputChip(
-                              label: Text('定时 ${dynamicDateLabel(date)}'),
+                              label: Text(
+                                context.l10n.dynamicuiScheduledAt(
+                                  dynamicDateLabel(date),
+                                ),
+                              ),
                               onPressed: enabled ? _time : null,
                               onDeleted: enabled
                                   ? () => controller.setOptions(
@@ -554,7 +593,9 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                                   ? _time
                                   : null,
                               icon: const Icon(Icons.schedule, size: 18),
-                              label: const Text('定时发布'),
+                              label: Text(
+                                context.l10n.dynamicuiSchedulePublish,
+                              ),
                             ),
                         ],
                       ),
@@ -563,8 +604,11 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(
                             state.images.isEmpty
-                                ? '正在发布…'
-                                : '已上传 ${state.uploaded}/${state.images.length} 张图片，正在发布…',
+                                ? context.l10n.dynamicuiPublishing
+                                : context.l10n.dynamicuiUploadedPublishing(
+                                    state.uploaded,
+                                    state.images.length,
+                                  ),
                           ),
                         ),
                       if (state.message case final message?)
@@ -575,28 +619,35 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                             style: TextStyle(color: theme.colorScheme.error),
                           ),
                         ),
-                      if (state.mid == null) const Text('账号已退出，草稿已清空，请重新登录。'),
+                      if (state.mid == null)
+                        Text(context.l10n.dynamicuiSignedOutDraftCleared),
                       if (state.uncertain)
                         TextButton(
                           onPressed: () async {
                             final confirmed = await _choose<bool>(
                               (context) => AlertDialog(
-                                title: const Text('确认发布结果'),
-                                content: const SingleChildScrollView(
+                                title: Text(
+                                  context.l10n.dynamicuiConfirmPublishResult,
+                                ),
+                                content: SingleChildScrollView(
                                   child: Text(
-                                    '请先核对自己的动态、投票和直播预约，确认未创建的内容后再继续，避免重复发布。',
+                                    context.l10n.dynamicuiConfirmPublishBody,
                                   ),
                                 ),
                                 actions: [
                                   TextButton(
                                     onPressed: () =>
                                         Navigator.pop(context, false),
-                                    child: const Text('返回核对'),
+                                    child: Text(
+                                      context.l10n.dynamicuiBackToVerify,
+                                    ),
                                   ),
                                   FilledButton(
                                     onPressed: () =>
                                         Navigator.pop(context, true),
-                                    child: const Text('确认未发布'),
+                                    child: Text(
+                                      context.l10n.dynamicuiConfirmNotPublished,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -605,7 +656,9 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                               controller.confirmNotPublished();
                             }
                           },
-                          child: const Text('核对发布结果'),
+                          child: Text(
+                            context.l10n.dynamicuiVerifyPublishResult,
+                          ),
                         ),
                     ],
                   ),
@@ -618,7 +671,7 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                   runSpacing: 4,
                   children: [
                     IconButton(
-                      tooltip: '添加图片',
+                      tooltip: context.l10n.dynamicuiAddImage,
                       onPressed:
                           enabled &&
                               state.images.length +
@@ -629,22 +682,22 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                       icon: const Icon(Icons.add_photo_alternate_outlined),
                     ),
                     IconButton(
-                      tooltip: '选择话题',
+                      tooltip: context.l10n.dynamicuiChooseTopic,
                       onPressed: enabled ? _topic : null,
                       icon: const Icon(Icons.tag),
                     ),
                     IconButton(
-                      tooltip: '插入表情',
+                      tooltip: context.l10n.dynamicuiInsertEmoji,
                       onPressed: enabled ? _emoji : null,
                       icon: const Icon(Icons.emoji_emotions_outlined),
                     ),
                     IconButton(
-                      tooltip: '@用户',
+                      tooltip: context.l10n.dynamicuiMentionUser,
                       onPressed: enabled ? _mention : null,
                       icon: const Icon(Icons.alternate_email),
                     ),
                     IconButton(
-                      tooltip: '投票',
+                      tooltip: context.l10n.dynamicuiPoll,
                       onPressed:
                           enabled && !state.uncertain && state.editId == null
                           ? _poll
@@ -652,7 +705,7 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                       icon: const Icon(Icons.poll_outlined),
                     ),
                     IconButton(
-                      tooltip: '直播预约',
+                      tooltip: context.l10n.dynamicuiLiveReservation,
                       onPressed:
                           enabled && !state.uncertain && state.editId == null
                           ? _reserve
@@ -671,12 +724,12 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
                           : null,
                       child: Text(
                         state.busy
-                            ? '发布中…'
+                            ? context.l10n.dynamicuiPublishingShort
                             : state.editId != null
-                            ? '保存修改'
+                            ? context.l10n.dynamicuiSaveChanges
                             : options.publishAt != null
-                            ? '定时发布'
-                            : '发布',
+                            ? context.l10n.dynamicuiSchedulePublish
+                            : context.l10n.dynamicuiPublish,
                       ),
                     ),
                   ],
@@ -700,7 +753,7 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
       title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
       onTap: edit,
       trailing: IconButton(
-        tooltip: '移除$title',
+        tooltip: context.l10n.dynamicuiRemoveAttachment(title),
         onPressed: remove,
         icon: const Icon(Icons.close),
       ),
@@ -708,10 +761,10 @@ class _DynamicComposeDialogState extends ConsumerState<DynamicComposeDialog> {
   );
 }
 
-String _replyLabel(DynamicReplyPolicy p) => switch (p) {
-  DynamicReplyPolicy.allow => '允许评论',
-  DynamicReplyPolicy.close => '关闭评论',
-  DynamicReplyPolicy.selected => '精选评论',
+String _replyLabel(AppLocalizations l10n, DynamicReplyPolicy p) => switch (p) {
+  DynamicReplyPolicy.allow => l10n.dynamicuiReplyAllow,
+  DynamicReplyPolicy.close => l10n.dynamicuiReplyClose,
+  DynamicReplyPolicy.selected => l10n.dynamicuiReplySelected,
 };
 
 class _DynamicTextController extends TextEditingController {
@@ -771,7 +824,7 @@ class DynamicTopicPickerState extends ConsumerState<DynamicTopicPicker> {
         .read(dynamicComposeTopicsProvider.notifier)
         .search(_text.text.trim());
     return DynamicFormDialog(
-      title: '选择话题',
+      title: context.l10n.dynamicuiChooseTopic,
       body: Column(
         children: [
           TextField(
@@ -780,9 +833,9 @@ class DynamicTopicPickerState extends ConsumerState<DynamicTopicPicker> {
             maxLength: 512,
             onSubmitted: (_) => search(),
             decoration: InputDecoration(
-              hintText: '搜索话题',
+              hintText: context.l10n.dynamicuiSearchTopic,
               suffixIcon: IconButton(
-                tooltip: '搜索话题',
+                tooltip: context.l10n.dynamicuiSearchTopic,
                 onPressed: search,
                 icon: const Icon(Icons.search),
               ),
@@ -795,13 +848,20 @@ class DynamicTopicPickerState extends ConsumerState<DynamicTopicPicker> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(error is AppFailure ? error.message : '话题加载失败'),
-                    TextButton(onPressed: search, child: const Text('重试')),
+                    Text(
+                      error is AppFailure
+                          ? error.message
+                          : context.l10n.dynamicuiTopicLoadFailedShort,
+                    ),
+                    TextButton(
+                      onPressed: search,
+                      child: Text(context.l10n.dynamicuiRetry),
+                    ),
                   ],
                 ),
               ),
               data: (items) => items.isEmpty
-                  ? const Center(child: Text('没有找到话题'))
+                  ? Center(child: Text(context.l10n.dynamicuiTopicNotFound))
                   : ListView.builder(
                       itemCount: items.length,
                       itemBuilder: (context, index) => ListTile(

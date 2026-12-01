@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/dynamic_post.dart';
 import '../../../domain/request_cancellation.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../auth/application/auth_controller.dart';
 import 'dynamic_actions_controller.dart';
 
@@ -13,7 +14,10 @@ final dynamicDetailProvider = FutureProvider.autoDispose
     ) async {
       final repository = ref.watch(dynamicRepositoryProvider);
       if (repository == null) {
-        throw const AppFailure(AppFailureKind.unknown, '动态服务暂不可用');
+        throw AppFailure(
+          AppFailureKind.unknown,
+          CurrentL10n.value.dynamicuiServiceUnavailable,
+        );
       }
       ref.watch(
         authControllerProvider.select(
@@ -32,7 +36,10 @@ final dynamicDetailProvider = FutureProvider.autoDispose
       if (cancellation.isCancelled ||
           repository.accountScope != scope ||
           repository.sessionEpoch != epoch) {
-        throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.dynamicuiRequestCancelled,
+        );
       }
       return post;
     }, retry: (_, _) => null);

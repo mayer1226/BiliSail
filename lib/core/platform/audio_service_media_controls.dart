@@ -5,6 +5,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_service_mpris/audio_service_mpris.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../l10n/current_l10n.dart';
 import 'system_media_controls.dart';
 import 'windows_media_controls.dart';
 
@@ -27,10 +28,11 @@ Future<SystemMediaControls> createSystemMediaControls() async {
   try {
     await AudioService.init(
       builder: () => controls.handler,
-      config: const AudioServiceConfig(
+      config: AudioServiceConfig(
         androidNotificationChannelId: 'dev.bilisail.bilisail.playback',
-        androidNotificationChannelName: '视频播放',
-        androidNotificationChannelDescription: '播放状态与媒体控制',
+        androidNotificationChannelName: CurrentL10n.value.miscMediaChannelName,
+        androidNotificationChannelDescription:
+            CurrentL10n.value.miscMediaChannelDescription,
         androidNotificationIcon: 'drawable/ic_media_notification',
         // A closed page has no source to resume. Do not retain an Android
         // resumption card or a media-button receiver for the stopped session.
@@ -98,16 +100,16 @@ final class AudioServiceMediaControls extends SystemMediaControls {
       PlaybackState(
         controls: [
           if (state.canSeek)
-            const MediaControl(
+            MediaControl(
               androidIcon: 'drawable/ic_media_rewind_10',
-              label: '后退 10 秒',
+              label: CurrentL10n.value.miscMediaRewind10,
               action: MediaAction.rewind,
             ),
           state.playing ? MediaControl.pause : MediaControl.play,
           if (state.canSeek)
-            const MediaControl(
+            MediaControl(
               androidIcon: 'drawable/ic_media_forward_10',
-              label: '前进 10 秒',
+              label: CurrentL10n.value.miscMediaForward10,
               action: MediaAction.fastForward,
             ),
         ],
@@ -127,7 +129,9 @@ final class AudioServiceMediaControls extends SystemMediaControls {
         bufferedPosition: state.isLive ? Duration.zero : state.buffered,
         speed: state.rate,
         errorCode: state.phase == SystemMediaPhase.failed ? 1 : null,
-        errorMessage: state.phase == SystemMediaPhase.failed ? '视频播放失败' : null,
+        errorMessage: state.phase == SystemMediaPhase.failed
+            ? CurrentL10n.value.miscMediaPlaybackFailed
+            : null,
       ),
     );
   }

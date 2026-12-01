@@ -12,6 +12,7 @@ import '../../../shared/ui/emoticon_picker_dialog.dart';
 import '../application/live_danmaku_controller.dart';
 import '../domain/live_danmaku_repository.dart';
 import '../domain/live_room.dart';
+import '../../../l10n/l10n.dart';
 
 final class LiveDanmakuComposer extends ConsumerStatefulWidget {
   const LiveDanmakuComposer({
@@ -127,7 +128,7 @@ final class _LiveDanmakuComposerState
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: '直播表情包',
+                    tooltip: context.l10n.browseLiveEmoticons,
                     style: IconButton.styleFrom(tapTargetSize: compactTarget),
                     onPressed: state.busy ? null : _emoticons,
                     icon: Icon(
@@ -169,10 +170,10 @@ final class _LiveDanmakuComposerState
                       onSubmitted: (_) => _send(),
                       decoration: InputDecoration(
                         hintText: !state.signedIn
-                            ? '登录后发送弹幕'
+                            ? context.l10n.browseSignInToSendDanmaku
                             : !state.canSend
-                            ? '主播尚未开播'
-                            : '发个友善的弹幕',
+                            ? context.l10n.browseStreamerOffline
+                            : context.l10n.browseSendFriendlyDanmaku,
                         hintStyle: TextStyle(fontSize: 12, color: muted),
                         counterText: '',
                         isDense: true,
@@ -205,14 +206,17 @@ final class _LiveDanmakuComposerState
               padding: const EdgeInsets.symmetric(horizontal: 8),
             ),
             child: Text(
-              state.busy ? '发送中' : '发送',
+              state.busy ? context.l10n.browseSending : context.l10n.browseSend,
               style: const TextStyle(fontSize: 12),
             ),
           ),
           if (state.uncertain && !compact)
             TextButton(
               onPressed: controller.acknowledgeUncertain,
-              child: const Text('已核对', style: TextStyle(fontSize: 12)),
+              child: Text(
+                context.l10n.browseVerified,
+                style: TextStyle(fontSize: 12),
+              ),
             ),
         ],
       ),
@@ -228,7 +232,7 @@ final class _LiveDanmakuComposerState
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: controller.acknowledgeUncertain,
-              child: const Text('已核对'),
+              child: Text(context.l10n.browseVerified),
             ),
           ),
         if (state.message case final message?)
@@ -249,11 +253,11 @@ final class _EmoticonDialog extends ConsumerWidget {
     final state = ref.watch(liveDanmakuControllerProvider(roomId));
     final controller = ref.read(liveDanmakuControllerProvider(roomId).notifier);
     return EmoticonPickerDialog(
-      title: '直播表情包',
+      title: context.l10n.browseLiveEmoticons,
       loading: state.emoticonsLoading,
       message: state.emoticonsMessage,
-      emptyMessage: '这个房间暂无可用表情包',
-      hint: '选择后点击发送；锁定表情按账号权限显示',
+      emptyMessage: context.l10n.browseNoLiveEmoticons,
+      hint: context.l10n.browseEmoticonHint,
       onRetry: controller.loadEmoticons,
       packageNames: [for (final package in state.packages) package.name],
       packageBuilder: (context, index) => SingleChildScrollView(
@@ -278,7 +282,7 @@ final class _EmoticonDialog extends ConsumerWidget {
   ) => Tooltip(
     message: item.allowed
         ? item.text
-        : '${item.text} · ${item.unlockHint.isEmpty ? '尚未解锁' : item.unlockHint}',
+        : '${item.text} · ${item.unlockHint.isEmpty ? context.l10n.browseNotUnlockedYet : item.unlockHint}',
     child: SizedBox(
       width: 64,
       child: InkWell(

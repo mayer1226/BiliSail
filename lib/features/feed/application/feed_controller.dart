@@ -15,6 +15,7 @@ import '../domain/home_channel.dart';
 import '../domain/popular_feed.dart';
 import 'filtered_feed_index.dart';
 import 'app_recommendation_identity.dart';
+import '../../../l10n/current_l10n.dart';
 
 final feedRepositoryProvider = Provider<FeedRepository>(
   (ref) => throw UnimplementedError('FeedRepository must be provided by app'),
@@ -33,7 +34,10 @@ final rankingCategoriesProvider = FutureProvider<List<VideoCategory>>((ref) {
   ref.onDispose(cancellation.cancel);
   final repository = ref.read(feedRepositoryProvider);
   if (repository is! RankingFeedRepository) {
-    throw const AppFailure(AppFailureKind.protocol, '排行榜服务暂不可用');
+    throw AppFailure(
+      AppFailureKind.protocol,
+      CurrentL10n.value.browseRankingUnavailable,
+    );
   }
   return (repository as RankingFeedRepository).loadRankingCategories(
     cancellation: cancellation,
@@ -356,16 +360,25 @@ final class FeedController extends Notifier<FeedState> {
     final repository = ref.read(feedRepositoryProvider);
     final feedback = video.recommendationFeedback;
     if (repository is! RecommendationFeedbackRepository || feedback == null) {
-      throw const AppFailure(AppFailureKind.protocol, '此推荐暂不支持反馈，请刷新后重试');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseFeedbackUnsupported,
+      );
     }
     if (_rejected.length >= 500) {
-      throw const AppFailure(AppFailureKind.protocol, '本次浏览的反馈操作已达上限');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseFeedbackLimit,
+      );
     }
     if (feedback.source != ref.read(recommendationQueryKeyProvider).source) {
       return false;
     }
     if (feedback.source == RecommendationSource.app && reason == null) {
-      throw const AppFailure(AppFailureKind.protocol, '请选择此视频的反馈原因');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseFeedbackReasonRequired,
+      );
     }
     return _submitFeedback(
       video.id,
@@ -392,10 +405,16 @@ final class FeedController extends Notifier<FeedState> {
   }) async {
     final repository = ref.read(feedRepositoryProvider);
     if (repository is! RecommendationFeedbackRepository) {
-      throw const AppFailure(AppFailureKind.protocol, '当前无法提交推荐反馈');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseFeedbackUnavailable,
+      );
     }
     if (_rejectWrites.length >= 8) {
-      throw const AppFailure(AppFailureKind.protocol, '推荐反馈操作较多，请稍后重试');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseFeedbackTooMany,
+      );
     }
     final capability = repository as RecommendationFeedbackRepository;
     final scope = capability.feedbackScope;
@@ -683,7 +702,10 @@ final class FeedController extends Notifier<FeedState> {
         clearPreviousStart: _previousStart(index) == null,
         pageError:
             result.hasMore && _pagesWithoutNewItems >= _maxPagesWithoutNewItems
-            ? const AppFailure(AppFailureKind.protocol, '连续多页没有新视频，可重试继续加载')
+            ? AppFailure(
+                AppFailureKind.protocol,
+                CurrentL10n.value.browseNoNewVideosRetry,
+              )
             : null,
       );
     } catch (error) {
@@ -723,7 +745,10 @@ final class FeedController extends Notifier<FeedState> {
         ref.read(recommendationQueryKeyProvider).source ==
             RecommendationSource.desktop) {
       if (repository is! DesktopRecommendationFeedRepository) {
-        throw const AppFailure(AppFailureKind.protocol, '当前推荐服务暂不支持桌面端来源');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseDesktopSourceUnsupported,
+        );
       }
       return (repository as DesktopRecommendationFeedRepository)
           .loadDesktopRecommendations(page: page, cancellation: cancellation);
@@ -732,7 +757,10 @@ final class FeedController extends Notifier<FeedState> {
         ref.read(recommendationQueryKeyProvider).source ==
             RecommendationSource.app) {
       if (repository is! AppRecommendationFeedRepository) {
-        throw const AppFailure(AppFailureKind.protocol, '当前推荐服务暂不支持 App 来源');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseAppSourceUnsupported,
+        );
       }
       return (repository as AppRecommendationFeedRepository)
           .loadAppRecommendations(
@@ -756,11 +784,17 @@ final class FeedController extends Notifier<FeedState> {
           cancellation: cancellation,
         );
       }
-      throw const AppFailure(AppFailureKind.protocol, '排行榜服务暂不可用');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseRankingUnavailable,
+      );
     }
     if (state.popular && state.popularSection != PopularSection.all) {
       if (repository is! PopularFeedRepository) {
-        throw const AppFailure(AppFailureKind.protocol, '热门精选服务暂不可用');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseFeaturedUnavailable,
+        );
       }
       final selections = repository as PopularFeedRepository;
       if (state.popularSection == PopularSection.precious) {
@@ -773,7 +807,10 @@ final class FeedController extends Notifier<FeedState> {
         if (!ref.mounted ||
             cancellation.isCancelled ||
             !identical(cancellation, _cancellation)) {
-          throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+          throw AppFailure(
+            AppFailureKind.cancelled,
+            CurrentL10n.value.browseRequestCancelled,
+          );
         }
         _popularWeeks = List.unmodifiable(weeks);
         final selected = weeks.any((week) => week.number == state.weeklyIssue)

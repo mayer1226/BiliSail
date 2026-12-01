@@ -1,0 +1,4 @@
+{
+  "translateContentTitle": "Translate video titles",
+  "translateContentDescription": "Translates Chinese video titles into the app language as they appear on screen. The text is sent to Google Translate, results are cached for this session, and failures keep the original title. Off by default."
+}

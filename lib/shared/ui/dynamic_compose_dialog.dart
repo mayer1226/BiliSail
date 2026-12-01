@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/dynamic/application/dynamic_composer_controller.dart';
 import '../../features/dynamic/domain/dynamic_composer_repository.dart';
+import '../../l10n/l10n.dart';
 import 'app_dialog.dart';
 import 'dynamic_compose_editor.dart';
 export 'dynamic_compose_editor.dart' show DynamicComposeDialog;
@@ -18,7 +19,7 @@ class DynamicComposeToolbar extends ConsumerWidget {
     this.topic,
     this.onPublished,
     this.onLogin,
-    this.label = '发布动态',
+    this.label,
     this.enabled = true,
     this.visible = true,
   });
@@ -27,7 +28,7 @@ class DynamicComposeToolbar extends ConsumerWidget {
   final DynamicComposeTopic? topic;
   final Future<void> Function()? onPublished;
   final VoidCallback? onLogin;
-  final String label;
+  final String? label;
   final bool enabled;
   final bool visible;
 
@@ -41,7 +42,7 @@ class DynamicComposeToolbar extends ConsumerWidget {
           Expanded(child: child),
           if (ref.watch(dynamicContentProvider).hiddenAuthors.isNotEmpty)
             IconButton(
-              tooltip: '临时屏蔽的UP主',
+              tooltip: context.l10n.dynamicuiTemporaryBlockedUploaders,
               onPressed: () => showTemporaryDynamicBlocks(context),
               icon: const Icon(Icons.visibility_off_outlined),
             ),
@@ -69,14 +70,14 @@ class DynamicComposeButton extends ConsumerWidget {
     this.topic,
     this.onPublished,
     this.onLogin,
-    this.label = '发布动态',
+    this.label,
     this.enabled = true,
     this.compact = false,
   });
   final DynamicComposeTopic? topic;
   final Future<void> Function()? onPublished;
   final VoidCallback? onLogin;
-  final String label;
+  final String? label;
   final bool enabled;
   final bool compact;
 
@@ -104,7 +105,7 @@ class DynamicComposeButton extends ConsumerWidget {
               if (onLogin != null) {
                 onLogin!();
               } else {
-                showAppNotice(context, '请先登录后发布动态');
+                showAppNotice(context, context.l10n.dynamicuiLoginToPublish);
               }
               return;
             }
@@ -118,10 +119,11 @@ class DynamicComposeButton extends ConsumerWidget {
               builder: (_) => const DynamicComposeDialog(),
             );
             if (success == true && context.mounted) {
-              showAppNotice(context, '动态已提交');
+              showAppNotice(context, context.l10n.dynamicuiPostSubmitted);
               await onPublished?.call();
             }
           };
+    final label = this.label ?? context.l10n.dynamicuiPublishPost;
     if (compact) {
       return IconButton(
         key: const ValueKey('dynamic-compose'),

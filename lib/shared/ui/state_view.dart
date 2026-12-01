@@ -1,36 +1,47 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/presentation/workspace_activity.dart';
+import '../../l10n/l10n.dart';
 
 final class StateView extends StatelessWidget {
-  const StateView.loading({super.key, this.message = '正在加载…'})
+  const StateView.loading({super.key, this.message})
     : icon = Icons.hourglass_empty_rounded,
       actionLabel = null,
       onAction = null,
-      isLoading = true;
+      isLoading = true,
+      _isError = false;
 
   const StateView.empty({
     super.key,
-    required this.message,
+    required String this.message,
     this.icon = Icons.inbox_outlined,
     this.actionLabel,
     this.onAction,
-  }) : isLoading = false;
+  }) : isLoading = false,
+       _isError = false;
 
-  const StateView.error({super.key, this.message = '加载失败，请稍后再试', this.onAction})
+  const StateView.error({super.key, this.message, this.onAction})
     : icon = Icons.wifi_off_rounded,
-      actionLabel = '重试',
-      isLoading = false;
+      actionLabel = null,
+      isLoading = false,
+      _isError = true;
 
-  final String message;
+  final String? message;
   final IconData icon;
   final String? actionLabel;
   final VoidCallback? onAction;
   final bool isLoading;
+  final bool _isError;
 
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final text =
+        message ??
+        (_isError
+            ? context.l10n.sharedStateLoadFailed
+            : context.l10n.sharedStateLoading);
+    final action = actionLabel ?? (_isError ? context.l10n.sharedRetry : null);
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -53,14 +64,14 @@ final class StateView extends StatelessWidget {
                 Icon(icon, size: 36, color: muted),
               const SizedBox(height: 14),
               Text(
-                message,
+                text,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: muted, height: 1.5),
               ),
-              if (actionLabel != null && onAction != null) ...[
+              if (action != null && onAction != null) ...[
                 const SizedBox(height: 16),
-                OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+                OutlinedButton(onPressed: onAction, child: Text(action)),
               ],
             ],
           ),

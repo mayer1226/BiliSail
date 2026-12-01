@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/playback_rate_options_setting.dart';
 import '../../../shared/ui/danmaku_settings_controls.dart';
@@ -13,6 +15,8 @@ import '../../../shared/ui/system_font_picker.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/app_settings.dart';
 import '../application/playback_session.dart';
+import 'player_control_labels.dart';
+import '../application/playback_domain_labels.dart';
 import 'player_information_tab.dart';
 
 Future<void> showPlayerSettings(
@@ -40,7 +44,9 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
       await ref.read(settingsControllerProvider.notifier).update(change);
       if (mounted && _error != null) setState(() => _error = null);
     } catch (_) {
-      if (mounted) setState(() => _error = '设置保存失败，请重试');
+      if (mounted) {
+        setState(() => _error = context.l10n.playbackSettingsSaveFailed);
+      }
     }
   }
 
@@ -94,6 +100,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
       );
     }
     final s = settings;
+    final l10n = context.l10n;
     return DefaultTabController(
       length: 5,
       initialIndex: widget.tab,
@@ -107,26 +114,29 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
                 child: Row(
                   children: [
-                    const Expanded(
-                      child: Text('播放器设置', style: TextStyle(fontSize: 18)),
+                    Expanded(
+                      child: Text(
+                        l10n.playbackSettingsTitle,
+                        style: const TextStyle(fontSize: 18),
+                      ),
                     ),
                     IconButton(
-                      tooltip: '关闭',
+                      tooltip: l10n.playbackClose,
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                     ),
                   ],
                 ),
               ),
-              const TabBar(
+              TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 tabs: [
-                  Tab(text: '播放'),
-                  Tab(text: '弹幕'),
-                  Tab(text: '字幕'),
-                  Tab(text: '空降助手'),
-                  Tab(text: '实时播放信息'),
+                  Tab(text: l10n.playbackSettingsTabPlayback),
+                  Tab(text: l10n.playbackSettingsTabDanmaku),
+                  Tab(text: l10n.playbackSettingsTabSubtitle),
+                  Tab(text: l10n.playbackSettingsTabSponsor),
+                  Tab(text: l10n.playbackInfoTitle),
                 ],
               ),
               if (_error != null)
@@ -156,15 +166,13 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                           ),
                         ),
                         _switch(
-                          '自动播放',
+                          l10n.playbackSettingsAutoPlay,
                           s.autoPlay,
                           (c, v) => c.copyWith(autoPlay: v),
                         ),
                         SwitchListTile(
-                          title: const Text('自动跳过官方片头／片尾'),
-                          subtitle: const Text(
-                            '适用于番剧、国创和剧集。空降助手自动跳过片头／片尾时优先采用官方区间，缺失时使用空降数据。',
-                          ),
+                          title: Text(l10n.playbackSettingsSkipOfficial),
+                          subtitle: Text(l10n.playbackSettingsSkipOfficialHint),
                           value: s.autoSkipPgcIntroOutro,
                           onChanged: (v) => unawaited(
                             _update(
@@ -173,11 +181,11 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                           ),
                         ),
                         ListTile(
-                          title: const Text('播放模式'),
+                          title: Text(l10n.playbackPlayMode),
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('精选页始终单集循环。'),
+                              Text(l10n.playbackSettingsFeaturedLoop),
                               DropdownButton<PlaybackMode>(
                                 isExpanded: true,
                                 value: s.playbackMode,
@@ -185,7 +193,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                                   for (final mode in PlaybackMode.values)
                                     DropdownMenuItem(
                                       value: mode,
-                                      child: Text(mode.label),
+                                      child: Text(mode.localized(l10n)),
                                     ),
                                 ],
                                 onChanged: (mode) {
@@ -202,43 +210,43 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                           ),
                         ),
                         _switch(
-                          '双指缩小视频（0.75–2 倍）',
+                          l10n.playbackSettingsPinchShrink,
                           s.playerShrinkVideo,
                           (c, v) => c.copyWith(playerShrinkVideo: v),
                         ),
                         _switch(
-                          '中部滑动切换全屏',
+                          l10n.playbackSettingsFullscreenSwipe,
                           s.playerFullscreenGesture,
                           (c, v) => c.copyWith(playerFullscreenGesture: v),
                         ),
                         _switch(
-                          '全屏手势反向',
+                          l10n.playbackSettingsGestureReverse,
                           s.playerFullscreenGestureReverse,
                           (c, v) =>
                               c.copyWith(playerFullscreenGestureReverse: v),
                         ),
                         _switch(
-                          '滑动调节亮度和音量（左侧亮度，右侧音量）',
+                          l10n.playbackSettingsSwipeControls,
                           s.fullscreenSwipeControls,
                           (c, v) => c.copyWith(fullscreenSwipeControls: v),
                         ),
                         _switch(
-                          '隐藏控件时显示底部进度条',
+                          l10n.playbackSettingsCollapsedProgress,
                           s.showCollapsedProgress,
                           (c, v) => c.copyWith(showCollapsedProgress: v),
                         ),
                         _switch(
-                          '记住播放进度（本地优先，云端补充）',
+                          l10n.playbackSettingsResume,
                           s.resumePlayback,
                           (c, v) => c.copyWith(resumePlayback: v),
                         ),
                         _switch(
-                          '高能进度条（有章节时不显示）',
+                          l10n.playbackSettingsHighEnergy,
                           s.highEnergyProgressEnabled,
                           (c, v) => c.copyWith(highEnergyProgressEnabled: v),
                         ),
                         ListTile(
-                          title: const Text('视频默认清晰度'),
+                          title: Text(l10n.playbackSettingsDefaultQuality),
                           subtitle: DropdownButton<int>(
                             isExpanded: true,
                             value: s.preferredQuality,
@@ -246,7 +254,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                               for (final q in AppSettings.supportedQualities)
                                 DropdownMenuItem(
                                   value: q,
-                                  child: Text(videoQualityLabel(q)),
+                                  child: Text(playbackQualityLabel(q, l10n)),
                                 ),
                             ],
                             onChanged: (q) {
@@ -261,7 +269,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                           ),
                         ),
                         ListTile(
-                          title: const Text('直播默认清晰度'),
+                          title: Text(l10n.playbackSettingsDefaultLiveQuality),
                           subtitle: DropdownButton<int>(
                             key: const ValueKey('preferred-live-quality'),
                             isExpanded: true,
@@ -271,7 +279,9 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                                   in AppSettings.liveQualityOptions.entries)
                                 DropdownMenuItem(
                                   value: option.key,
-                                  child: Text(option.value),
+                                  child: Text(
+                                    localizedLiveQuality(l10n, option.key),
+                                  ),
                                 ),
                             ],
                             onChanged: (quality) {
@@ -287,15 +297,15 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                             },
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(
-                            '用于新打开的直播间；自动由服务端选择清晰度，权限和直播源限制仍适用。当前直播间的手动选择保持不变。',
-                          ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(l10n.playbackSettingsLiveQualityHint),
                         ),
                         ListTile(
-                          title: const Text('直播流偏好'),
-                          subtitle: Text(s.liveStreamPreference.label),
+                          title: Text(l10n.playbackSettingsLiveStream),
+                          subtitle: Text(
+                            s.liveStreamPreference.localized(l10n),
+                          ),
                           trailing: s.liveStreamPreference.isAutomatic
                               ? null
                               : TextButton(
@@ -305,11 +315,11 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                                           LiveStreamPreference.automatic,
                                     ),
                                   ),
-                                  child: const Text('恢复自动'),
+                                  child: Text(l10n.playbackRestoreAuto),
                                 ),
                         ),
                         ListTile(
-                          title: const Text('优先音质'),
+                          title: Text(l10n.playbackSettingsAudioQuality),
                           subtitle: DropdownButton<AudioQualityPreference>(
                             key: const ValueKey('preferred-audio-quality'),
                             isExpanded: true,
@@ -319,7 +329,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                                   in AudioQualityPreference.values)
                                 DropdownMenuItem(
                                   value: quality,
-                                  child: Text(quality.label),
+                                  child: Text(quality.localized(l10n)),
                                 ),
                             ],
                             onChanged: (value) {
@@ -342,7 +352,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                           ),
                         ),
                         ListTile(
-                          title: const Text('默认倍速'),
+                          title: Text(l10n.playbackSettingsDefaultRate),
                           subtitle: DropdownButton<double>(
                             isExpanded: true,
                             value: s.defaultPlaybackRate,
@@ -390,7 +400,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                             ),
                           ),
                         ListTile(
-                          title: const Text('音量均衡'),
+                          title: Text(l10n.playbackSettingsNormalization),
                           subtitle: DropdownButton<AudioNormalizationMode>(
                             key: const ValueKey('player-audio-normalization'),
                             isExpanded: true,
@@ -399,7 +409,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                               for (final mode in AudioNormalizationMode.values)
                                 DropdownMenuItem(
                                   value: mode,
-                                  child: Text(mode.label),
+                                  child: Text(mode.localized(l10n)),
                                 ),
                             ],
                             onChanged: (mode) {
@@ -413,25 +423,21 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                             },
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(
-                            '适用于普通视频和影视，切换后立即生效。标准适合日常观看，高动态音量较低，适合安静环境；没有有效响度数据时保持原声。',
-                          ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(l10n.playbackSettingsNormalizationHint),
                         ),
                         _slider(
-                          '默认音量',
+                          l10n.playbackSettingsDefaultVolume,
                           s.defaultVolume,
                           0,
                           100,
                           (c, v) => c.copyWith(defaultVolume: v),
                           suffix: '${s.defaultVolume.round()}%',
                         ),
-                        const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text(
-                            '默认清晰度、自动播放和续播用于新打开的点播内容。进入新直播间时会自动起播。播放页调整的倍速和音量由本次运行中的后续播放继承，重启后使用默认值。未在播放页调整时，修改默认值也会应用到当前播放。',
-                          ),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(l10n.playbackSettingsDefaultsHint),
                         ),
                       ],
                     ),
@@ -451,25 +457,29 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                     ListView(
                       children: [
                         _switch(
-                          '默认开启字幕',
+                          l10n.playbackSettingsSubtitlesDefault,
                           s.subtitlesEnabled,
                           (c, v) => c.copyWith(subtitlesEnabled: v),
                         ),
                         ListTile(
-                          title: const Text('字幕字体'),
+                          title: Text(l10n.playbackSettingsSubtitleFont),
                           subtitle: DropdownButton<SubtitleFontPreference>(
                             isExpanded: true,
                             value: s.subtitleFont,
                             items: [
                               for (final entry in {
-                                SubtitleFontPreference.interface: '跟随界面字体',
-                                SubtitleFontPreference.system: '系统默认',
+                                SubtitleFontPreference.interface:
+                                    l10n.playbackFontInterface,
+                                SubtitleFontPreference.system:
+                                    l10n.playbackFontSystem,
                                 SubtitleFontPreference.harmonyOsSans:
                                     'HarmonyOS Sans',
-                                SubtitleFontPreference.douyinSans: '抖音美好体',
+                                SubtitleFontPreference.douyinSans:
+                                    l10n.playbackFontDouyin,
                                 if (s.subtitleFont ==
                                     SubtitleFontPreference.installed)
-                                  SubtitleFontPreference.installed: '已安装字体',
+                                  SubtitleFontPreference.installed:
+                                      l10n.playbackFontInstalled,
                               }.entries)
                                 DropdownMenuItem(
                                   value: entry.key,
@@ -504,52 +514,52 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                           ),
                         ),
                         _slider(
-                          '字幕字号',
+                          l10n.playbackSettingsSubtitleSize,
                           s.subtitleFontScale,
                           .5,
                           2,
                           (c, v) => c.copyWith(subtitleFontScale: v),
                         ),
                         _slider(
-                          '背景透明度',
+                          l10n.playbackSettingsBackgroundOpacity,
                           s.subtitleBackgroundOpacity,
                           0,
                           1,
                           (c, v) => c.copyWith(subtitleBackgroundOpacity: v),
                         ),
                         _slider(
-                          '底部距离',
+                          l10n.playbackSettingsBottomPadding,
                           s.subtitleBottomPadding,
                           0,
                           240,
                           (c, v) => c.copyWith(subtitleBottomPadding: v),
                           suffix: '${s.subtitleBottomPadding.round()} px',
                         ),
-                        const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text('有可用字幕时自动选择第一条；控制栏可切换语言或关闭。'),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(l10n.playbackSettingsSubtitleHint),
                         ),
                       ],
                     ),
                     ListView(
                       children: [
                         ListTile(
-                          title: const Text('跳过方式'),
+                          title: Text(l10n.playbackSettingsSkipMode),
                           subtitle: DropdownButton<SponsorBlockMode>(
                             isExpanded: true,
                             value: s.sponsorBlockMode,
-                            items: const [
+                            items: [
                               DropdownMenuItem(
                                 value: SponsorBlockMode.disabled,
-                                child: Text('关闭'),
+                                child: Text(l10n.playbackOff),
                               ),
                               DropdownMenuItem(
                                 value: SponsorBlockMode.manual,
-                                child: Text('提示并手动跳过'),
+                                child: Text(l10n.playbackSettingsSkipManual),
                               ),
                               DropdownMenuItem(
                                 value: SponsorBlockMode.automatic,
-                                child: Text('自动跳过'),
+                                child: Text(l10n.playbackSettingsSkipAuto),
                               ),
                             ],
                             onChanged: (mode) {
@@ -564,7 +574,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                           ),
                         ),
                         _slider(
-                          '跳过按钮底部距离',
+                          l10n.playbackSettingsSkipButtonPadding,
                           s.sponsorBlockBottomPadding,
                           0,
                           240,
@@ -574,7 +584,7 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                         for (final category
                             in AppSettings.supportedSponsorCategories)
                           CheckboxListTile(
-                            title: Text(sponsorLabel(category)),
+                            title: Text(sponsorLabel(category, l10n)),
                             value: s.sponsorBlockCategories.contains(category),
                             onChanged: (enabled) => unawaited(
                               _update(
@@ -591,11 +601,9 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
                               ),
                             ),
                           ),
-                        const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text(
-                            '开启后向 bsbsb.top 查询当前 BV / CID 的社区片段。不会传递账号 Cookie，不上报跳过次数，也不提交片段。手动回看已跳过片段时不会反复自动跳过。',
-                          ),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(l10n.playbackSettingsSponsorHint),
                         ),
                       ],
                     ),
@@ -611,12 +619,5 @@ class _PlayerSettingsDialogState extends ConsumerState<_PlayerSettingsDialog> {
   }
 }
 
-String sponsorLabel(String category) => switch (category) {
-  'sponsor' => '赞助广告',
-  'intro' => '片头',
-  'outro' => '片尾',
-  'selfpromo' => '自我推广',
-  'interaction' => '互动提醒',
-  'preview' => '预告',
-  _ => category,
-};
+String sponsorLabel(String category, [AppLocalizations? l10n]) =>
+    localizedSponsorCategory(l10n ?? CurrentL10n.value, category);

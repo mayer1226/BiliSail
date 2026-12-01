@@ -38,8 +38,9 @@ void main() {
         }
       });
 
-      test('has no empty messages', () {
+      test('has no empty messages unless the template is empty', () {
         for (final key in englishKeys) {
+          if ((english[key] as String).isEmpty) continue;
           expect((arb[key] as String).trim(), isNotEmpty, reason: key);
         }
       });

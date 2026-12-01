@@ -5,6 +5,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
 import '../domain/dynamic_author.dart';
 import 'home_controller.dart';
+import '../../../l10n/current_l10n.dart';
 
 final dynamicAuthorsProvider = NotifierProvider.autoDispose
     .family<DynamicAuthorsController, DynamicAuthorsState, String>(
@@ -117,7 +118,10 @@ final class DynamicAuthorsController extends Notifier<DynamicAuthorsState> {
       final next = page.nextCursor;
       if (page.hasMore &&
           (next == null || next.isEmpty || _seenCursors.contains(next))) {
-        throw const AppFailure(AppFailureKind.protocol, 'UP 主列表分页没有前进，请重试');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseAuthorsPageStalled,
+        );
       }
       // Portal/uplist provide recent-update order. Deduplicate without sorting
       // by name, visit frequency or a timestamp inferred from unread status.
@@ -132,7 +136,10 @@ final class DynamicAuthorsController extends Notifier<DynamicAuthorsState> {
             : item;
       }
       if (!refresh && page.hasMore && unique.length == state.items.length) {
-        throw const AppFailure(AppFailureKind.protocol, '没有新的 UP 主，可重试继续加载');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseAuthorsNoNew,
+        );
       }
       _cursor = next;
       if (next != null) _seenCursors.add(next);

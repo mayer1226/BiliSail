@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import '../../domain/dynamic_post.dart';
 import '../../domain/user.dart';
 import '../../features/dynamic/domain/dynamic_link.dart';
+import '../../l10n/l10n.dart';
 import 'app_network_image.dart';
 import 'image_viewer.dart';
 import 'post_card_surface.dart';
@@ -221,7 +222,11 @@ class _DynamicPostTextState extends State<DynamicPostText> {
                   widget.expansionState?.setExpanded(widget.post.id, expanded);
                   _locallyExpanded = expanded;
                 }),
-                child: Text(_expanded ? '收起' : '展开全文'),
+                child: Text(
+                  _expanded
+                      ? context.l10n.dynamicuiCollapse
+                      : context.l10n.dynamicuiExpandFull,
+                ),
               ),
           ],
         );

@@ -6,6 +6,7 @@ import '../../auth/application/auth_controller.dart';
 import '../../playback/application/playback_session.dart';
 import '../../playback/domain/content_playback.dart';
 import '../domain/pgc_danmaku_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final pgcDanmakuRepositoryProvider = Provider<PgcDanmakuRepository>(
   (ref) =>
@@ -85,7 +86,10 @@ final class PgcDanmakuController extends Notifier<PgcDanmakuState> {
     final message = text.trim();
     if (!state.signedIn || state.busy || state.uncertain) return false;
     if (colorful && !ref.read(authControllerProvider).isVip) {
-      state = PgcDanmakuState(signedIn: true, message: '会员彩色弹幕需要有效的大会员权益');
+      state = PgcDanmakuState(
+        signedIn: true,
+        message: CurrentL10n.value.browsePgcVipColorDanmaku,
+      );
       return false;
     }
     if (message.isEmpty ||
@@ -144,7 +148,10 @@ final class PgcDanmakuController extends Notifier<PgcDanmakuState> {
         color: colorful ? 0xffffff : color,
         colorful: colorful,
       );
-      state = const PgcDanmakuState(signedIn: true, message: '弹幕已发送');
+      state = PgcDanmakuState(
+        signedIn: true,
+        message: CurrentL10n.value.browseDanmakuSent,
+      );
       return true;
     } catch (error) {
       if (!current()) return false;
@@ -157,10 +164,10 @@ final class PgcDanmakuController extends Notifier<PgcDanmakuState> {
         signedIn: true,
         uncertain: uncertain,
         message: uncertain
-            ? '发送结果暂时无法确认，请核对后再发送，未自动重试'
+            ? CurrentL10n.value.browsePgcSendUncertain
             : error is AppFailure
             ? error.message
-            : '弹幕发送失败，请稍后重试',
+            : CurrentL10n.value.browseDanmakuSendFailed,
       );
       return false;
     }

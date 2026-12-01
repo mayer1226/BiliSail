@@ -3,12 +3,14 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/workspace_activity.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/content_section_tabs.dart';
 import '../../../shared/ui/playback_split_layout.dart';
 import '../../../shared/ui/scroll_collapsing_header.dart';
 import '../../../shared/ui/video_card.dart' show durationLabel;
 import '../domain/download_models.dart';
 import '../domain/offline_library.dart';
+import 'download_labels.dart';
 import 'download_local_cover.dart';
 import 'downloads_screen.dart'
     show downloadQualityText, downloadCodecText, downloadFormatText;
@@ -28,10 +30,11 @@ class OfflineSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final item = task.item, theme = Theme.of(context);
     final duration = task.duration ?? item.part.duration;
     final description = work?.description.trim() ?? '';
-    final part = item.displayPartTitle.trim();
+    final part = item.localizedPartTitle(l10n).trim();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Column(
@@ -43,13 +46,13 @@ class OfflineSummary extends StatelessWidget {
           const SizedBox(height: 5),
           Tooltip(
             message:
-                '${downloadCodecText(task.selection.codec)} · ${task.selection.output.label}',
+                '${downloadCodecText(l10n, task.selection.codec)} · ${task.selection.output.localized(l10n)}',
             child: Text(
               [
                 if (item.episodeId == null && item.video.author.isNotEmpty)
                   item.video.author,
-                '本地',
-                downloadQualityText(task.selection.quality),
+                l10n.downloadLocalLabel,
+                downloadQualityText(l10n, task.selection.quality),
                 if (task.audioQuality case final audioQuality?)
                   audioQuality.displayLabel,
                 if (duration > Duration.zero) durationLabel(duration),
@@ -83,7 +86,11 @@ class OfflineSummary extends StatelessWidget {
                       if (clipped)
                         TextButton(
                           onPressed: onToggle,
-                          child: Text(expanded ? '收起简介' : '展开简介'),
+                          child: Text(
+                            expanded
+                                ? l10n.downloadSummaryCollapse
+                                : l10n.downloadSummaryExpand,
+                          ),
                         ),
                     ],
                   );
@@ -91,7 +98,10 @@ class OfflineSummary extends StatelessWidget {
               ),
             ),
           for (final warning in task.warnings)
-            Text('离线附属内容提示：$warning', style: theme.textTheme.bodySmall),
+            Text(
+              l10n.downloadOfflineExtrasWarning(warning),
+              style: theme.textTheme.bodySmall,
+            ),
         ],
       ),
     );
@@ -159,7 +169,12 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
       final item = entry.task.item;
       if (group.kind == OfflineGroupKind.season && entry.section != last) {
         last = entry.section;
-        yield (title: last ?? '未分区', group: null, entry: null, videoId: null);
+        yield (
+          title: last ?? context.l10n.downloadUnsectioned,
+          group: null,
+          entry: null,
+          videoId: null,
+        );
       }
       if (group.kind == OfflineGroupKind.collection) {
         final id = item.video.id.value;
@@ -248,7 +263,7 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
                   child: TextButton.icon(
                     onPressed: widget.onBack,
                     icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                    label: const Text('返回下载'),
+                    label: Text(context.l10n.downloadBackToDownloads),
                   ),
                 ),
               if (!PlaybackSplitLayout.infoBelowOf(context) &&
@@ -261,7 +276,10 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
           child: ColoredBox(
             color: Theme.of(context).colorScheme.surface,
             child: ContentSectionTabs<bool>(
-              entries: [if (showCurrent) (false, group!.label), (true, '全部下载')],
+              entries: [
+                if (showCurrent) (false, group!.localizedLabel(context.l10n)),
+                (true, context.l10n.downloadAllDownloads),
+              ],
               value: all,
               onSelected: (value) {
                 if (value == all) return;
@@ -291,7 +309,14 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(
-                '${group.kind == OfflineGroupKind.collection ? '${group.title} · ' : ''}已下载 ${group.count}',
+                group.kind == OfflineGroupKind.collection
+                    ? context.l10n.downloadGroupDownloadedWithTitle(
+                        group.title,
+                        group.localizedCount(context.l10n),
+                      )
+                    : context.l10n.downloadGroupDownloaded(
+                        group.localizedCount(context.l10n),
+                      ),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -329,7 +354,7 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text(
-                  work.count,
+                  work.localizedCount(context.l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -387,7 +412,7 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
                     (widget.library.workFor(item)?.partCount ?? 0) > 1 ||
                     item.part.page > 1);
             final label = item.episodeId != null
-                ? item.displayPartTitle
+                ? item.localizedPartTitle(context.l10n)
                 : isPart
                 ? 'P${item.part.page} · ${item.part.title}'
                 : item.video.title;
@@ -399,9 +424,9 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
                 selected: selected,
                 dense: true,
                 leading: selected
-                    ? const Icon(
+                    ? Icon(
                         Icons.play_arrow_rounded,
-                        semanticLabel: '正在播放',
+                        semanticLabel: context.l10n.downloadNowPlaying,
                       )
                     : null,
                 title: Text(
@@ -411,19 +436,27 @@ class _OfflinePlaylistState extends State<OfflinePlaylist> {
                 ),
                 trailing: entry.versions.length > 1
                     ? PopupMenuButton<DownloadTask>(
-                        tooltip: '${entry.versions.length} 个本地版本',
+                        tooltip: context.l10n.downloadLocalVersionsTooltip(
+                          entry.versions.length,
+                        ),
                         onSelected: widget.onSelect,
                         itemBuilder: (_) => [
                           for (final version in entry.versions)
                             CheckedPopupMenuItem(
                               value: version,
                               checked: version.id == current?.id,
-                              child: Text(downloadFormatText(version)),
+                              child: Text(
+                                downloadFormatText(context.l10n, version),
+                              ),
                             ),
                         ],
                         child: Padding(
                           padding: const EdgeInsets.all(4),
-                          child: Text('${entry.versions.length} 个版本'),
+                          child: Text(
+                            context.l10n.downloadVersionsCount(
+                              entry.versions.length,
+                            ),
+                          ),
                         ),
                       )
                     : Text(

@@ -10,6 +10,8 @@ import '../../../shared/ui/scroll_aware_hover_region.dart';
 import '../../../shared/ui/workspace_link.dart';
 import '../../live/domain/live_room.dart';
 import '../domain/library_repository.dart';
+import 'history_label.dart';
+import '../../../l10n/l10n.dart';
 
 /// Non-video histories use the shared card grid and title typography.
 final class HistoryContentCard extends StatefulWidget {
@@ -53,8 +55,12 @@ class _HistoryContentCardState extends State<HistoryContentCard> {
       selected = await showCardMenu<bool>(
         context,
         anchorKey: _menuAnchor,
-        actions: const [
-          (value: true, icon: Icons.delete_outline, label: '删除记录'),
+        actions: [
+          (
+            value: true,
+            icon: Icons.delete_outline,
+            label: context.l10n.browseDeleteRecord,
+          ),
         ],
       );
     } finally {
@@ -78,8 +84,10 @@ class _HistoryContentCardState extends State<HistoryContentCard> {
       final textScaler = MediaQuery.textScalerOf(context);
       final liveRoom = entry.type == HistoryContentType.live;
       final label = liveRoom
-          ? (entry.isLive ? '直播中' : '未开播')
-          : entry.type.label;
+          ? (entry.isLive
+                ? context.l10n.browseLiveNow
+                : context.l10n.browseNotLive)
+          : entry.type.localized(context.l10n);
       final metadataStyle = theme.textTheme.bodySmall?.copyWith(
         fontSize: 13,
         height: 16 / 13,
@@ -182,7 +190,7 @@ class _HistoryContentCardState extends State<HistoryContentCard> {
                                     widget.busy || widget.onDelete == null
                                     ? null
                                     : _showMenu,
-                                tooltip: '历史记录操作',
+                                tooltip: context.l10n.browseHistoryActions,
                               ),
                             ],
                           ),

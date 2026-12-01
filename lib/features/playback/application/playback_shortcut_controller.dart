@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/input/input_stroke.dart';
 import '../../../core/input/shortcut_dispatcher.dart';
 import '../../../domain/playback_rates.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../settings/domain/shortcut_settings.dart';
 import 'playback_session.dart';
 
@@ -47,13 +48,20 @@ final class PlaybackShortcutController extends ChangeNotifier {
       _fixedRate == session.commandRate;
   String? get touchHoldHint {
     if (!_accelerating || _holdInput != _RateHoldInput.touch) return null;
+    final l10n = CurrentL10n.value;
     if (_touchHoldWasFixed) {
-      return _touchHoldCommitted ? '已解除固定' : '上滑解除固定';
+      return _touchHoldCommitted
+          ? l10n.playbackHoldUnpinned
+          : l10n.playbackHoldSwipeUnpin;
     }
     if (_touchHoldRate == 1.0) {
-      return _touchHoldCommitted ? '已恢复 1.0x' : '上滑恢复 1.0x';
+      return _touchHoldCommitted
+          ? l10n.playbackHoldRestored
+          : l10n.playbackHoldSwipeRestore;
     }
-    return _touchHoldCommitted ? '已固定倍速' : '上滑固定倍速';
+    return _touchHoldCommitted
+        ? l10n.playbackHoldPinned
+        : l10n.playbackHoldSwipePin;
   }
 
   Set<ShortcutAction> get capabilities => {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/presentation/page_back_scope.dart';
 import '../../../core/presentation/workspace_activity.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../../shared/ui/page_tab_style.dart';
 import '../../../shared/ui/page_toolbar.dart';
@@ -21,6 +22,7 @@ import '../application/message_center_controller.dart';
 import '../domain/message_repository.dart';
 import '../domain/message_composer.dart';
 import 'message_content_view.dart';
+import 'message_labels.dart';
 import 'message_center_views.dart';
 import 'message_composer_bar.dart';
 import 'message_rich_text.dart';
@@ -150,12 +152,12 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
     if (!auth.$1) {
       return Column(
         children: [
-          const PageToolbar(title: '我的消息'),
+          PageToolbar(title: context.l10n.inboxMyMessages),
           Expanded(
             child: StateView.empty(
-              message: '登录后查看我的消息',
+              message: context.l10n.inboxErrLoginToView,
               icon: Icons.mail_outline,
-              actionLabel: '登录',
+              actionLabel: context.l10n.inboxLogin,
               onAction: widget.onLogin,
             ),
           ),
@@ -189,7 +191,7 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                   return const SizedBox.shrink();
                 }
                 return PageToolbar(
-                  title: '我的消息',
+                  title: context.l10n.inboxMyMessages,
                   actions: [
                     MessageFansButton(onOpenUser: widget.onOpenUser),
                     const MessageReadAllButton(),
@@ -241,8 +243,10 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
                                   );
                                 }
                                 final conversation = selectedId == null
-                                    ? const StateView.empty(
-                                        message: '选择一个会话查看消息',
+                                    ? StateView.empty(
+                                        message: context
+                                            .l10n
+                                            .inboxSelectConversation,
                                         icon: Icons.chat_bubble_outline,
                                       )
                                     : _ConversationView(
@@ -390,11 +394,12 @@ class _MessageSections extends ConsumerWidget {
     InboxSection.system => Icons.notifications_none_rounded,
   };
 
-  String _label(InboxSection section) => switch (section) {
-    InboxSection.replies => '回复',
-    InboxSection.mentions => '我的',
-    _ => section.label,
-  };
+  String _label(AppLocalizations l10n, InboxSection section) =>
+      switch (section) {
+        InboxSection.replies => l10n.inboxTabReplies,
+        InboxSection.mentions => l10n.inboxTabMentions,
+        _ => section.localized(l10n),
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -439,7 +444,7 @@ class _MessageSections extends ConsumerWidget {
                     children: [
                       Icon(_icon(tab), size: 21),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(tab.label)),
+                      Expanded(child: Text(tab.localized(context.l10n))),
                       if ((unread[tab] ?? 0) > 0) ...[
                         const SizedBox(width: 8),
                         Badge(
@@ -497,7 +502,9 @@ class _MessageSections extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          tab == InboxSection.mentions ? '@我' : tab.label,
+                          tab == InboxSection.mentions
+                              ? context.l10n.inboxTabMentionsShort
+                              : tab.localized(context.l10n),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
@@ -534,7 +541,7 @@ class _MessageSections extends ConsumerWidget {
             itemKey: (section) => ValueKey('message-section-${section.name}'),
             buttonStyle: PageTabStyle.buttonStyle(context),
             labelBuilder: (context, section) => PageTabStyle.label(
-              '${_label(section)}${(unread[section] ?? 0) > 0 ? ' · ${unread[section]}' : ''}',
+              '${_label(context.l10n, section)}${(unread[section] ?? 0) > 0 ? ' · ${unread[section]}' : ''}',
               icon: _icon(section),
             ),
           ),
@@ -555,7 +562,7 @@ class _MessageSectionBack extends ConsumerWidget {
       children: [
         IconButton(
           key: const ValueKey('message-section-private'),
-          tooltip: '返回消息首页',
+          tooltip: context.l10n.inboxBackToHome,
           onPressed: () => ref
               .read(messagesControllerProvider.notifier)
               .selectSection(InboxSection.private),
@@ -563,7 +570,7 @@ class _MessageSectionBack extends ConsumerWidget {
         ),
         Expanded(
           child: Text(
-            section.label,
+            section.localized(context.l10n),
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
@@ -676,7 +683,9 @@ class _InboxListState extends ConsumerState<_InboxList> {
                 Padding(
                   padding: const EdgeInsets.all(20),
                   child: Text(
-                    items.isEmpty ? '暂时没有消息' : '已加载的会话中没有匹配结果',
+                    items.isEmpty
+                        ? context.l10n.inboxEmpty
+                        : context.l10n.inboxNoMatches,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -719,13 +728,15 @@ class _InboxListState extends ConsumerState<_InboxList> {
             children: [
               Expanded(
                 child: Text(
-                  '私信',
+                  context.l10n.inboxSectionPrivate,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
               IconButton(
                 key: const ValueKey('message-search-toggle'),
-                tooltip: _searching ? '关闭会话搜索' : '搜索会话',
+                tooltip: _searching
+                    ? context.l10n.inboxSearchClose
+                    : context.l10n.inboxSearch,
                 onPressed: () => setState(() {
                   _searching = !_searching;
                   if (!_searching) _query = '';
@@ -736,7 +747,7 @@ class _InboxListState extends ConsumerState<_InboxList> {
               ),
               FilterChip(
                 key: const ValueKey('message-unread-filter'),
-                label: const Text('未读'),
+                label: Text(context.l10n.inboxUnread),
                 selected: _unreadOnly,
                 onSelected: (value) => setState(() => _unreadOnly = value),
               ),
@@ -750,11 +761,11 @@ class _InboxListState extends ConsumerState<_InboxList> {
               key: const ValueKey('message-search-field'),
               initialValue: _query,
               onChanged: (value) => setState(() => _query = value),
-              decoration: const InputDecoration(
-                hintText: '搜索已加载的会话',
-                prefixIcon: Icon(Icons.search),
+              decoration: InputDecoration(
+                hintText: context.l10n.inboxSearchHint,
+                prefixIcon: const Icon(Icons.search),
                 isDense: true,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
           ),
@@ -795,17 +806,20 @@ class _ConversationRow extends ConsumerWidget {
   final bool selected;
   final VoidCallback onOpen;
 
-  List<PopupMenuEntry<_ConversationAction>> _items() => [
+  List<PopupMenuEntry<_ConversationAction>> _items(AppLocalizations l10n) => [
     PopupMenuItem(
       value: _ConversationAction.pin,
-      child: Text(entry.pinned ? '取消置顶' : '置顶会话'),
+      child: Text(entry.pinned ? l10n.inboxConvUnpin : l10n.inboxConvPin),
     ),
     PopupMenuItem(
       value: _ConversationAction.mute,
-      child: Text(entry.muted ? '关闭免打扰' : '消息免打扰'),
+      child: Text(entry.muted ? l10n.inboxConvUnmute : l10n.inboxConvMute),
     ),
     const PopupMenuDivider(),
-    const PopupMenuItem(value: _ConversationAction.remove, child: Text('移除会话')),
+    PopupMenuItem(
+      value: _ConversationAction.remove,
+      child: Text(l10n.inboxConvRemove),
+    ),
   ];
 
   Future<void> _act(
@@ -848,16 +862,16 @@ class _ConversationRow extends ConsumerWidget {
         final confirm = await showAppDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('移除会话？'),
-            content: Text('将“${entry.title}”从会话列表中移除，此操作不会撤回已发送的消息。'),
+            title: Text(context.l10n.inboxConvRemoveTitle),
+            content: Text(context.l10n.inboxConvRemoveBody(entry.title)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('取消'),
+                child: Text(context.l10n.actionCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('移除'),
+                child: Text(context.l10n.inboxConvRemoveConfirm),
               ),
             ],
           ),
@@ -891,19 +905,27 @@ class _ConversationRow extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ListTile(
-                        title: Text(entry.pinned ? '取消置顶' : '置顶会话'),
+                        title: Text(
+                          entry.pinned
+                              ? context.l10n.inboxConvUnpin
+                              : context.l10n.inboxConvPin,
+                        ),
                         leading: const Icon(Icons.push_pin_outlined),
                         onTap: () =>
                             Navigator.pop(context, _ConversationAction.pin),
                       ),
                       ListTile(
-                        title: Text(entry.muted ? '关闭免打扰' : '消息免打扰'),
+                        title: Text(
+                          entry.muted
+                              ? context.l10n.inboxConvUnmute
+                              : context.l10n.inboxConvMute,
+                        ),
                         leading: const Icon(Icons.notifications_off_outlined),
                         onTap: () =>
                             Navigator.pop(context, _ConversationAction.mute),
                       ),
                       ListTile(
-                        title: const Text('移除会话'),
+                        title: Text(context.l10n.inboxConvRemove),
                         leading: const Icon(Icons.delete_outline),
                         onTap: () =>
                             Navigator.pop(context, _ConversationAction.remove),
@@ -928,7 +950,7 @@ class _ConversationRow extends ConsumerWidget {
                   Rect.fromLTWH(local.dx, local.dy, 0, 0),
                   overlay.size,
                 ),
-                items: _items(),
+                items: _items(context.l10n),
               );
               if (action != null && context.mounted) {
                 await _act(context, ref, action);
@@ -977,14 +999,17 @@ class _ConversationRow extends ConsumerWidget {
                   if (entry.time != null)
                     Text(_time(entry.time), style: theme.textTheme.labelSmall),
                   if (entry.pinned)
-                    const Tooltip(
-                      message: '已置顶',
-                      child: Icon(Icons.push_pin_rounded, size: 13),
+                    Tooltip(
+                      message: context.l10n.inboxConvPinnedTooltip,
+                      child: const Icon(Icons.push_pin_rounded, size: 13),
                     ),
                   if (entry.muted)
-                    const Tooltip(
-                      message: '免打扰',
-                      child: Icon(Icons.notifications_off_outlined, size: 13),
+                    Tooltip(
+                      message: context.l10n.inboxConvMutedTooltip,
+                      child: const Icon(
+                        Icons.notifications_off_outlined,
+                        size: 13,
+                      ),
                     ),
                 ],
               ),
@@ -994,10 +1019,10 @@ class _ConversationRow extends ConsumerWidget {
               ? null
               : PopupMenuButton<_ConversationAction>(
                   key: ValueKey('message-menu-${entry.id}'),
-                  tooltip: '管理会话',
+                  tooltip: context.l10n.inboxConvManage,
                   enabled: !busy,
                   onSelected: (action) => _act(context, ref, action),
-                  itemBuilder: (_) => _items(),
+                  itemBuilder: (_) => _items(context.l10n),
                   icon: busy
                       ? const SizedBox.square(
                           dimension: 18,
@@ -1150,13 +1175,15 @@ class _NotificationRow extends ConsumerWidget {
                                     Icons.reply_rounded,
                                     size: 17,
                                   ),
-                                  label: const Text('回复'),
+                                  label: Text(
+                                    context.l10n.inboxNotificationReply,
+                                  ),
                                 ),
                               ),
                             if (entry.targetUrl case final target?)
                               TextButton(
                                 onPressed: () => onOpenTarget?.call(target),
-                                child: const Text('查看原内容'),
+                                child: Text(context.l10n.inboxViewOriginal),
                               ),
                           ],
                         ),
@@ -1208,10 +1235,10 @@ class _InboxFooterState extends ConsumerState<_InboxFooter> {
       hasMore: hasMore,
       onMore: ref.read(messagesControllerProvider.notifier).loadInbox,
       endLabel: widget.section == InboxSection.system
-          ? '当前显示最近 20 条系统通知，更多请打开官方消息页'
+          ? context.l10n.inboxEndSystem
           : length >= 500
-          ? '已加载 500 条消息'
-          : '没有更多消息',
+          ? context.l10n.inboxEndLoaded500
+          : context.l10n.inboxEndNoMore,
     );
   }
 }
@@ -1310,7 +1337,7 @@ class _ConversationViewState extends ConsumerState<_ConversationView> {
             children: [
               if (widget.narrow)
                 IconButton(
-                  tooltip: '返回会话列表',
+                  tooltip: context.l10n.inboxBackToList,
                   onPressed: widget.onBack,
                   icon: const Icon(Icons.arrow_back),
                 ),
@@ -1335,7 +1362,7 @@ class _ConversationViewState extends ConsumerState<_ConversationView> {
                 ),
               ),
               IconButton(
-                tooltip: '聊天设置',
+                tooltip: context.l10n.inboxChatSettingsTitle,
                 onPressed: () => showConversationSettings(
                   context,
                   ref,
@@ -1367,7 +1394,10 @@ class _ConversationViewState extends ConsumerState<_ConversationView> {
             onSendImage: widget.onSendImage,
           )
         else
-          const Padding(padding: EdgeInsets.all(12), child: Text('此会话仅支持查看')),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(context.l10n.inboxViewOnly),
+          ),
       ],
     );
   }
@@ -1410,7 +1440,9 @@ class _ConversationThread extends ConsumerWidget {
     if (error != null) {
       return StateView.error(message: error, onAction: onRefresh);
     }
-    if (items.isEmpty) return const StateView.empty(message: '暂无会话消息');
+    if (items.isEmpty) {
+      return StateView.empty(message: context.l10n.inboxThreadEmpty);
+    }
     final list = ListView.builder(
       reverse: true,
       padding: const EdgeInsets.all(16),
@@ -1445,7 +1477,7 @@ class _ConversationThread extends ConsumerWidget {
                     const Duration(minutes: 5));
         final avatar = NetworkAvatar(
           url: own ? ownProfile.$2 : contact.$2,
-          name: own ? ownProfile.$1 ?? '我' : contact.$1 ?? '',
+          name: own ? ownProfile.$1 ?? context.l10n.inboxMe : contact.$1 ?? '',
           radius: 17,
         );
         return Padding(
@@ -1530,8 +1562,10 @@ class _ThreadFooter extends ConsumerWidget {
       error: error,
       hasMore: hasMore,
       onMore: onMore,
-      label: '加载更早的消息',
-      endLabel: length >= 500 ? '已加载 500 条消息' : '没有更早的消息',
+      label: context.l10n.inboxLoadEarlier,
+      endLabel: length >= 500
+          ? context.l10n.inboxEndLoaded500
+          : context.l10n.inboxEndNoEarlier,
     );
   }
 }
@@ -1542,14 +1576,14 @@ class _ListFooter extends StatelessWidget {
     required this.hasMore,
     required this.onMore,
     this.error,
-    this.label = '加载更多',
-    this.endLabel = '没有更多消息',
+    this.label,
+    this.endLabel,
   });
   final bool loading, hasMore;
   final String? error;
   final VoidCallback onMore;
-  final String label;
-  final String endLabel;
+  final String? label;
+  final String? endLabel;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(12),
@@ -1561,10 +1595,17 @@ class _ListFooter extends StatelessWidget {
         else if (hasMore)
           TextButton(
             onPressed: onMore,
-            child: Text(error == null ? label : '重试'),
+            child: Text(
+              error == null
+                  ? label ?? context.l10n.inboxLoadMore
+                  : context.l10n.inboxRetry,
+            ),
           )
         else
-          Text(endLabel, textAlign: TextAlign.center),
+          Text(
+            endLabel ?? context.l10n.inboxEndNoMore,
+            textAlign: TextAlign.center,
+          ),
       ],
     ),
   );

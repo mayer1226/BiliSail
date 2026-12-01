@@ -129,6 +129,7 @@ final class AppSettings {
     this.shortcuts = const ShortcutSettings.defaults(),
     this.theme = AppThemePreference.system,
     this.language = AppLanguagePreference.system,
+    this.translateContent = false,
     this.orientation = AppOrientationPreference.automatic,
     this.appIcon = AppIconPreference.bilisail,
     this.navigationMode = WorkspaceNavigationMode.dualTabs,
@@ -263,6 +264,7 @@ final class AppSettings {
     this.playerShrinkVideo = true,
   }) : theme = AppThemePreference.system,
        language = AppLanguagePreference.system,
+       translateContent = false,
        appIcon = AppIconPreference.bilisail,
        font = defaultFont,
        interfaceScale = InterfaceScalePreference.automatic,
@@ -337,6 +339,10 @@ final class AppSettings {
   final RecommendationSettings recommendations;
   final AppThemePreference theme;
   final AppLanguagePreference language;
+
+  /// Translates server-provided Chinese titles on demand. Off by default
+  /// because the text is sent to a third-party translation service.
+  final bool translateContent;
   final AppOrientationPreference orientation;
   final AppIconPreference appIcon;
   final WorkspaceNavigationMode navigationMode;
@@ -466,6 +472,7 @@ final class AppSettings {
     ShortcutSettings? shortcuts,
     AppThemePreference? theme,
     AppLanguagePreference? language,
+    bool? translateContent,
     AppOrientationPreference? orientation,
     AppIconPreference? appIcon,
     WorkspaceNavigationMode? navigationMode,
@@ -563,6 +570,7 @@ final class AppSettings {
     recommendations: recommendations ?? this.recommendations,
     theme: theme ?? this.theme,
     language: language ?? this.language,
+    translateContent: translateContent ?? this.translateContent,
     orientation: orientation ?? this.orientation,
     appIcon: appIcon ?? this.appIcon,
     navigationMode: navigationMode ?? this.navigationMode,

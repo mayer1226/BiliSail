@@ -4,6 +4,7 @@ import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../auth/application/auth_controller.dart';
 import '../domain/favorite_folder_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final favoriteFolderRepositoryProvider = Provider<FavoriteFolderRepository>(
   (ref) => throw UnimplementedError('FavoriteFolderRepository'),
@@ -58,7 +59,7 @@ final class FavoriteFolderController
     return FavoriteFolderEditorState(
       active: active,
       loading: active,
-      message: active ? null : '登录状态已变化，请关闭后重新打开',
+      message: active ? null : CurrentL10n.value.browseLoginStateChanged,
     );
   }
 
@@ -69,9 +70,9 @@ final class FavoriteFolderController
         repository.sessionEpoch != epoch) {
       _cancellation.cancel();
       _loadedEpoch = null;
-      state = const FavoriteFolderEditorState(
+      state = FavoriteFolderEditorState(
         active: false,
-        message: '登录状态已变化，请关闭后重新打开',
+        message: CurrentL10n.value.browseLoginStateChanged,
       );
       return false;
     }
@@ -101,7 +102,9 @@ final class FavoriteFolderController
       _attempt = null;
       state = FavoriteFolderEditorState(
         info: info,
-        message: uncertain && !confirmed ? '已读取服务器信息，请核对后再保存' : null,
+        message: uncertain && !confirmed
+            ? CurrentL10n.value.browseFolderServerInfoLoaded
+            : null,
       );
       return confirmed;
     } catch (error) {
@@ -125,7 +128,10 @@ final class FavoriteFolderController
       return false;
     }
     if (edit.title.trim().isEmpty) {
-      state = FavoriteFolderEditorState(info: state.info, message: '请输入收藏夹名称');
+      state = FavoriteFolderEditorState(
+        info: state.info,
+        message: CurrentL10n.value.browseFolderNameRequired,
+      );
       return false;
     }
     final repository = ref.read(favoriteFolderRepositoryProvider);
@@ -160,7 +166,7 @@ final class FavoriteFolderController
         info: state.info,
         uncertain: error is FavoriteFolderWriteUncertain,
         message: error is FavoriteFolderWriteUncertain
-            ? '保存结果暂时无法确认，请先重新读取服务器信息'
+            ? CurrentL10n.value.browseFolderSaveUncertain
             : _message(error),
       );
       return false;
@@ -172,5 +178,5 @@ final class FavoriteFolderController
       ? null
       : error is AppFailure
       ? error.message
-      : '收藏夹操作失败，请重试';
+      : CurrentL10n.value.browseFolderActionFailed;
 }

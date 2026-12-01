@@ -14,6 +14,7 @@ import '../../../core/platform/external_links.dart';
 import '../../../domain/app_failure.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/interaction_icon.dart';
 import '../../../shared/ui/video_card.dart';
@@ -139,6 +140,7 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
   }
 
   Future<void> _coin() async {
+    final l10n = context.l10n;
     final target = _target;
     if (target == null) return;
     final provider = videoActionsControllerProvider(target);
@@ -154,31 +156,31 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
         final refreshed = ref.read(provider);
         _notice(
           refreshed.uncertain.contains('coin')
-              ? refreshed.message ?? '暂时无法核对投币状态，请重试'
-              : '已刷新投币状态，请核对后再投币',
+              ? refreshed.message ?? l10n.videoCoinCheckFailed
+              : l10n.videoCoinRefreshed,
         );
       }
       return;
     }
     final available = state.remainingCoins(widget.detail.coinLimit);
     if (available == 0) {
-      _notice('已为这个视频投币');
+      _notice(context.l10n.videoAlreadyCoined);
       return;
     }
     final count = await showAppDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('为视频投币'),
-        content: const Text('选择本次投入的硬币数量'),
+        title: Text(context.l10n.videoCoinTitle),
+        content: Text(context.l10n.videoCoinPrompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('取消'),
+            child: Text(context.l10n.actionCancel),
           ),
           for (var count = 1; count <= available; count++)
             FilledButton(
               onPressed: () => Navigator.pop(context, count),
-              child: Text('$count 枚'),
+              child: Text(context.l10n.videoCoinCount(count)),
             ),
         ],
       ),
@@ -207,9 +209,9 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
                   seccode: proof.seccode,
                 );
               } on PassportCaptchaException {
-                throw const AppFailure(
+                throw AppFailure(
                   AppFailureKind.unknown,
-                  '无法加载投币安全验证，请稍后重试',
+                  l10n.videoCoinCaptchaFailed,
                 );
               }
             },
@@ -222,6 +224,7 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
   }
 
   Future<void> _favorite() async {
+    final l10n = context.l10n;
     final target = _target;
     if (target == null) return;
     final provider = videoActionsControllerProvider(target);
@@ -247,12 +250,13 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
     } catch (e) {
       if (current() &&
           (e is! AppFailure || e.kind != AppFailureKind.cancelled)) {
-        _notice(e is AppFailure ? e.message : '收藏夹加载失败，请重试');
+        _notice(e is AppFailure ? e.message : l10n.videoFoldersLoadFailed);
       }
     }
   }
 
   Future<CommandOutcome> _share() async {
+    final l10n = context.l10n;
     final revision = _revision;
     try {
       await Clipboard.setData(
@@ -262,10 +266,10 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
         ),
       );
     } on PlatformException {
-      if (revision == _revision) _notice('无法复制视频链接');
+      if (revision == _revision) _notice(l10n.videoCopyLinkFailed);
       return CommandOutcome.failed;
     }
-    if (revision == _revision) _notice('视频链接已复制');
+    if (revision == _revision) _notice(l10n.videoLinkCopied);
     return CommandOutcome.completed;
   }
 
@@ -312,6 +316,7 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
   }
 
   Future<void> _openOfficial() async {
+    final l10n = context.l10n;
     try {
       final opened = await ref.read(externalLinkOpenerProvider)(
         Uri.https(
@@ -319,9 +324,9 @@ class _VideoActionsScopeState extends ConsumerState<VideoActionsScope> {
           '/video/${widget.detail.summary.id.value}',
         ),
       );
-      if (!opened) _notice('无法打开官方页面');
+      if (!opened) _notice(l10n.videoOpenOfficialFailed);
     } on PlatformException {
-      _notice('无法打开官方页面');
+      _notice(l10n.videoOpenOfficialFailed);
     }
   }
 
@@ -413,7 +418,7 @@ class VideoActionsBar extends StatelessWidget {
         owner._enabled(state, needsState: needsState);
     if (menuOnly) {
       return PopupMenuButton<String>(
-        tooltip: '更多',
+        tooltip: context.l10n.videoMore,
         iconColor: menuIconColor,
         onSelected: (value) {
           if (value == 'story') onOpenStory?.call();
@@ -428,15 +433,25 @@ class VideoActionsBar extends StatelessWidget {
         },
         itemBuilder: (_) => [
           if (onOpenStory != null)
-            const PopupMenuItem(value: 'story', child: Text('上下滑观看')),
+            PopupMenuItem(
+              value: 'story',
+              child: Text(context.l10n.videoStoryMode),
+            ),
           if (onDownload != null)
-            const PopupMenuItem(value: 'download', child: Text('下载视频')),
+            PopupMenuItem(
+              value: 'download',
+              child: Text(context.l10n.videoDownload),
+            ),
           PopupMenuItem(
             value: 'watchLater',
             enabled: enabled() && !state.watchLaterAdded,
-            child: Text(state.watchLaterAdded ? '已加入稍后再看' : '稍后再看'),
+            child: Text(
+              state.watchLaterAdded
+                  ? context.l10n.videoAddedWatchLater
+                  : context.l10n.channelWatchLater,
+            ),
           ),
-          const PopupMenuItem(value: 'reload', child: Text('重新加载')),
+          PopupMenuItem(value: 'reload', child: Text(context.l10n.videoReload)),
         ],
       );
     }
@@ -491,7 +506,9 @@ class VideoActionsBar extends StatelessWidget {
                 key: selectionKey,
                 selected: state.interaction.liked,
               ),
-              state.interaction.liked ? '已点赞' : '点赞 $likes',
+              state.interaction.liked
+                  ? context.l10n.videoLiked
+                  : context.l10n.videoLikeWithCount(likes),
               likes,
               enabled(needsState: true)
                   ? () => owner._invoke(ShortcutAction.likeVideo)
@@ -505,11 +522,11 @@ class VideoActionsBar extends StatelessWidget {
                 selected: state.interaction.coins > 0,
               ),
               coinUncertain
-                  ? '核对投币状态'
+                  ? context.l10n.videoCoinCheckStatus
                   : state.interaction.coins > 0
-                  ? '已投 ${state.interaction.coins} 枚'
-                  : '投币 $coins',
-              coinUncertain ? '核对' : coins,
+                  ? context.l10n.videoCoinedCount(state.interaction.coins)
+                  : context.l10n.videoCoinWithCount(coins),
+              coinUncertain ? context.l10n.videoCheck : coins,
               enabled(needsState: true)
                   ? () => owner._invoke(ShortcutAction.coinVideo)
                   : null,
@@ -521,7 +538,9 @@ class VideoActionsBar extends StatelessWidget {
                 key: selectionKey,
                 selected: state.interaction.favorited,
               ),
-              state.interaction.favorited ? '已收藏' : '收藏 $favorites',
+              state.interaction.favorited
+                  ? context.l10n.videoFavorited
+                  : context.l10n.videoFavoriteWithCount(favorites),
               favorites,
               enabled()
                   ? () => owner._invoke(ShortcutAction.favoriteVideo)
@@ -530,21 +549,21 @@ class VideoActionsBar extends StatelessWidget {
             ),
             action(
               const InteractionIcon(InteractionGlyph.share),
-              '分享',
+              context.l10n.videoShare,
               compactCount(detail.shareCount),
               () => owner._invoke(ShortcutAction.shareVideo),
             ),
             action(
               const InteractionIcon(InteractionGlyph.external),
-              '官方页面',
-              '官网',
+              context.l10n.videoOfficialPage,
+              context.l10n.videoOfficialShort,
               owner._openOfficial,
             ),
             if (onDownload != null)
               action(
                 const InteractionIcon(InteractionGlyph.download),
-                '下载视频',
-                '下载',
+                context.l10n.videoDownload,
+                context.l10n.navDownloads,
                 onDownload,
               ),
             if (state.message case final String message when !state.busy)
@@ -669,7 +688,9 @@ class FeaturedVideoActions extends StatelessWidget {
             key: selectionKey,
             selected: interaction.liked,
           ),
-          label: interaction.liked ? '已点赞' : '点赞',
+          label: interaction.liked
+              ? context.l10n.videoLiked
+              : context.l10n.videoLike,
           count: detail.likeCount ?? detail.summary.likeCount,
           onPressed: onAction(ShortcutAction.likeVideo, needsState: true),
           selected: interaction.liked,
@@ -681,12 +702,12 @@ class FeaturedVideoActions extends StatelessWidget {
             selected: interaction.coins > 0,
           ),
           label: coinUncertain
-              ? '核对投币状态'
+              ? context.l10n.videoCoinCheckStatus
               : interaction.coins > 0
-              ? '已投 ${interaction.coins} 枚'
-              : '投币',
+              ? context.l10n.videoCoinedCount(interaction.coins)
+              : context.l10n.videoCoin,
           count: detail.coinCount,
-          caption: coinUncertain ? '核对' : null,
+          caption: coinUncertain ? context.l10n.videoCheck : null,
           onPressed: onAction(ShortcutAction.coinVideo, needsState: true),
           selected: interaction.coins > 0,
         ),
@@ -696,20 +717,22 @@ class FeaturedVideoActions extends StatelessWidget {
             key: selectionKey,
             selected: interaction.favorited,
           ),
-          label: interaction.favorited ? '已收藏' : '收藏',
+          label: interaction.favorited
+              ? context.l10n.videoFavorited
+              : context.l10n.videoFavorite,
           count: detail.favoriteCount,
           onPressed: onAction(ShortcutAction.favoriteVideo),
           selected: interaction.favorited,
         ),
         action(
           icon: const InteractionIcon(InteractionGlyph.comment),
-          label: '评论',
+          label: context.l10n.commentTitle,
           count: detail.replyCount,
           onPressed: onShowComments,
         ),
         action(
           icon: const InteractionIcon(InteractionGlyph.share),
-          label: '分享',
+          label: context.l10n.videoShare,
           count: detail.shareCount,
           onPressed: () => owner._invoke(ShortcutAction.shareVideo),
         ),
@@ -750,11 +773,11 @@ class _FavoriteDialogState extends State<_FavoriteDialog> {
       .toSet();
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('收藏到'),
+    title: Text(context.l10n.videoFavoriteTo),
     content: SizedBox(
       width: 360,
       child: widget.folders.isEmpty
-          ? const Text('还没有收藏夹，请先在哔哩哔哩创建收藏夹。')
+          ? Text(context.l10n.videoNoFavoriteFolders)
           : ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 380),
               child: ListView(
@@ -777,13 +800,13 @@ class _FavoriteDialogState extends State<_FavoriteDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
       FilledButton(
         onPressed: widget.folders.isEmpty
             ? null
             : () => Navigator.pop(context, _selected),
-        child: const Text('保存'),
+        child: Text(context.l10n.profileSave),
       ),
     ],
   );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/dynamic_post.dart';
 import '../../features/dynamic/application/dynamic_content_state.dart';
 import '../../features/dynamic/application/dynamic_reservation_controller.dart';
+import '../../l10n/l10n.dart';
 import 'app_notice.dart';
 import 'dynamic_content_card.dart';
 
@@ -44,7 +45,7 @@ class DynamicReservationCard extends ConsumerWidget {
       actionLabel: jump || reservation.ended
           ? null
           : state.uncertain
-          ? '刷新预约状态'
+          ? context.l10n.dynamicuiRefreshReservationState
           : reservation.label,
       onAction:
           state.busy ||

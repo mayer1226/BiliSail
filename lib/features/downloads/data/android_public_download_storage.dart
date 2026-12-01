@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/logging/core_diagnostic_log.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/download_models.dart';
 import '../domain/public_download_storage.dart';
@@ -44,7 +45,7 @@ final class AndroidPublicDownloadStorage implements PublicDownloadStorage {
         e.code == 'permission'
             ? AppFailureKind.permission
             : AppFailureKind.storage,
-        e.message ?? '公共下载位置不可用，请重新授权或连接存储设备',
+        e.message ?? CurrentL10n.value.downloadErrPublicLocationUnavailable,
       );
     }
   }
@@ -73,7 +74,10 @@ final class AndroidPublicDownloadStorage implements PublicDownloadStorage {
       if (item case {'path': final String path, 'name': final String name}) {
         return DownloadFolder(path: path, name: name);
       }
-      throw const AppFailure(AppFailureKind.storage, '文件夹信息无效');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.downloadErrFolderInfoInvalid,
+      );
     }
 
     if (value case {'folders': final List<Object?> folders}) {
@@ -86,7 +90,10 @@ final class AndroidPublicDownloadStorage implements PublicDownloadStorage {
         truncated: value['truncated'] == true,
       );
     }
-    throw const AppFailure(AppFailureKind.storage, '无法读取文件夹');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.downloadErrFolderUnreadable,
+    );
   }
 
   @override
@@ -97,7 +104,10 @@ final class AndroidPublicDownloadStorage implements PublicDownloadStorage {
   Future<String> destination() async {
     final value = await _call<String>('destination');
     if (value == null) {
-      throw const AppFailure(AppFailureKind.permission, '请先选择公共下载保存位置');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.downloadErrPickPublicLocationFirst,
+      );
     }
     return value;
   }
@@ -116,7 +126,10 @@ final class AndroidPublicDownloadStorage implements PublicDownloadStorage {
     });
     try {
       if (cancellation.isCancelled) {
-        throw const AppFailure(AppFailureKind.cancelled, '保存已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.downloadErrSaveCancelled,
+        );
       }
       final result = await _call<Map<Object?, Object?>>('publish', {
         ..._task(task),

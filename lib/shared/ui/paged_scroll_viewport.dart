@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/presentation/workspace_activity.dart';
+import '../../l10n/l10n.dart';
 import 'scroll_floating_actions.dart';
 import 'scroll_collapsing_header.dart';
 
@@ -17,7 +18,7 @@ final class PagedScrollViewport extends StatefulWidget {
     required this.onLoadMore,
     required this.builder,
     this.onRefresh,
-    this.refreshTooltip = '刷新列表',
+    this.refreshTooltip,
     this.keepScrollOffset = true,
   });
 
@@ -27,7 +28,7 @@ final class PagedScrollViewport extends StatefulWidget {
   final Future<void> Function() onLoadMore;
   final Widget Function(ScrollController controller) builder;
   final Future<void> Function()? onRefresh;
-  final String refreshTooltip;
+  final String? refreshTooltip;
 
   /// Query replacement can opt out of restoring offsets from a previous list.
   final bool keepScrollOffset;
@@ -216,7 +217,8 @@ final class _PagedScrollViewportState extends State<PagedScrollViewport> {
             child: ValueListenableBuilder(
               valueListenable: _showTop,
               builder: (context, showTop, _) => ScrollFloatingActions(
-                refreshTooltip: widget.refreshTooltip,
+                refreshTooltip:
+                    widget.refreshTooltip ?? context.l10n.sharedRefreshList,
                 onRefresh: _refresh,
                 onToTop: showTop ? _toTop : null,
               ),

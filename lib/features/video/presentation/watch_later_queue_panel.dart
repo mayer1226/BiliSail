@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/video.dart';
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/horizontal_video_card.dart';
 import '../../../shared/ui/video_card.dart';
 import '../domain/watch_later_queue.dart';
+import 'watch_later_queue_label.dart';
 
 /// The expanded queue occupies the sidebar; its heading remains when folded.
 final class WatchLaterQueuePanel extends StatefulWidget {
@@ -169,7 +171,7 @@ final class _WatchLaterQueuePanelState extends State<WatchLaterQueuePanel> {
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              widget.queue.title,
+                              localizedQueueTitle(widget.queue, context.l10n),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleSmall,
@@ -184,7 +186,9 @@ final class _WatchLaterQueuePanelState extends State<WatchLaterQueuePanel> {
                           const SizedBox(width: 5),
                           Text(
                             index < 0
-                                ? '${widget.queue.items.length} 项'
+                                ? context.l10n.videoItemCount(
+                                    widget.queue.items.length,
+                                  )
                                 : '${widget.queue.offset + index + 1}/${widget.queue.offset + widget.queue.items.length}${widget.queue.hasPrevious || widget.queue.hasMore || widget.queue.truncated ? '+' : ''}',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: scheme.onSurfaceVariant),
@@ -195,7 +199,7 @@ final class _WatchLaterQueuePanelState extends State<WatchLaterQueuePanel> {
                     if (widget.onClose != null) ...[
                       const SizedBox(width: 4),
                       IconButton(
-                        tooltip: '关闭播放列表',
+                        tooltip: context.l10n.videoClosePlaylistTooltip,
                         onPressed: widget.onClose,
                         icon: const Icon(Icons.close, size: 18),
                       ),
@@ -246,7 +250,7 @@ final class _WatchLaterQueuePanelState extends State<WatchLaterQueuePanel> {
       final removeLabel = _measureText(
         context,
         countStyle.copyWith(fontSize: 12),
-        '删除',
+        context.l10n.profileDelete,
         1,
       );
       final statsWidth =
@@ -392,12 +396,12 @@ final class _WatchLaterQueuePanelState extends State<WatchLaterQueuePanel> {
                         : widget.onLoadMore,
                     child: Text(
                       message != null
-                          ? '重试'
+                          ? context.l10n.videoRetry
                           : previous
-                          ? '加载之前的视频'
+                          ? context.l10n.videoLoadPrevious
                           : widget.queue.favoriteTitle == null
-                          ? '加载更多投稿'
-                          : '加载更多视频',
+                          ? context.l10n.videoLoadMoreUploads
+                          : context.l10n.videoLoadMoreVideos,
                     ),
                   ),
                 ],
@@ -576,7 +580,7 @@ final class _QueueRow extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.delete_outline, size: 14),
-                  label: const Text('删除'),
+                  label: Text(context.l10n.profileDelete),
                 ),
         ),
       ),

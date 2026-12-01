@@ -8,6 +8,7 @@ import '../../../shared/ui/smooth_scroll_behavior.dart';
 import '../application/dynamic_authors_controller.dart';
 import '../application/home_controller.dart';
 import '../domain/dynamic_author.dart';
+import '../../../l10n/l10n.dart';
 
 /// Lives outside the channel pager so its selection and scroll positions do not
 /// belong to either the rich dynamic feed or the video-only feed.
@@ -151,10 +152,10 @@ final class _DynamicAuthorFilterState extends State<DynamicAuthorFilter> {
                     )
                   : IconButton(
                       tooltip: state.error != null
-                          ? 'UP 主列表加载失败，点击重试'
+                          ? context.l10n.browseAuthorsLoadFailedTap
                           : state.hasMore
-                          ? '加载更多 UP 主'
-                          : '刷新 UP 主列表',
+                          ? context.l10n.browseLoadMoreAuthors
+                          : context.l10n.browseRefreshAuthors,
                       onPressed:
                           state.error != null && state.items.isEmpty ||
                               !state.hasMore
@@ -205,7 +206,7 @@ final class _DynamicAuthorFilterState extends State<DynamicAuthorFilter> {
                 children: [
                   Expanded(
                     child: Text(
-                      '最近更新',
+                      context.l10n.browseRecentUpdates,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -214,7 +215,10 @@ final class _DynamicAuthorFilterState extends State<DynamicAuthorFilter> {
                   if (!state.loading &&
                       state.items.isEmpty &&
                       state.error == null)
-                    Text('暂无更新', style: theme.textTheme.labelSmall),
+                    Text(
+                      context.l10n.browseNoUpdates,
+                      style: theme.textTheme.labelSmall,
+                    ),
                 ],
               ),
             ),
@@ -254,7 +258,9 @@ final class _AuthorChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final label = author?.name ?? (wide ? '全部动态' : '全部');
+    final label =
+        author?.name ??
+        (wide ? context.l10n.browseAllFeed : context.l10n.browseAll);
     final avatar = Stack(
       clipBehavior: Clip.none,
       children: [

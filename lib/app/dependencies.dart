@@ -5,6 +5,7 @@ import 'video_card_watch_later.dart';
 import 'dart:async';
 
 import '../core/platform/app_request_device.dart';
+import '../l10n/current_l10n.dart';
 import '../core/platform/live_network.dart';
 import '../core/platform/playback_audio_focus.dart';
 
@@ -798,7 +799,7 @@ class AppDependencies {
           (remaining, {int? viewId}) => pickLocalImages(
             remaining,
             viewId: viewId,
-            label: '动态图片',
+            label: CurrentL10n.value.miscDynamicImagesLabel,
             maxCount: DynamicComposerState.maxImages,
           ),
         ),

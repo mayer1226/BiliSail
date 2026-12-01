@@ -13,6 +13,7 @@ import '../../domain/shortcut_command.dart';
 
 import '../../features/image_viewer/application/image_viewer_controller.dart';
 import '../../features/image_viewer/domain/original_image.dart';
+import '../../l10n/l10n.dart';
 import 'app_network_image.dart';
 
 Future<void> showImageViewer(
@@ -367,7 +368,11 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
       children: [
         const CircularProgressIndicator(),
         const SizedBox(height: 16),
-        Text(original ? '正在加载原图…' : '正在加载预览图…'),
+        Text(
+          original
+              ? context.l10n.sharedImageLoadingOriginal
+              : context.l10n.sharedImageLoadingPreview,
+        ),
       ],
     ),
   );
@@ -398,13 +403,17 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(state.message ?? '图片加载失败'),
+            Text(state.message ?? context.l10n.sharedImageLoadFailed),
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => ref
                   .read(imageViewerControllerProvider(widget.request).notifier)
                   .retry(),
-              child: Text(state.originalRequested ? '查看原图' : '重试'),
+              child: Text(
+                state.originalRequested
+                    ? context.l10n.sharedImageViewOriginal
+                    : context.l10n.sharedRetry,
+              ),
             ),
           ],
         ),
@@ -463,8 +472,11 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
     height: image.height.toDouble(),
     fit: BoxFit.fill,
     gaplessPlayback: true,
-    semanticLabel: '${isOriginal ? '原图' : '预览图'} ${index + 1}',
-    errorBuilder: (_, _, _) => const Center(child: Text('图片解码失败')),
+    semanticLabel: isOriginal
+        ? context.l10n.sharedImageOriginalIndexed(index + 1)
+        : context.l10n.sharedImagePreviewIndexed(index + 1),
+    errorBuilder: (_, _, _) =>
+        Center(child: Text(context.l10n.sharedImageDecodeFailed)),
   );
 
   @override
@@ -586,8 +598,12 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                                         label: Text(
                                           state.loading &&
                                                   state.originalRequested
-                                              ? '正在加载原图…'
-                                              : '查看原图',
+                                              ? context
+                                                    .l10n
+                                                    .sharedImageLoadingOriginal
+                                              : context
+                                                    .l10n
+                                                    .sharedImageViewOriginal,
                                         ),
                                         style: TextButton.styleFrom(
                                           foregroundColor: Colors.white,
@@ -597,7 +613,11 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                                   if (canExport)
                                     _group([
                                       _button(
-                                        state.isOriginal ? '保存图片' : '保存预览图',
+                                        state.isOriginal
+                                            ? context.l10n.sharedImageSave
+                                            : context
+                                                  .l10n
+                                                  .sharedImageSavePreview,
                                         Icons.save_alt,
                                         image == null || state.exporting
                                             ? null
@@ -610,7 +630,11 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                                                   .export(save: true),
                                       ),
                                       _button(
-                                        state.isOriginal ? '复制图片' : '复制预览图',
+                                        state.isOriginal
+                                            ? context.l10n.sharedImageCopy
+                                            : context
+                                                  .l10n
+                                                  .sharedImageCopyPreview,
                                         Icons.copy_outlined,
                                         image == null || state.exporting
                                             ? null
@@ -625,17 +649,17 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                                     ]),
                                   _group([
                                     _button(
-                                      '适应窗口',
+                                      context.l10n.sharedImageFitWindow,
                                       Icons.fit_screen,
                                       image == null ? null : _fit,
                                     ),
                                     _button(
-                                      '实际大小',
+                                      context.l10n.sharedImageActualSize,
                                       Icons.photo_size_select_actual_outlined,
                                       image == null ? null : () => _scale(1),
                                     ),
                                     _button(
-                                      '缩小',
+                                      context.l10n.sharedImageZoomOut,
                                       Icons.remove_circle_outline,
                                       image == null ? null : () => _zoom(.8),
                                     ),
@@ -653,14 +677,14 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                                       ),
                                     ),
                                     _button(
-                                      '放大',
+                                      context.l10n.sharedImageZoomIn,
                                       Icons.add_circle_outline,
                                       image == null ? null : () => _zoom(1.25),
                                     ),
                                   ]),
                                   _group([
                                     _button(
-                                      '上一张',
+                                      context.l10n.sharedImagePrevious,
                                       Icons.skip_previous_outlined,
                                       state.index <= 0 ? null : () => _move(-1),
                                     ),
@@ -671,7 +695,7 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                                       ),
                                     ),
                                     _button(
-                                      '下一张',
+                                      context.l10n.sharedImageNext,
                                       Icons.skip_next_outlined,
                                       state.index + 1 >=
                                               widget.request.images.length
@@ -692,7 +716,7 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                   top: safePadding.top + 8,
                   right: safePadding.right + 8,
                   child: IconButton(
-                    tooltip: '关闭图片',
+                    tooltip: context.l10n.sharedImageClose,
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
@@ -707,7 +731,7 @@ class _ImageViewerState extends ConsumerState<ImageViewer>
                     child: Text(
                       state.exportMessage ??
                           state.message ??
-                          '大图采用缩小预览，保存和复制使用原图',
+                          context.l10n.sharedImageDownscaledNotice,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),

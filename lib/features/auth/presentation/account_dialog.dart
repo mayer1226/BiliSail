@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../domain/user.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../application/auth_controller.dart';
 import '../domain/auth_repository.dart';
@@ -125,13 +126,15 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                   children: [
                     Expanded(
                       child: Text(
-                        auth.isSignedIn ? '我的账号' : '登录哔哩哔哩',
+                        auth.isSignedIn
+                            ? context.l10n.accountMyAccount
+                            : context.l10n.accountSignInBilibili,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                     if (widget.onSettings case final open?)
                       IconButton(
-                        tooltip: '设置',
+                        tooltip: context.l10n.navSettings,
                         icon: const Icon(Icons.settings_outlined),
                         onPressed: () {
                           Navigator.pop(context);
@@ -139,7 +142,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                         },
                       ),
                     IconButton(
-                      tooltip: '关闭',
+                      tooltip: context.l10n.accountClose,
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                     ),
@@ -163,7 +166,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          auth.userName ?? '已登录',
+                          auth.userName ?? context.l10n.accountSignedIn,
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
@@ -174,11 +177,11 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                                 Navigator.pop(context);
                                 widget.onOpenUser?.call(id);
                               },
-                              child: const Text('个人主页'),
+                              child: Text(context.l10n.accountProfilePage),
                             ),
                         TextButton(
                           onPressed: controller.signOut,
-                          child: const Text('退出登录'),
+                          child: Text(context.l10n.accountSignOut),
                         ),
                       ] else ...[
                         if (auth.qrUri case final Uri uri) ...[
@@ -196,8 +199,8 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                           const SizedBox(height: 16),
                           Text(
                             auth.status == AuthStatus.waitingConfirm
-                                ? '已扫描，请在手机上确认'
-                                : '使用哔哩哔哩手机客户端扫一扫',
+                                ? context.l10n.accountQrScanned
+                                : context.l10n.accountQrScanPrompt,
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 12),
@@ -205,7 +208,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                             onPressed: auth.isBusy
                                 ? null
                                 : controller.cancelSignIn,
-                            child: const Text('切换登录方式'),
+                            child: Text(context.l10n.accountSwitchLoginMethod),
                           ),
                         ] else if (auth.status == AuthStatus.creatingQr ||
                             _openingWeb) ...[
@@ -216,21 +219,21 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                             ),
                           ),
                           if (_openingWeb)
-                            const Text(
-                              '正在等待官网登录完成',
+                            Text(
+                              context.l10n.accountWaitingWebLogin,
                               textAlign: TextAlign.center,
                             ),
                         ] else ...[
                           const Icon(Icons.qr_code_2_rounded, size: 80),
                           const SizedBox(height: 16),
-                          const Text(
-                            '扫码一次即可登录，并使用账号的 Web 和 App 推荐。\n也可以继续以游客身份观看。',
+                          Text(
+                            context.l10n.accountQrIntro,
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 20),
                           FilledButton(
                             onPressed: auth.isBusy ? null : controller.signIn,
-                            child: const Text('获取登录二维码'),
+                            child: Text(context.l10n.accountGetQrCode),
                           ),
                           if (controller.passwordSmsSupported) ...[
                             const SizedBox(height: 12),
@@ -238,7 +241,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                               onPressed: auth.isBusy || _openingPasswordSms
                                   ? null
                                   : () => unawaited(_openPasswordSmsLogin()),
-                              child: const Text('密码 / 短信登录'),
+                              child: Text(context.l10n.accountPasswordSmsLogin),
                             ),
                           ],
                           if (ref.watch(webLoginSupportedProvider)) ...[
@@ -247,7 +250,7 @@ class _AccountDialogState extends ConsumerState<AccountDialog>
                               onPressed: auth.isBusy
                                   ? null
                                   : () => unawaited(_openWebLogin()),
-                              child: const Text('官网登录'),
+                              child: Text(context.l10n.accountWebLogin),
                             ),
                           ],
                         ],

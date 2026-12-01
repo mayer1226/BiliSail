@@ -14,6 +14,7 @@ import '../domain/dynamic_author.dart';
 import '../domain/home_repository.dart';
 import '../domain/home_channel.dart';
 import '../../video/domain/video_actions_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final class ApiHomeRepository
     implements
@@ -62,7 +63,10 @@ final class ApiHomeRepository
         snapshot.query != query ||
         snapshot.filter != filter ||
         snapshot.epoch != requests.sessionEpoch) {
-      throw const AppFailure(AppFailureKind.notFound, '收藏列表快照已失效，请刷新后重试');
+      throw AppFailure(
+        AppFailureKind.notFound,
+        CurrentL10n.value.browseFavoriteSnapshotExpired,
+      );
     }
     _snapshots.remove(key);
     _snapshots[key] = snapshot;
@@ -111,17 +115,26 @@ final class ApiHomeRepository
     required RequestCancellation cancellation,
   }) => requests.run((context) async {
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
     if (!scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.browseLoginRequired,
+      );
     }
     final result = await client.dynamicAuthors(
       cursor: cursor,
       context: context,
     );
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
     return DynamicAuthorPage(
       List.unmodifiable(
@@ -169,10 +182,16 @@ final class ApiHomeRepository
   ) => requests.run((context) async {
     void checkScope() {
       if (scope != accountScope) {
-        throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+        throw AppFailure(
+          AppFailureKind.cancelled,
+          CurrentL10n.value.browseRequestCancelled,
+        );
       }
       if (!scope.startsWith('user:')) {
-        throw const AppFailure(AppFailureKind.authentication, '请先登录');
+        throw AppFailure(
+          AppFailureKind.authentication,
+          CurrentL10n.value.browseLoginRequired,
+        );
       }
     }
 
@@ -181,7 +200,10 @@ final class ApiHomeRepository
         .load(folderId, context: context);
     checkScope();
     if (scope != 'user:${info.ownerMid}') {
-      throw const AppFailure(AppFailureKind.permission, '只能操作自己创建的收藏夹');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.browseOnlyOperateOwnFolder,
+      );
     }
     try {
       await write(context);
@@ -214,7 +236,10 @@ final class ApiHomeRepository
   }) {
     final aid = entry.aid;
     if (entry.kind != HomeEntryKind.video || aid == null) {
-      throw const AppFailure(AppFailureKind.protocol, '收藏内容缺少视频标识，请刷新');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseFavoriteMissingId,
+      );
     }
     return _writeFavorite(
       folderId,
@@ -231,7 +256,10 @@ final class ApiHomeRepository
     required RequestCancellation cancellation,
   }) {
     if (entry.kind != HomeEntryKind.folder) {
-      throw const AppFailure(AppFailureKind.permission, '只能删除自己创建的收藏夹');
+      throw AppFailure(
+        AppFailureKind.permission,
+        CurrentL10n.value.browseOnlyDeleteOwnFolder,
+      );
     }
     return _writeFavorite(
       entry.id,
@@ -248,18 +276,30 @@ final class ApiHomeRepository
     required RequestCancellation cancellation,
   }) => requests.run((context) async {
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
     if (!scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.browseLoginRequired,
+      );
     }
     if (entry.kind != HomeEntryKind.video) {
-      throw const AppFailure(AppFailureKind.protocol, '无法识别稍后再看视频');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.browseWatchLaterUnrecognized,
+      );
     }
     try {
       final aid = entry.aid;
       if (aid == null) {
-        throw const AppFailure(AppFailureKind.protocol, '稍后再看条目缺少视频标识，请刷新');
+        throw AppFailure(
+          AppFailureKind.protocol,
+          CurrentL10n.value.browseWatchLaterMissingId,
+        );
       }
       await FeedCardActionsClient(client.api)
           .removeWatchLater(aid, context: context);
@@ -276,7 +316,10 @@ final class ApiHomeRepository
       rethrow;
     }
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
   }, cancellation: cancellation);
   @override
@@ -286,10 +329,16 @@ final class ApiHomeRepository
     required RequestCancellation cancellation,
   }) => requests.run((context) async {
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
     if (!scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.browseLoginRequired,
+      );
     }
     if (entry.kind != HomeEntryKind.folder &&
         entry.kind != HomeEntryKind.collection) {
@@ -301,7 +350,10 @@ final class ApiHomeRepository
       context: context,
     );
     if (scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
   }, cancellation: cancellation);
   @override
@@ -336,10 +388,16 @@ final class ApiHomeRepository
     required RequestCancellation cancellation,
   }) => requests.run((context) async {
     if (query.scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
     if (authorId != null && !query.scope.startsWith('user:')) {
-      throw const AppFailure(AppFailureKind.authentication, '请先登录');
+      throw AppFailure(
+        AppFailureKind.authentication,
+        CurrentL10n.value.browseLoginRequired,
+      );
     }
     if (page < 1) throw ArgumentError.value(page, 'page');
     if (cursor != null && cursor.startsWith(_snapshotPrefix)) {
@@ -360,7 +418,10 @@ final class ApiHomeRepository
       context: context,
     );
     if (query.scope != accountScope) {
-      throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.browseRequestCancelled,
+      );
     }
     final items = List<HomeEntry>.unmodifiable(result.items.map(_entry));
     final favoriteFolderId =

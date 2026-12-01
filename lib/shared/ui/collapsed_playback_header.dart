@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
 import 'playback_navigation.dart';
 
 enum CollapsedPlaybackAction {
-  play('立即播放'),
-  resume('继续播放'),
-  replay('重新播放');
+  play,
+  resume,
+  replay;
 
-  const CollapsedPlaybackAction(this.label);
-  final String label;
+  String localized(AppLocalizations l10n) => switch (this) {
+    play => l10n.sharedPlaybackPlayNow,
+    resume => l10n.sharedPlaybackResume,
+    replay => l10n.sharedPlaybackReplay,
+  };
 }
 
 /// Geometry of the portion of the inline player scrolled above the viewport.
@@ -99,12 +103,12 @@ class CollapsedPlaybackOverlay extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: '返回',
+                        tooltip: context.l10n.sharedBack,
                         onPressed: () => onNavigate(navigation.onBack),
                         icon: const Icon(Icons.arrow_back_rounded),
                       ),
                       IconButton(
-                        tooltip: '回到主页',
+                        tooltip: context.l10n.sharedBackToHome,
                         onPressed: () => onNavigate(navigation.onHome),
                         icon: const Icon(Icons.home_outlined),
                       ),
@@ -119,13 +123,13 @@ class CollapsedPlaybackOverlay extends StatelessWidget {
                     : Icons.play_arrow_rounded,
               ),
               label: Text(
-                action.label,
+                action.localized(context.l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             trailing: IconButton(
-              tooltip: '更多播放选项',
+              tooltip: context.l10n.sharedMorePlaybackOptions,
               onPressed: onMore,
               icon: const Icon(Icons.more_horiz),
             ),

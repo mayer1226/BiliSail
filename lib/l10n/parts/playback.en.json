@@ -1,0 +1,576 @@
+{
+  "playbackYes": "Yes",
+  "playbackNo": "No",
+  "playbackPlay": "Play",
+  "playbackPause": "Pause",
+  "playbackLive": "Live",
+  "playbackListenVideo": "Listen to Video",
+  "playbackAudioVideo": "Audio & video",
+  "playbackPlayMode": "Playback mode",
+  "playbackInfoCopied": "Playback information copied",
+  "playbackInfoCopyFailed": "Copy failed. Please try again.",
+  "playbackInfoNoSession": "No playback session",
+  "playbackInfoWaiting": "Waiting for playback information…",
+  "playbackInfoSummaryLoaded": "Refreshes about every second · Unavailable values show as —",
+  "playbackInfoSummaryEmpty": "No media loaded",
+  "playbackInfoNotes": "Frame rates are player estimates; cache speed is not total network speed. A/V offset is the audio clock minus the video clock; a positive value means audio leads. Dropped-frame counts reset when the media source is rebuilt.",
+  "playbackInfoTitle": "Live Playback Information",
+  "playbackInfoCopyAll": "Copy all",
+  "playbackInfoCopyRow": "{label}: {value}",
+  "@playbackInfoCopyRow": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackInfoSectionPlayback": "Playback State",
+  "playbackInfoBackend": "Playback backend",
+  "playbackInfoStatus": "Status",
+  "playbackInfoIntent": "Playback intent",
+  "playbackInfoMediaType": "Media type",
+  "playbackInfoCurrentQuality": "Current quality",
+  "playbackInfoPosition": "Position",
+  "playbackInfoDuration": "Media duration",
+  "playbackInfoRate": "Playback speed",
+  "playbackInfoVolume": "Player volume",
+  "playbackInfoBufferSeek": "Buffering / seeking",
+  "playbackInfoSectionVideo": "Video & Output",
+  "playbackInfoVideoCodec": "Video codec",
+  "playbackInfoHwDecoder": "Hardware decoder in use",
+  "playbackInfoSoftwareDecode": "Software decoding",
+  "playbackInfoDecodedSize": "Decoded size",
+  "playbackInfoDisplaySize": "Display size",
+  "playbackInfoOutputSize": "Output size",
+  "playbackInfoSourceFps": "Source frame rate",
+  "playbackInfoFilterFps": "Filter output frame rate (estimated)",
+  "playbackInfoVideoBitrateLive": "Video bitrate (live)",
+  "playbackInfoVideoBitrateNominal": "Video bitrate (nominal)",
+  "playbackInfoPixelFormat": "Pixel format",
+  "playbackInfoHwPixelFormat": "Hardware decode pixel format",
+  "playbackInfoColorMatrix": "Color matrix",
+  "playbackInfoColorLevels": "Color range",
+  "playbackInfoColorPrimaries": "Color primaries",
+  "playbackInfoTransfer": "Transfer function",
+  "playbackInfoVideoOutput": "Video output",
+  "playbackInfoVideoDecodedOutput": "Video decoded / output",
+  "playbackInfoSectionAudio": "Audio",
+  "playbackInfoAudioCodec": "Audio codec",
+  "playbackInfoAudioBitrateLive": "Audio bitrate (live)",
+  "playbackInfoAudioBitrateNominal": "Audio bitrate (nominal)",
+  "playbackInfoSampleRate": "Sample rate",
+  "playbackInfoChannels": "Channels",
+  "playbackInfoEqGain": "Equalizer gain",
+  "playbackInfoRequestedAudioOutput": "Requested audio output",
+  "playbackInfoAudioOutput": "Audio output",
+  "playbackInfoOpenSlRequested": "OpenSL ES requested mode",
+  "playbackInfoOpenSlActual": "OpenSL ES actual mode",
+  "playbackInfoNotApplicable": "Not applicable",
+  "playbackInfoAudioProcessor": "Audio processor",
+  "playbackInfoAudioDecoder": "Audio decoder",
+  "playbackInfoTrackFormat": "Track format",
+  "playbackInfoAudioOutputFormat": "Audio output format",
+  "playbackInfoAudioTransport": "Audio transport",
+  "playbackInfoAppleJoc": "Apple system-rendered JOC",
+  "playbackInfoPassthrough": "Compressed bitstream passthrough",
+  "playbackInfoAudioDecoded": "Audio decoded",
+  "playbackInfoSectionCache": "Cache & Sync",
+  "playbackInfoBufferedTo": "Buffered to",
+  "playbackInfoBufferAhead": "Forward buffer (from position)",
+  "playbackInfoCacheDuration": "Native cache duration",
+  "playbackInfoCacheSize": "Forward cache size",
+  "playbackInfoCacheSpeed": "Cache read speed",
+  "playbackInfoAvSync": "A/V offset (A−V)",
+  "playbackInfoAudioClock": "Audio clock",
+  "playbackInfoVideoClock": "Video clock",
+  "playbackInfoFrameDrops": "Output dropped frames (total)",
+  "playbackInfoDecoderDrops": "Decoder dropped frames (total)",
+  "playbackPhaseIdle": "Idle",
+  "playbackPhaseOpening": "Loading",
+  "playbackPhaseReady": "Ready",
+  "playbackPhasePlaying": "Playing",
+  "playbackPhasePaused": "Paused",
+  "playbackPhaseBuffering": "Buffering",
+  "playbackPhaseEnded": "Ended",
+  "playbackPhaseFailed": "Playback failed",
+  "playbackPhaseClosed": "Closed",
+  "playbackClose": "Close",
+  "playbackOff": "Off",
+  "playbackRestoreAuto": "Restore automatic",
+  "playbackQualityTitle": "Quality",
+  "playbackQualityDolbyVision": "Dolby Vision",
+  "playbackLabelAiTranslated": "{label} · AI translation",
+  "@playbackLabelAiTranslated": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackAudioLossless": "Hi-Res / FLAC Lossless",
+  "playbackAudioDolby": "Dolby Audio",
+  "playbackAudioDefaultSuffix": "{label} (Default)",
+  "@playbackAudioDefaultSuffix": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackModePause": "Pause when finished",
+  "playbackModeContinuous": "Play continuously",
+  "playbackModeListLoop": "Loop list",
+  "playbackModeSingleLoop": "Loop single episode",
+  "playbackNormStandard": "Standard",
+  "playbackNormHighDynamic": "High dynamic",
+  "playbackLiveStreamAuto": "Automatic (API order)",
+  "playbackLiveQualityNetwork": "Follow network (default)",
+  "playbackLiveQualitySmooth": "Smooth",
+  "playbackLiveQualityHd": "HD",
+  "playbackLiveQualityUhd": "Ultra HD",
+  "playbackLiveQualityBluRay": "Blu-ray",
+  "playbackLiveQualityOriginal": "Original",
+  "playbackLiveQualityDolby": "Dolby",
+  "playbackLiveLineMain": "Main line",
+  "playbackLiveLineBackup": "Backup line {line}",
+  "@playbackLiveLineBackup": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackSponsorAd": "Sponsored ads",
+  "playbackSponsorIntro": "Intro",
+  "playbackSponsorOutro": "Outro",
+  "playbackSponsorSelfPromo": "Self-promotion",
+  "playbackSponsorInteraction": "Interaction reminder",
+  "playbackSponsorPreview": "Preview",
+  "playbackFontInterface": "Follow interface font",
+  "playbackFontSystem": "System default",
+  "playbackFontDouyin": "Douyin Sans",
+  "playbackFontInstalled": "Installed font",
+  "playbackSettingsSaveFailed": "Unable to save settings. Please try again.",
+  "playbackSettingsTitle": "Player Settings",
+  "playbackSettingsTabPlayback": "Playback",
+  "playbackSettingsTabDanmaku": "Danmaku",
+  "playbackSettingsTabSubtitle": "Subtitles",
+  "playbackSettingsTabSponsor": "SponsorBlock",
+  "playbackSettingsAutoPlay": "Autoplay",
+  "playbackSettingsSkipOfficial": "Auto-skip official intro / outro",
+  "playbackSettingsSkipOfficialHint": "For anime, Chinese animation and series. When SponsorBlock auto-skips intros and outros, official ranges take priority and community data is used when they are missing.",
+  "playbackSettingsFeaturedLoop": "Featured always loops a single episode.",
+  "playbackSettingsPinchShrink": "Pinch to shrink video (0.75–2x)",
+  "playbackSettingsFullscreenSwipe": "Swipe in the middle to toggle fullscreen",
+  "playbackSettingsGestureReverse": "Reverse fullscreen gesture",
+  "playbackSettingsSwipeControls": "Swipe to adjust brightness and volume (brightness left, volume right)",
+  "playbackSettingsCollapsedProgress": "Show bottom progress bar when controls are hidden",
+  "playbackSettingsResume": "Remember playback progress (local first, cloud as backup)",
+  "playbackSettingsHighEnergy": "High-energy progress bar (hidden when chapters exist)",
+  "playbackSettingsDefaultQuality": "Default video quality",
+  "playbackSettingsDefaultLiveQuality": "Default live quality",
+  "playbackSettingsLiveQualityHint": "Applies to newly opened live rooms. Automatic lets the server choose the quality; permissions and stream limits still apply. Manual choices in the current room are unchanged.",
+  "playbackSettingsLiveStream": "Live stream preference",
+  "playbackSettingsAudioQuality": "Preferred audio quality",
+  "playbackSettingsDefaultRate": "Default playback speed",
+  "playbackSettingsNormalization": "Volume normalization",
+  "playbackSettingsNormalizationHint": "For regular videos and films; takes effect immediately. Standard suits everyday viewing; High dynamic is quieter and suits quiet environments. Original sound is kept when no valid loudness data exists.",
+  "playbackSettingsDefaultVolume": "Default volume",
+  "playbackSettingsDefaultsHint": "Default quality, autoplay and resume apply to newly opened on-demand content. New live rooms start playing automatically. Speed and volume changed on the playback page carry over to later playback in this session and reset to defaults after a restart. If not changed on the playback page, changing the defaults also applies to current playback.",
+  "playbackSettingsSubtitlesDefault": "Turn on subtitles by default",
+  "playbackSettingsSubtitleFont": "Subtitle font",
+  "playbackSettingsSubtitleSize": "Subtitle size",
+  "playbackSettingsBackgroundOpacity": "Background opacity",
+  "playbackSettingsBottomPadding": "Bottom distance",
+  "playbackSettingsSubtitleHint": "The first available subtitle is selected automatically; use the control bar to switch language or turn them off.",
+  "playbackSettingsSkipMode": "Skip mode",
+  "playbackSettingsSkipManual": "Prompt and skip manually",
+  "playbackSettingsSkipAuto": "Skip automatically",
+  "playbackSettingsSkipButtonPadding": "Skip button bottom distance",
+  "playbackSettingsSponsorHint": "When enabled, community segments for the current BV / CID are requested from bsbsb.top. No account cookie is sent, skip counts are not reported, and no segments are submitted. Segments you skipped and then rewatched manually are not skipped again.",
+  "playbackApply": "Apply",
+  "playbackSaving": "Saving…",
+  "playbackRetry": "Retry",
+  "playbackBack": "Back",
+  "playbackReload": "Reload",
+  "playbackReloadLive": "Reload live stream",
+  "playbackSpeed": "Playback speed",
+  "playbackVolume": "Volume",
+  "playbackVolumePercent": "Volume {value}%",
+  "@playbackVolumePercent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackBrightnessPercent": "Brightness {value}%",
+  "@playbackBrightnessPercent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackBrightnessFailed": "Couldn't adjust brightness",
+  "playbackVolumeFailed": "Couldn't adjust volume",
+  "playbackSeconds": "{seconds} s",
+  "@playbackSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackMinutes": "{minutes} min",
+  "@playbackMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackCustom": "Custom",
+  "playbackFullscreen": "Fullscreen",
+  "playbackExitFullscreen": "Exit fullscreen",
+  "playbackFullscreenPlayer": "Fullscreen player",
+  "playbackVideoPlayer": "Video player",
+  "playbackReturnExpandInfo": "Return to the playback page and expand info",
+  "playbackReturnVideo": "Back to video",
+  "playbackGoHome": "Go to home",
+  "playbackOpenDetails": "Open video details",
+  "playbackHideOverlays": "Hide video info and interaction buttons",
+  "playbackShowOverlays": "Show video info and interaction buttons",
+  "playbackLiveNow": "Live",
+  "playbackPlayerTitle": "Player",
+  "playbackRestorePicture": "Reset picture",
+  "playbackRateHolding": "Hold speed {rate}x",
+  "@playbackRateHolding": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackRateFixed": "Locked speed {rate}x",
+  "@playbackRateFixed": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackRateCurrent": "Playback speed {rate}x",
+  "@playbackRateCurrent": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackErrorOptions": "Playback error options",
+  "playbackSkipSponsor": "Skip {label}",
+  "@playbackSkipSponsor": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSponsorMarked": "marked segment",
+  "playbackSubtitleLoading": "Loading subtitles…",
+  "playbackSubtitles": "Subtitles",
+  "playbackSubtitlesOff": "Turn off subtitles",
+  "playbackNoSubtitle": "No subtitles",
+  "playbackNoSubtitleAvailable": "No subtitles available",
+  "playbackSubtitleOffHint": "Subtitles are off. Turn them on in the listening options.",
+  "playbackJumpTo": "Jump to {time}, {text}",
+  "@playbackJumpTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackDanmakuOff": "Hide danmaku",
+  "playbackDanmakuOn": "Show danmaku",
+  "playbackSendDanmaku": "Send danmaku",
+  "playbackCloseSendWindow": "Close send window",
+  "playbackCollapseDanmakuInput": "Collapse danmaku input",
+  "playbackAudioQuality": "Audio quality",
+  "playbackVideoQuality": "Video quality",
+  "playbackVoiceTranslation": "Voice translation",
+  "playbackVoiceOriginal": "Original audio",
+  "playbackMoreOptions": "More playback options",
+  "playbackCloseMoreOptions": "Close more playback options",
+  "playbackMoreQuality": "Quality {label}",
+  "@playbackMoreQuality": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackMoreQualityAuto": "Quality Automatic",
+  "playbackMoreAudioQuality": "Audio quality {label}",
+  "@playbackMoreAudioQuality": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackMoreLiveLine": "Live line {label}",
+  "@playbackMoreLiveLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackMoreVoice": "Voice {label}",
+  "@playbackMoreVoice": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackLiveLines": "Live lines",
+  "playbackSleepTimer": "Sleep timer",
+  "playbackPreviousPart": "Previous part",
+  "playbackPreviousEpisode": "Previous episode",
+  "playbackNextEpisode": "Next episode",
+  "playbackConfigPlayback": "Playback settings",
+  "playbackConfigDanmaku": "Danmaku settings",
+  "playbackConfigSubtitle": "Subtitle style",
+  "playbackBackward10": "Back 10 seconds",
+  "playbackForward10": "Forward 10 seconds",
+  "playbackListenOptions": "Listen to Video options",
+  "playbackAudioSwitching": "Switching audio…",
+  "playbackAudioBuffering": "Buffering audio…",
+  "playbackAudioListening": "Listening · audio only",
+  "playbackAudioPaused": "Paused · audio only",
+  "playbackViewersWatching": "{viewers} watching",
+  "@playbackViewersWatching": {
+    "placeholders": {
+      "viewers": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackPin": "Pin on top",
+  "playbackUnpin": "Unpin from top",
+  "playbackMiniPlayer": "Mini player",
+  "playbackRestorePlayer": "Restore playback page",
+  "playbackCloseMini": "Close mini player",
+  "playbackResizeMini": "Resize mini player",
+  "playbackExitListenFirst": "Exit Listen to Video before opening the mini player",
+  "playbackPipDenied": "The system did not allow picture-in-picture. Check the app's window permission.",
+  "playbackMiniOpenFailed": "Unable to open the mini player: {error}",
+  "@playbackMiniOpenFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackMiniRestoreFailed": "Unable to restore the window: {error}",
+  "@playbackMiniRestoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackChapters": "Video chapters",
+  "playbackPreviewLoading": "Loading preview…",
+  "playbackRecovering": "Recovering playback…",
+  "playbackPreparing": "Preparing audio and video…",
+  "playbackBuffering": "Buffering…",
+  "playbackLiveQualityAndLine": "Live quality and line",
+  "playbackLiveStreamAndLine": "Live stream and line",
+  "playbackLiveContentChanged": "Playback content changed. Close and choose again.",
+  "playbackLivePreferenceSaveFailed": "Unable to save preference. Please try again.",
+  "playbackLiveCurrent": "Current {quality} · {stream}",
+  "@playbackLiveCurrent": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      },
+      "stream": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackLiveStream": "Live stream",
+  "playbackLiveStreamHint": "H.264 has the best compatibility; HEVC / AV1 may save bandwidth, but actual decoding depends on your device.",
+  "playbackLiveCdn": "CDN line",
+  "playbackLiveRemember": "Remember live stream preference",
+  "playbackLiveRememberHint": "New rooms prefer the selected combination and fall back automatically when it is missing",
+  "playbackLiveSaved": "Saved: {label}",
+  "@playbackLiveSaved": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackLiveRememberNote": "Only protocol, format and codec are saved. Quality follows its own default setting, and the CDN line is provided live by each room.",
+  "playbackSleepTimerTooltipActive": "Sleep timer: pauses in {time}",
+  "@playbackSleepTimerTooltipActive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSleepTimerPausesAfter": "Pauses in {time}",
+  "@playbackSleepTimerPausesAfter": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSleepTimerEndedTooltip": "Timer ended, playback paused",
+  "playbackSleepTimerEndedPaused": "Timer ended and playback was paused.",
+  "playbackSleepTimerActiveHint": "A timer is active. Setting it again restarts the countdown from now.",
+  "playbackSleepTimerIdleHint": "Pause playback when time is up.",
+  "playbackSleepTimerInvalid": "Enter 1–1440 minutes",
+  "playbackSleepTimerDuration": "Duration (minutes)",
+  "playbackSleepTimerNote": "The timer is shared by this playback session. It keeps counting during continuous play, pauses and buffering, and is kept when you switch videos or Listen to Video. It is cancelled when all playback pages are closed or the app exits.",
+  "playbackSleepTimerCancel": "Cancel timer",
+  "playbackSleepTimerStart": "Start timer",
+  "playbackCast": "Cast",
+  "playbackCastUnsupported": "This content can't be cast yet",
+  "playbackCastResearch": "Search again",
+  "playbackCastHint": "Connect your TV and this device to the same local network, and turn on DLNA casting on the TV.",
+  "playbackCastTvDanmaku": "TV danmaku (experimental)",
+  "playbackCastTvDanmakuHint": "The TV fetches the video and danmaku and takes over continuous play. Cast again after switching.",
+  "playbackCastReconnect": "Cast again with current settings",
+  "playbackCastPaused": "Casting paused",
+  "playbackCastCasting": "Casting",
+  "playbackCastResume": "Resume",
+  "playbackCastStop": "Stop casting",
+  "playbackCastSearching": "Searching for devices…",
+  "playbackCastAvailable": "Available devices",
+  "playbackCastLooking": "Looking for nearby TVs or players",
+  "playbackCastNoDevice": "No devices found. Check the TV's casting switch and search again.",
+  "playbackCastFooter": "Compatible playback is used by default. This device pauses once connected; the TV keeps playing after you close this panel and can be controlled with the TV remote.",
+  "playbackCastContentChanged": "Playback content or account changed. Close and reopen casting.",
+  "playbackCastSearchFailed": "Device search failed. Check your network and try again.",
+  "playbackCastDanmakuUnconfirmed": "Casting started, but the TV danmaku setting was not confirmed. Use the TV remote to adjust it.",
+  "playbackCastControlFailed": "Casting action failed. Check the playback status on the TV and try again.",
+  "playbackHoldUnpinned": "Speed unlocked",
+  "playbackHoldSwipeUnpin": "Swipe up to unlock",
+  "playbackHoldRestored": "Restored to 1.0x",
+  "playbackHoldSwipeRestore": "Swipe up to restore 1.0x",
+  "playbackHoldPinned": "Speed locked",
+  "playbackHoldSwipePin": "Swipe up to lock speed",
+  "playbackInfoSourceOffline": "Local offline",
+  "playbackInfoSourceDash": "DASH separate audio and video",
+  "playbackInfoSourceProgressive": "Progressive media",
+  "playbackInfoSourceHls": "Live HLS",
+  "playbackInfoSourceFlv": "Live FLV",
+  "playbackCloudReportFailed": "Cloud progress report failed. Local progress is still saved.",
+  "playbackErrLocalPlayback": "Local video playback failed. The file may not be decodable or accessible.",
+  "playbackErrLiveInterrupted": "The live connection keeps dropping. Reload or switch lines.",
+  "playbackErrLiveStatusUnknown": "Unable to confirm live status. Please reload.",
+  "playbackErrMediaInterrupted": "Audio and video loading was interrupted. Reload or switch lines.",
+  "playbackErrOfflineDolbyVision": "This device can't display the Dolby Vision format of this offline video correctly",
+  "playbackErrVideoFormat": "This device can't display this video format correctly, and no compatible stream was available",
+  "playbackErrLocalCannotPlay": "Unable to play the local video. The file may not be decodable or accessible.",
+  "playbackErrLocalCannotOpen": "Unable to open the local video. Make sure the file exists and its format is supported.",
+  "playbackErrPrepareFailed": "Playback preparation failed. Check your network and try again.",
+  "playbackMsgAudioFallback": "The selected audio quality is unavailable. An available track is used.",
+  "playbackMsgLiveStreamFallback": "This room doesn't offer the preferred live stream. An available combination is used.",
+  "playbackMsgQualityFallback": "That quality is unavailable. Switched to {quality}.",
+  "@playbackMsgQualityFallback": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackMsgLineFallback": "The selected live line is unavailable. Switched to {line}.",
+  "@playbackMsgLineFallback": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackMsgCompatibleStream": "This device can't display the selected video format correctly. A compatible stream is used.",
+  "playbackMsgLocalProgressFailed": "Unable to save local progress. Playback can continue.",
+  "playbackMsgCloudReadFailed": "Unable to read cloud progress. Playing from the start.",
+  "playbackMsgCloudSeekFailed": "Unable to resume from the cloud position. Continuing current playback.",
+  "playbackMsgNoSponsorSegments": "No segments to skip in this video",
+  "playbackMsgSponsorUnavailable": "SponsorBlock is temporarily unavailable. Playback is not affected.",
+  "playbackMsgSkipped": "Skipped {label}",
+  "@playbackMsgSkipped": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackMsgSkipFailed": "Skip failed. You can adjust the progress manually.",
+  "playbackMsgDanmakuUnavailable": "Danmaku is temporarily unavailable. Playback is not affected.",
+  "playbackMsgThumbnailUnavailable": "Thumbnails are temporarily unavailable",
+  "playbackMsgSubtitleEmpty": "This subtitle has nothing to display",
+  "playbackMsgSubtitleFailed": "Subtitles failed to load. Select again to retry.",
+  "playbackFailRequestCancelled": "Request cancelled",
+  "playbackFailLoginRequired": "Please sign in first",
+  "playbackFailPreloadCancelled": "Preload cancelled",
+  "playbackFailAdjacentMediaExpired": "The adjacent media address has expired",
+  "playbackFailVoiceUnavailable": "The selected voice is unavailable. Switch back to the original audio.",
+  "playbackFailOfflineNotConfigured": "Offline playback service is not configured",
+  "playbackFailNotLive": "The streamer is not live right now",
+  "playbackFailNoLiveStream": "No usable live stream was found",
+  "playbackFailNoCastLiveStream": "No castable H.264 live stream was found",
+  "playbackFailCastMissingId": "This content is missing the video identifier needed for casting",
+  "playbackFailCastNoFullMedia": "This content has no complete audio and video address for casting. Try another video.",
+  "playbackFailCastNoBiliInfo": "This content is missing valid Bilibili casting information",
+  "playbackFailNoPreviewTrack": "No usable preview video track was found",
+  "playbackFailNoMediaTracks": "No usable video and audio tracks were found",
+  "playbackFailSourceNoVoice": "The current playback source does not support voice selection",
+  "playbackFailSourceSwitched": "Playback source switched",
+  "playbackFailOfflineIncomplete": "Offline audio and video are incomplete. Please download again.",
+  "playbackFailOfflineIndexInvalid": "Offline file index is invalid",
+  "playbackFailOfflineMergedIndexInvalid": "Offline merged file index is invalid",
+  "playbackFailOfflineSubtitleIndexInvalid": "Offline subtitle index is invalid",
+  "playbackFailOfflineFileCorrupt": "Offline subtitle or danmaku file is corrupted",
+  "playbackFailOfflineReadFailed": "Unable to read offline subtitles or danmaku",
+  "playbackFailDlnaSearch": "Unable to search for cast devices. Check local network permission and connection.",
+  "playbackFailDlnaInterfaces": "Unable to read local network interfaces. Check your network connection.",
+  "playbackFailDlnaNoTvDanmaku": "The cast device does not support TV danmaku mode",
+  "playbackFailDlnaNoMediaUri": "No castable media address was found",
+  "playbackFailDlnaNoDanmakuControl": "The cast device does not support danmaku control",
+  "playbackFailDlnaConnect": "Unable to connect to the cast device. Search again and retry.",
+  "playbackFailDlnaProtocol": "The cast device protocol is not supported",
+  "playbackFailDlnaRejected": "The device did not accept the cast action. Check the playback status on the TV and try again.",
+  "playbackFailDlnaUnrecognized": "The cast device returned unrecognized data",
+  "playbackFailDlnaBadAddress": "The cast device address is invalid",
+  "playbackFailDlnaTooLarge": "The cast device response is too large",
+  "playbackFailDlnaRefused": "The cast device refused the action. Check the device status and try again.",
+  "playbackFailDlnaTimeout": "The cast device timed out. Check the TV's playback status and try again.",
+  "playbackFailDlnaUnreachable": "Unable to connect to the cast device. Make sure it is on the same local network as this device.",
+  "playbackFailDlnaCancelled": "Casting action cancelled",
+  "playbackFailCloudReport": "Cloud progress report failed",
+  "playbackFailPreviewClosing": "The video preview is still closing. Please try again shortly.",
+  "playbackFailPreviewRelease": "The video preview could not be released. Restart the app and try again.",
+  "playbackFailDolbyAfterSwitch": "Dolby audio opens after switching",
+  "playbackFailNoSeparateAudio": "This content has no separate audio track. Return to video playback.",
+  "playbackFailNoVideoUrl": "No video playback address was found",
+  "playbackFailNoAudioTrack": "No on-demand audio track was found",
+  "playbackFailContentServiceMissing": "Content playback service is not configured",
+  "playbackFailMissingContent": "Playback content is missing",
+  "playbackFailOpenTimeout": "Timed out opening media"
+}

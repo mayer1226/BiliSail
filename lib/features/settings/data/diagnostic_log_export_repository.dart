@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/log_export_repository.dart';
 
 final class DiagnosticLogExportRepository implements LogExportRepository {
@@ -49,9 +50,15 @@ final class DiagnosticLogExportRepository implements LogExportRepository {
     } on AppFailure {
       rethrow;
     } on PlatformException {
-      throw const AppFailure(AppFailureKind.storage, '日志导出失败，请检查保存位置或存储权限后重试');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.settingsLogExportFailedLocation,
+      );
     } on FileSystemException {
-      throw const AppFailure(AppFailureKind.storage, '日志导出失败，请检查存储空间和目录权限后重试');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.settingsLogExportFailedSpace,
+      );
     }
   }
 }

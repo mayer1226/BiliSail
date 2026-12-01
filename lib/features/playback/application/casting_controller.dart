@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../core/platform/casting_support.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/casting.dart';
@@ -129,7 +130,7 @@ class CastingController extends ChangeNotifier {
     invalidated = true;
     searching = false;
     busy = false;
-    message = '播放内容或账号已变化，请关闭后重新打开投屏';
+    message = CurrentL10n.value.playbackCastContentChanged;
     _notify();
   }
 
@@ -156,7 +157,7 @@ class CastingController extends ChangeNotifier {
         message = error.message;
       }
     } catch (_) {
-      if (_current) message = '搜索设备失败，请检查网络后重试';
+      if (_current) message = CurrentL10n.value.playbackCastSearchFailed;
     } finally {
       token.cancel();
       if (identical(_search, token)) {
@@ -213,7 +214,7 @@ class CastingController extends ChangeNotifier {
         );
       } catch (_) {
         if (_current && !token.isCancelled) {
-          message = '投屏已开始，电视弹幕设置未确认，请使用电视遥控器调整';
+          message = CurrentL10n.value.playbackCastDanmakuUnconfirmed;
         }
       }
     }
@@ -246,7 +247,7 @@ class CastingController extends ChangeNotifier {
         message = error.message;
       }
     } catch (_) {
-      if (_current) message = '投屏操作失败，请在电视上检查播放状态后重试';
+      if (_current) message = CurrentL10n.value.playbackCastControlFailed;
     } finally {
       token.cancel();
       if (identical(_operation, token)) {

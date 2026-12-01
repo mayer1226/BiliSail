@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_notice.dart';
 import '../../../shared/ui/danmaku_composer_draft.dart';
 import '../../../shared/ui/danmaku_send_style_button.dart';
@@ -104,7 +105,10 @@ class _VideoDanmakuComposerState extends ConsumerState<VideoDanmakuComposer> {
     if (successful && _text.text.trim() == text) _text.clear();
     final message = ref.read(provider).message;
     if (message != null) {
-      showAppNotice(context, successful ? '弹幕已发送' : message);
+      showAppNotice(
+        context,
+        successful ? context.l10n.videoDanmakuSent : message,
+      );
     }
   }
 
@@ -157,7 +161,9 @@ class _VideoDanmakuComposerState extends ConsumerState<VideoDanmakuComposer> {
               style: const TextStyle(fontSize: 12, color: Colors.white),
               onSubmitted: (_) => _send(),
               decoration: InputDecoration(
-                hintText: state.signedIn ? '发个友善的弹幕见证当下' : '登录后发送弹幕',
+                hintText: state.signedIn
+                    ? context.l10n.videoDanmakuHintSignedIn
+                    : context.l10n.videoDanmakuHintGuest,
                 hintStyle: const TextStyle(fontSize: 12, color: Colors.white60),
                 counterText: '',
                 isDense: true,
@@ -168,19 +174,22 @@ class _VideoDanmakuComposerState extends ConsumerState<VideoDanmakuComposer> {
           ),
           if (uncertain)
             Tooltip(
-              message: '核对上一条弹幕的发送结果后恢复发送',
+              message: context.l10n.videoDanmakuVerifyTooltip,
               child: TextButton(
                 onPressed: state.busy
                     ? null
                     : ref.read(provider.notifier).acknowledgeDanmaku,
-                child: const Text('已核对', style: TextStyle(fontSize: 12)),
+                child: Text(
+                  context.l10n.videoDanmakuVerified,
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
             )
           else
             TextButton(
               onPressed: state.busy ? null : _send,
               child: Text(
-                state.busy ? '发送中' : '发送',
+                state.busy ? context.l10n.videoSending : context.l10n.videoSend,
                 style: const TextStyle(fontSize: 12),
               ),
             ),

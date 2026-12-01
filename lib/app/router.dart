@@ -77,6 +77,7 @@ import '../features/live/application/live_controller.dart';
 import '../features/live/presentation/live_screen.dart';
 import '../features/live/domain/live_room.dart';
 import '../shared/ui/state_view.dart';
+import '../l10n/l10n.dart';
 import '../shared/ui/workspace_link.dart';
 import 'shell.dart';
 import 'workspace_tabs.dart';
@@ -168,7 +169,7 @@ GoRouter createBiliRouter({
                     .setSidebarCollapsed(collapsed);
               } catch (_) {
                 if (context.mounted) {
-                  showAppNotice(context, '侧栏设置保存失败，请重试');
+                  showAppNotice(context, context.l10n.miscSidebarSaveFailed);
                 }
               }
             },
@@ -243,7 +244,7 @@ GoRouter createBiliRouter({
     ),
   ],
   errorBuilder: (context, state) =>
-      const Scaffold(body: StateView.empty(message: '找不到这个页面')),
+      Scaffold(body: StateView.empty(message: context.l10n.miscPageNotFound)),
 );
 
 final class _WorkspacePageScope extends ConsumerWidget {
@@ -328,7 +329,7 @@ Future<void> _openWebLink(BuildContext context, Uri target) async {
     opened = false;
   }
   if (context.mounted && !opened) {
-    showAppNotice(context, '无法打开链接，请稍后重试');
+    showAppNotice(context, context.l10n.miscOpenLinkFailed);
   }
 }
 
@@ -527,7 +528,7 @@ final class _WorkspacePage extends ConsumerWidget {
     builder: (context, ref, _) {
       final repo = ref.watch(feedRepositoryProvider);
       if (repo is! FeaturedFeedRepository) {
-        return const StateView.empty(message: '精选服务暂不可用');
+        return StateView.empty(message: context.l10n.miscFeaturedUnavailable);
       }
       final settings = ref.watch(recommendationSettingsProvider);
       final source = featuredSourceForPlatform(
@@ -549,7 +550,9 @@ final class _WorkspacePage extends ConsumerWidget {
       FeaturedSeed? seed;
       if (location.pathSegments.first == 'story') {
         final id = VideoId(location.pathSegments.last);
-        if (!id.isValid) return const StateView.empty(message: '视频地址无效');
+        if (!id.isValid) {
+          return StateView.empty(message: context.l10n.miscVideoAddressInvalid);
+        }
         recommendation = ref
             .read(recommendationPlaybackRegistryProvider)
             .resolve(
@@ -762,9 +765,9 @@ final class _WorkspacePage extends ConsumerWidget {
                 ? const HistoryScreen(showHeading: false)
                 : SingleChildScrollView(
                     child: StateView.empty(
-                      message: '登录后可查看历史记录',
+                      message: context.l10n.miscHistoryLoginPrompt,
                       icon: Icons.history_rounded,
-                      actionLabel: '登录账号',
+                      actionLabel: context.l10n.miscSignInAction,
                       onAction: onLogin,
                     ),
                   ),
@@ -1073,18 +1076,23 @@ final class _WorkspacePage extends ConsumerWidget {
                       context,
                       () =>
                           offlinePlayerBuilder?.call(context, task) ??
-                          const StateView.empty(message: '离线播放服务未配置'),
+                          StateView.empty(
+                            message: context.l10n.miscOfflineServiceMissing,
+                          ),
                     ),
                     onBackToDownloads: () => context.go('/downloads'),
                     coverProvider: downloadCoverProvider,
                   );
                 }
                 if (tab.isPgc || tab.isCourse) {
-                  final kind = tab.isCourse ? '课程' : '影视';
                   final prefix = tab.isCourse ? '/course' : '/pgc';
                   final id = uri.pathSegments.last;
                   if (!RegExp(r'^[1-9][0-9]*$').hasMatch(id)) {
-                    return StateView.empty(message: '$kind地址无效');
+                    return StateView.empty(
+                      message: tab.isCourse
+                          ? context.l10n.miscCourseAddressInvalid
+                          : context.l10n.miscCinemaAddressInvalid,
+                    );
                   }
                   return PgcScreen(
                     key: PageStorageKey('$prefix-${tab.id}'),
@@ -1111,7 +1119,11 @@ final class _WorkspacePage extends ConsumerWidget {
                                 season,
                                 episode,
                               ) ??
-                              StateView.empty(message: '$kind播放服务未配置'),
+                              StateView.empty(
+                                message: tab.isCourse
+                                    ? context.l10n.miscCoursePlaybackMissing
+                                    : context.l10n.miscCinemaPlaybackMissing,
+                              ),
                         ),
                     commentsBuilder: pgcCommentsBuilder,
                     onDownload: tab.isCourse || onDownloadSeason == null
@@ -1155,7 +1167,9 @@ final class _WorkspacePage extends ConsumerWidget {
                       context,
                       () =>
                           livePlayerBuilder?.call(context, id, room) ??
-                          const StateView.empty(message: '直播播放服务未配置'),
+                          StateView.empty(
+                            message: context.l10n.miscLivePlaybackMissing,
+                          ),
                     ),
                     onOpenUser: (user) =>
                         context.openWorkspaceLink('/user/${user.value}'),
@@ -1219,7 +1233,9 @@ final class _WorkspacePage extends ConsumerWidget {
                             ).toString(),
                           ),
                         )
-                      : const StateView.empty(message: '用户地址无效');
+                      : StateView.empty(
+                          message: context.l10n.miscUserAddressInvalid,
+                        );
                 }
                 if (tab.isVideo) {
                   final id = VideoId(uri.pathSegments.last);
@@ -1377,9 +1393,11 @@ final class _WorkspacePage extends ConsumerWidget {
                             }
                           },
                         )
-                      : const StateView.empty(message: '视频地址无效');
+                      : StateView.empty(
+                          message: context.l10n.miscVideoAddressInvalid,
+                        );
                 }
-                return const StateView.empty(message: '找不到这个页面');
+                return StateView.empty(message: context.l10n.miscPageNotFound);
             }
           },
         ),

@@ -4,6 +4,7 @@ import 'package:bili_player/bili_player.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../domain/playback_repository.dart';
 
@@ -172,11 +173,16 @@ final class CardPreviewPlayback {
     try {
       await stop().timeout(
         releaseTimeout,
-        onTimeout: () =>
-            throw const AppFailure(AppFailureKind.playback, '视频预览仍在关闭，请稍后重试'),
+        onTimeout: () => throw AppFailure(
+          AppFailureKind.playback,
+          CurrentL10n.value.playbackFailPreviewClosing,
+        ),
       );
       if (_releaseFailed) {
-        throw const AppFailure(AppFailureKind.playback, '视频预览未能释放，请重启应用后重试');
+        throw AppFailure(
+          AppFailureKind.playback,
+          CurrentL10n.value.playbackFailPreviewRelease,
+        );
       }
       await open();
     } finally {

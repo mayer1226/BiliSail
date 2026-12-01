@@ -21,18 +21,27 @@
 | 范围 | 状态 |
 | --- | --- |
 | 基础设施、语言设置存取、根应用与播放窗口 locale | 完成 |
-| 应用外壳 `lib/app/shell.dart`：导航、标签、对话框、提示、工具提示 | 完成 |
-| 设置页：标题、恢复默认、分类标签、语言选择器、外观区块 | 完成（外观区块内的子组件 `AppIconSettings`、`ResponsiveLayoutSettingsControls`、`SystemFontPicker` 未迁移） |
-| 设置页其余分类（缓存、播放、弹幕、字幕、空降助手、关于、推荐流、快捷键） | 未开始 |
-| 首页、搜索、视频、播放器、弹幕控件、下载、历史、账号、消息、动态、评论、直播、PGC、个人页 | 未开始 |
+| 越南语字体 | 随包 Be Vietnam Pro（OFL）；越南语时作为主字体，HarmonyOS Sans 回退汉字；用户选择系统字体时不改动 |
+| 应用外壳、设置、搜索、首页/直播/PGC/资料库/专栏、播放器、下载、消息、个人页/视频/账号/评论、动态、共享组件、核心层 | 完成（约 3000 个键，`lib/l10n/parts/*.{en,vi,zh}.json` 合并生成 `app_*.arb`） |
+| 视频标题翻译 | 设置中可选开启（默认关闭），详见下文 |
 
-`lib` 下仍含约 4400 处中文片段，分布在 280 个文件。迁移前约为 4590 处、281 个文件。
+`lib` 下剩余约 543 处中文片段（65 个文件），主要是注释、领域层枚举的中文 `label`（作为逻辑键保留，展示层使用 `localized` 映射）、API 参数、`main.dart` 启动失败文案、worker isolate 内生成的日志 README、验证码页 HTML。
 
-## 剩余工作量（按中文片段数）
+## 文案来源与合并
 
-最多的文件：`settings_screen.dart`（其余分类）、`dynamic_post_menu.dart`、`player_information_tab.dart`、`player_settings_dialog.dart`、`recommendation_settings_section.dart`、`home_content.dart`、`message_center_views.dart`、`playback_panel.dart`、`dynamic_compose_editor.dart`、`playback_session.dart`。
+- 每个区域拥有 `lib/l10n/parts/<area>.<locale>.json`；`python tool/merge_arb.py` 合并为 `lib/l10n/app_<locale>.arb`（键冲突或 en/vi/zh 不一致会报错），再执行 `flutter gen-l10n`。
+- 无 `BuildContext` 的代码（控制器、仓储）使用 `CurrentL10n.value`，应用根在构建时更新它。`lib/domain` 保持纯 Dart。
+
+## 内容翻译（视频标题）
+
+- 设置 → 外观 → “翻译视频标题”，默认关闭；开启后文本会发送到 Google 翻译的公开接口。
+- 只翻译含汉字的文本；原文先显示，翻译到达后替换，布局不等待网络。
+- 性能：同时最多 2 个请求、相同文本合并请求、512 条 LRU 缓存、失败后 1 分钟内不重试；UI 语言为中文时不翻译。
+- 目前接入视频卡片、横向视频卡片、直播卡片和视频详情标题；评论、简介和弹幕不翻译。
+- 未采用设备端 ML Kit：需把 iOS 最低版本从 15.0 提高，且桌面端不可用。
 
 ## 兼容风险
+
 
 - 部分中文字符串同时作为逻辑键使用（例如 `HomeChannel.sections` 的子标签名、`widget.section == '我的追番'`、`_lastSections[...] = '排行榜'`）。迁移前需把显示文案与键拆开，不能直接替换字符串。
 - 领域层与数据层（如 `search_result.dart`、`shortcut_command.dart`、`session_repository.dart`）直接生成中文文案，需要把展示文本移到展示层，或改为返回错误类型再本地化。

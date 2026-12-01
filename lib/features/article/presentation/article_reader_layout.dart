@@ -14,6 +14,7 @@ import '../../settings/application/settings_controller.dart';
 import '../domain/article_document.dart';
 import 'article_action_bar.dart';
 import 'article_page_frame.dart';
+import '../../../l10n/l10n.dart';
 
 class ArticleReaderLayout extends ConsumerStatefulWidget {
   const ArticleReaderLayout({
@@ -181,7 +182,9 @@ class _ArticleReaderLayoutState extends ConsumerState<ArticleReaderLayout> {
             enabled: localBack,
             onBack: back,
             child: ArticlePageFrame(
-              title: commentsOnly ? '专栏评论' : '专栏',
+              title: commentsOnly
+                  ? context.l10n.browseArticleComments
+                  : context.l10n.browseArticle,
               actions: [
                 if (wide) _ratioControl(articleFraction),
                 if (!commentsOnly) ...widget.actions,
@@ -203,14 +206,14 @@ class _ArticleReaderLayoutState extends ConsumerState<ArticleReaderLayout> {
           .read(settingsControllerProvider.notifier)
           .setArticleWidthFraction(fraction);
     } catch (_) {
-      if (mounted) showAppNotice(context, '分栏比例保存失败，请重试');
+      if (mounted) showAppNotice(context, context.l10n.browseSplitSaveFailed);
     }
   }
 
   Widget _ratioControl(double fraction) {
     String label(double value) {
       final percent = (value * 100).round();
-      return '专栏 $percent% · 评论 ${100 - percent}%';
+      return context.l10n.browseSplitRatio('$percent', '${100 - percent}');
     }
 
     return MenuAnchor(
@@ -223,7 +226,7 @@ class _ArticleReaderLayoutState extends ConsumerState<ArticleReaderLayout> {
       },
       style: const MenuStyle(alignment: AlignmentDirectional.bottomEnd),
       builder: (context, controller, _) => IconButton(
-        tooltip: '调节专栏与评论宽度',
+        tooltip: context.l10n.browseAdjustSplitWidth,
         icon: const Icon(Icons.vertical_split_outlined),
         onPressed: controller.isOpen ? controller.close : controller.open,
       ),
@@ -258,8 +261,8 @@ class _ArticleReaderLayoutState extends ConsumerState<ArticleReaderLayout> {
           padding: const EdgeInsets.all(16),
           child: Text(
             widget.document.commentForbidden
-                ? '该专栏已关闭评论'
-                : '该专栏暂不支持评论，请在官方页面查看',
+                ? context.l10n.browseArticleCommentsClosed
+                : context.l10n.browseArticleCommentsUnsupported,
           ),
         ),
       );

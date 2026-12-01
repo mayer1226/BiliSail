@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../domain/recommendation_settings.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../../../shared/ui/app_notice.dart';
 
@@ -33,7 +34,7 @@ final class _RecommendationSettingsSectionState
     try {
       await widget.save(change);
     } catch (_) {
-      if (mounted) showAppNotice(context, '设置保存失败，请重试');
+      if (mounted) showAppNotice(context, context.l10n.settingsSaveFailed);
     }
   }
 
@@ -75,13 +76,17 @@ final class _RecommendationSettingsSectionState
           children: [
             for (final threshold in {...values, value}.toList()..sort())
               ChoiceChip(
-                label: Text(threshold == 0 ? '不限' : '$threshold$suffix'),
+                label: Text(
+                  threshold == 0
+                      ? context.l10n.settingsRecommendUnlimited
+                      : '$threshold$suffix',
+                ),
                 selected: value == threshold,
                 onSelected: (_) =>
                     _save((current) => change(current, threshold)),
               ),
             ActionChip(
-              label: const Text('自定义'),
+              label: Text(context.l10n.settingsRecommendCustom),
               onPressed: () async {
                 final result = await showAppDialog<int>(
                   context: context,
@@ -125,7 +130,7 @@ final class _RecommendationSettingsSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('推荐来源'),
+        Text(context.l10n.settingsRecommendSource),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -133,9 +138,12 @@ final class _RecommendationSettingsSectionState
             for (final source in RecommendationSource.values)
               ChoiceChip(
                 label: Text(switch (source) {
-                  RecommendationSource.web => 'Web 推荐',
-                  RecommendationSource.app => 'App 推荐',
-                  RecommendationSource.desktop => '桌面端 / PC',
+                  RecommendationSource.web =>
+                    context.l10n.settingsRecommendSourceWeb,
+                  RecommendationSource.app =>
+                    context.l10n.settingsRecommendSourceApp,
+                  RecommendationSource.desktop =>
+                    context.l10n.settingsRecommendSourceDesktop,
                 }),
                 selected: s.source == source,
                 onSelected: (_) =>
@@ -144,7 +152,7 @@ final class _RecommendationSettingsSectionState
           ],
         ),
         const SizedBox(height: 12),
-        const Text('精选视频流来源'),
+        Text(context.l10n.settingsRecommendFeaturedSource),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -152,9 +160,12 @@ final class _RecommendationSettingsSectionState
             for (final source in FeaturedSource.values)
               ChoiceChip(
                 label: Text(switch (source) {
-                  FeaturedSource.automatic => '跟随平台',
-                  FeaturedSource.desktop => '桌面端精选接口',
-                  FeaturedSource.mobile => '移动端 Story 接口',
+                  FeaturedSource.automatic =>
+                    context.l10n.settingsRecommendFeaturedAuto,
+                  FeaturedSource.desktop =>
+                    context.l10n.settingsRecommendFeaturedDesktop,
+                  FeaturedSource.mobile =>
+                    context.l10n.settingsRecommendFeaturedMobile,
                 }),
                 selected: s.featuredSource == source,
                 onSelected: (_) => _save(
@@ -164,26 +175,26 @@ final class _RecommendationSettingsSectionState
           ],
         ),
         _toggle(
-          '首页 Story 卡进入上下滑模式',
-          '在 Android 和 iOS 上，关闭后点击首页 Story 卡会打开普通视频详情。',
+          context.l10n.settingsRecommendStoryTitle,
+          context.l10n.settingsRecommendStoryDescription,
           s.openStoryCardsInFeed,
           (current, value) => current.copyWith(openStoryCardsInFeed: value),
         ),
         _toggle(
-          '上报推荐卡片曝光和点击',
-          '向哔哩哔哩发送首页推荐中实际看到和点击的卡片，用于推荐反馈。',
+          context.l10n.settingsRecommendReportTitle,
+          context.l10n.settingsRecommendReportDescription,
           s.reportInteractions,
           (current, value) => current.copyWith(reportInteractions: value),
         ),
         _toggle(
-          '保留首页推荐刷新',
-          '刷新后新内容在前，保留最多 200 条上次内容。',
+          context.l10n.settingsRecommendKeepTitle,
+          context.l10n.settingsRecommendKeepDescription,
           s.keepPrevious,
           (current, value) => current.copyWith(keepPrevious: value),
         ),
         _toggle(
-          '显示上次看到位置提示',
-          '在本次新推荐与保留内容之间显示提示。',
+          context.l10n.settingsRecommendMarkerTitle,
+          context.l10n.settingsRecommendMarkerDescription,
           s.showPreviousMarker,
           (current, value) => current.copyWith(showPreviousMarker: value),
           enabled: s.keepPrevious,
@@ -191,53 +202,55 @@ final class _RecommendationSettingsSectionState
         const Divider(),
         _threshold(
           'like-ratio',
-          '最低点赞率',
+          context.l10n.settingsRecommendLikeRatio,
           s.minimumLikeRatio,
           RecommendationSettings.likeRatios,
           '%',
           RecommendationSettings.maximumLikeRatio,
           (current, value) => current.copyWith(minimumLikeRatio: value),
         ),
-        const Text(
-          '用于推荐、热门、排行、分区及启用过滤的相关视频；未提供点赞数或播放量时不按点赞率过滤。',
-          style: TextStyle(fontSize: 12),
+        Text(
+          context.l10n.settingsRecommendLikeRatioHint,
+          style: const TextStyle(fontSize: 12),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('标题关键词过滤'),
+          title: Text(context.l10n.settingsRecommendTitleKeywords),
           subtitle: Text(
-            s.titleKeywords.isEmpty ? '未设置' : s.titleKeywords.join('、'),
+            s.titleKeywords.isEmpty
+                ? context.l10n.settingsRecommendNotSet
+                : s.titleKeywords.join(context.l10n.settingsListSeparator),
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _editKeywords(false),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('分区关键词过滤'),
+          title: Text(context.l10n.settingsRecommendCategoryKeywords),
           subtitle: Text(
             s.categoryKeywords.isEmpty
-                ? '未设置；仅过滤提供分区名称的视频'
-                : s.categoryKeywords.join('、'),
+                ? context.l10n.settingsRecommendCategoryKeywordsEmpty
+                : s.categoryKeywords.join(context.l10n.settingsListSeparator),
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => _editKeywords(true),
         ),
         _threshold(
           'duration',
-          '最短视频时长',
+          context.l10n.settingsRecommendMinDuration,
           s.minimumDurationSeconds,
           RecommendationSettings.durations,
-          ' 秒',
+          context.l10n.settingsSecondsSuffix,
           RecommendationSettings.maximumDurationSeconds,
           (current, value) => current.copyWith(minimumDurationSeconds: value),
         ),
-        const Text(
-          '仅用于推荐及启用过滤的相关视频；未知时长不参与过滤。',
-          style: TextStyle(fontSize: 12),
+        Text(
+          context.l10n.settingsRecommendDurationHint,
+          style: const TextStyle(fontSize: 12),
         ),
         _threshold(
           'play-count',
-          '最低播放量',
+          context.l10n.settingsRecommendMinPlays,
           s.minimumPlayCount,
           RecommendationSettings.playCounts,
           '',
@@ -245,26 +258,26 @@ final class _RecommendationSettingsSectionState
           (current, value) => current.copyWith(minimumPlayCount: value),
         ),
         _toggle(
-          '已关注 UP 豁免推荐过滤',
-          '首页推荐明确标注已关注的 UP 主时，保留其视频；其他列表仍按规则过滤。',
+          context.l10n.settingsRecommendFollowedExempt,
+          context.l10n.settingsRecommendFollowedExemptDescription,
           s.exemptFollowed,
           (current, value) => current.copyWith(exemptFollowed: value),
         ),
         _toggle(
-          '过滤器也应用于详情页相关视频',
-          '只影响相关视频列表；搜索、动态、历史、收藏和下载保留原内容。',
+          context.l10n.settingsRecommendFilterRelated,
+          context.l10n.settingsRecommendFilterRelatedDescription,
           s.filterRelated,
           (current, value) => current.copyWith(filterRelated: value),
         ),
-        const Text(
-          '修改过滤条件立即筛选已加载的视频，无需重新获取。关键词按普通文本匹配，忽略大小写。',
-          style: TextStyle(fontSize: 12),
+        Text(
+          context.l10n.settingsRecommendFilterHint,
+          style: const TextStyle(fontSize: 12),
         ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
             onPressed: () => _save((_) => widget.defaultSettings),
-            child: const Text('恢复推荐流默认设置'),
+            child: Text(context.l10n.settingsRecommendRestoreDefaults),
           ),
         ),
       ],
@@ -296,7 +309,7 @@ final class _NumberDialogState extends State<_NumberDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text('自定义${widget.title}'),
+    title: Text(context.l10n.settingsRecommendCustomTitle(widget.title)),
     content: SizedBox(
       width: 360,
       child: Form(
@@ -310,12 +323,14 @@ final class _NumberDialogState extends State<_NumberDialog> {
           maxLength: widget.maximum.toString().length,
           decoration: InputDecoration(
             suffixText: widget.suffix,
-            helperText: '0 表示不限，最大 ${widget.maximum}',
+            helperText: context.l10n.settingsRecommendCustomHelper(
+              widget.maximum,
+            ),
           ),
           validator: (text) {
             final value = int.tryParse(text ?? '');
             return value == null || value < 0 || value > widget.maximum
-                ? '请输入 0 到 ${widget.maximum} 的整数'
+                ? context.l10n.settingsRecommendCustomInvalid(widget.maximum)
                 : null;
           },
         ),
@@ -324,7 +339,7 @@ final class _NumberDialogState extends State<_NumberDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -333,7 +348,7 @@ final class _NumberDialogState extends State<_NumberDialog> {
             Navigator.of(context).pop(value);
           }
         },
-        child: const Text('保存'),
+        child: Text(context.l10n.settingsActionSave),
       ),
     ],
   );
@@ -364,7 +379,11 @@ final class _KeywordDialogState extends State<_KeywordDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.category ? '分区关键词过滤' : '标题关键词过滤'),
+    title: Text(
+      widget.category
+          ? context.l10n.settingsRecommendCategoryKeywords
+          : context.l10n.settingsRecommendTitleKeywords,
+    ),
     content: SizedBox(
       width: 440,
       child: Form(
@@ -378,20 +397,20 @@ final class _KeywordDialogState extends State<_KeywordDialog> {
           maxLength:
               RecommendationSettings.maximumKeywords *
               (RecommendationSettings.maximumKeywordLength + 1),
-          decoration: const InputDecoration(
-            helperText: '每行一个普通文本关键词，最多 32 个\n每个最多 64 字符；清空后关闭此项过滤',
+          decoration: InputDecoration(
+            helperText: context.l10n.settingsRecommendKeywordsHelper,
             helperMaxLines: 3,
           ),
           validator: (text) {
             final words = _words(text ?? '');
             if (words.length > RecommendationSettings.maximumKeywords) {
-              return '最多设置 32 个关键词';
+              return context.l10n.settingsRecommendKeywordsTooMany;
             }
             if (words.any(
               (word) =>
                   word.length > RecommendationSettings.maximumKeywordLength,
             )) {
-              return '每个关键词最多 64 字符';
+              return context.l10n.settingsRecommendKeywordTooLong;
             }
             return null;
           },
@@ -401,7 +420,7 @@ final class _KeywordDialogState extends State<_KeywordDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -409,7 +428,7 @@ final class _KeywordDialogState extends State<_KeywordDialog> {
             Navigator.of(context).pop(_words(_controller.text));
           }
         },
-        child: const Text('保存'),
+        child: Text(context.l10n.settingsActionSave),
       ),
     ],
   );

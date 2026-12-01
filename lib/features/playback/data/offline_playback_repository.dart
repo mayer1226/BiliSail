@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:path/path.dart' as path;
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../../../domain/request_cancellation.dart';
 import '../../../domain/video.dart';
 import '../../downloads/domain/download_repository.dart';
@@ -89,7 +90,10 @@ final class OfflinePlaybackRepository
     _beginSource();
     final resolver = network;
     if (resolver is! VoicePlaybackRepository) {
-      throw const AppFailure(AppFailureKind.playback, '当前播放源不支持语音选择');
+      throw AppFailure(
+        AppFailureKind.playback,
+        CurrentL10n.value.playbackFailSourceNoVoice,
+      );
     }
     return (resolver as VoicePlaybackRepository).resolveVoice(
       video,
@@ -121,7 +125,10 @@ final class OfflinePlaybackRepository
     final task = await downloads.offlineTask(target.taskId);
     _check(cancellation);
     if (revision != _revision) {
-      throw const AppFailure(AppFailureKind.cancelled, '播放源已切换');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.playbackFailSourceSwitched,
+      );
     }
     final video = task.tracks
         .where((track) => track.kind == DownloadTrackKind.video)
@@ -134,12 +141,18 @@ final class OfflinePlaybackRepository
         audio == null ||
         !video.complete ||
         !audio.complete) {
-      throw const AppFailure(AppFailureKind.storage, '离线音视频不完整，请重新下载');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.playbackFailOfflineIncomplete,
+      );
     }
     PlaybackTrack localTrack(DownloadTrackProgress track) {
       if (path.basename(track.fileName) != track.fileName ||
           !const ['video.m4s', 'audio.m4s'].contains(track.fileName)) {
-        throw const AppFailure(AppFailureKind.storage, '离线文件索引无效');
+        throw AppFailure(
+          AppFailureKind.storage,
+          CurrentL10n.value.playbackFailOfflineIndexInvalid,
+        );
       }
       return PlaybackTrack(
         urls: [
@@ -155,7 +168,10 @@ final class OfflinePlaybackRepository
     final merged = task.mergedMedia;
     if (task.selection.output.isMerged &&
         (merged == null || merged.output != task.selection.output)) {
-      throw const AppFailure(AppFailureKind.storage, '离线合并文件索引无效');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.playbackFailOfflineMergedIndexInvalid,
+      );
     }
     final media = PlaybackMedia(
       kind: task.selection.output.isMerged
@@ -192,7 +208,10 @@ final class OfflinePlaybackRepository
     final extras = await (_extras ??= _loadExtras(task.directory));
     _check(cancellation);
     if (!identical(task, _offline)) {
-      throw const AppFailure(AppFailureKind.cancelled, '播放源已切换');
+      throw AppFailure(
+        AppFailureKind.cancelled,
+        CurrentL10n.value.playbackFailSourceSwitched,
+      );
     }
     return extras;
   }
@@ -253,7 +272,10 @@ final class OfflinePlaybackRepository
         index == null ||
         index < 0 ||
         index >= extras.subtitles.length) {
-      throw const AppFailure(AppFailureKind.storage, '离线字幕索引无效');
+      throw AppFailure(
+        AppFailureKind.storage,
+        CurrentL10n.value.playbackFailOfflineSubtitleIndexInvalid,
+      );
     }
     return extras.subtitles[index].cues;
   }
@@ -333,7 +355,10 @@ final class _OfflineContentRepository
 
 void _check(RequestCancellation cancellation) {
   if (cancellation.isCancelled) {
-    throw const AppFailure(AppFailureKind.cancelled, '请求已取消');
+    throw AppFailure(
+      AppFailureKind.cancelled,
+      CurrentL10n.value.playbackFailRequestCancelled,
+    );
   }
 }
 
@@ -347,9 +372,15 @@ Future<DownloadExtras> _loadExtras(String directory) async {
     final contents = await file.readAsString();
     return await Isolate.run(() => _decodeExtras(contents));
   } on FormatException {
-    throw const AppFailure(AppFailureKind.storage, '离线字幕或弹幕文件损坏');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.playbackFailOfflineFileCorrupt,
+    );
   } on FileSystemException {
-    throw const AppFailure(AppFailureKind.storage, '无法读取离线字幕或弹幕');
+    throw AppFailure(
+      AppFailureKind.storage,
+      CurrentL10n.value.playbackFailOfflineReadFailed,
+    );
   }
 }
 

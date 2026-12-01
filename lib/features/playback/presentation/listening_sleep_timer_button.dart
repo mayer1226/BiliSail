@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/app_dialog.dart';
 import '../application/listening_sleep_timer.dart';
 import '../application/playback_session.dart';
@@ -115,12 +116,15 @@ class _ListeningSleepTimerButtonState extends State<ListeningSleepTimerButton>
   Widget build(BuildContext context) {
     final timer = widget.session.sleepTimer;
     final remaining = timer.remaining;
-    final text = remaining == null ? '定时关闭' : _formatRemaining(remaining);
+    final l10n = context.l10n;
+    final text = remaining == null
+        ? l10n.playbackSleepTimer
+        : _formatRemaining(remaining);
     final tooltip = remaining != null
-        ? '定时关闭：$text 后暂停'
+        ? l10n.playbackSleepTimerTooltipActive(text)
         : timer.elapsed
-        ? '定时已结束，播放已暂停'
-        : '定时关闭';
+        ? l10n.playbackSleepTimerEndedTooltip
+        : l10n.playbackSleepTimer;
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
     final icon = Icon(
       remaining == null ? Icons.timer_outlined : Icons.timer_rounded,
@@ -130,8 +134,10 @@ class _ListeningSleepTimerButtonState extends State<ListeningSleepTimerButton>
       return ListTile(
         key: const ValueKey('player-sleep-timer-menu'),
         leading: icon,
-        title: const Text('定时关闭'),
-        subtitle: remaining == null ? null : Text('$text 后暂停'),
+        title: Text(l10n.playbackSleepTimer),
+        subtitle: remaining == null
+            ? null
+            : Text(l10n.playbackSleepTimerPausesAfter(text)),
         onTap: _showOptions,
       );
     }
@@ -204,95 +210,101 @@ class _SleepTimerDialogState extends State<_SleepTimerDialog> {
     if (minutes == null ||
         minutes < 1 ||
         minutes > ListeningSleepTimer.maxDuration.inMinutes) {
-      setState(() => _error = '请输入 1–1440 分钟');
+      setState(() => _error = context.l10n.playbackSleepTimerInvalid);
       return;
     }
     Navigator.of(context).pop(Duration(minutes: minutes));
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    icon: const Icon(Icons.bedtime_outlined),
-    title: const Text('定时关闭'),
-    scrollable: true,
-    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-    content: SizedBox(
-      width: 320,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ListenableBuilder(
-            listenable: widget.session.sleepTimer,
-            builder: (context, _) => Text(
-              widget.session.sleepTimer.elapsed
-                  ? '定时已结束，播放已暂停。'
-                  : widget.session.sleepTimer.remaining != null
-                  ? '已开启定时，重新设置将从现在开始计时。'
-                  : '到时暂停播放。',
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      icon: const Icon(Icons.bedtime_outlined),
+      title: Text(l10n.playbackSleepTimer),
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      content: SizedBox(
+        width: 320,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListenableBuilder(
+              listenable: widget.session.sleepTimer,
+              builder: (context, _) => Text(
+                widget.session.sleepTimer.elapsed
+                    ? l10n.playbackSleepTimerEndedPaused
+                    : widget.session.sleepTimer.remaining != null
+                    ? l10n.playbackSleepTimerActiveHint
+                    : l10n.playbackSleepTimerIdleHint,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final minutes in [15, 30, 45, 60, 90])
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final minutes in [15, 30, 45, 60, 90])
+                  ChoiceChip(
+                    label: Text(l10n.playbackMinutes(minutes)),
+                    selected: !_custom && _selected == minutes,
+                    onSelected: (_) => setState(() {
+                      _custom = false;
+                      _selected = minutes;
+                      _error = null;
+                    }),
+                  ),
                 ChoiceChip(
-                  label: Text('$minutes 分钟'),
-                  selected: !_custom && _selected == minutes,
-                  onSelected: (_) => setState(() {
-                    _custom = false;
-                    _selected = minutes;
-                    _error = null;
-                  }),
+                  label: Text(l10n.playbackCustom),
+                  selected: _custom,
+                  onSelected: (_) => setState(() => _custom = true),
                 ),
-              ChoiceChip(
-                label: const Text('自定义'),
-                selected: _custom,
-                onSelected: (_) => setState(() => _custom = true),
+              ],
+            ),
+            if (_custom) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _minutes,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(4),
+                ],
+                decoration: InputDecoration(
+                  labelText: l10n.playbackSleepTimerDuration,
+                  hintText: '1–1440',
+                  errorText: _error,
+                  border: const OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => _confirm(),
               ),
             ],
-          ),
-          if (_custom) ...[
-            const SizedBox(height: 12),
-            TextField(
-              controller: _minutes,
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(4),
-              ],
-              decoration: InputDecoration(
-                labelText: '时长（分钟）',
-                hintText: '1–1440',
-                errorText: _error,
-                border: const OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _confirm(),
+            const SizedBox(height: 16),
+            Text(
+              l10n.playbackSleepTimerNote,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-          const SizedBox(height: 16),
-          Text(
-            '本次播放共用定时，连续播放、暂停和缓冲时继续计时，切换视频或听视频保留。关闭全部播放页或退出应用后取消。',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      if (widget.session.sleepTimer.remaining != null)
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(Duration.zero),
-          child: const Text('取消定时'),
         ),
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('返回'),
       ),
-      FilledButton(onPressed: _confirm, child: const Text('开始计时')),
-    ],
-  );
+      actions: [
+        if (widget.session.sleepTimer.remaining != null)
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(Duration.zero),
+            child: Text(l10n.playbackSleepTimerCancel),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.playbackBack),
+        ),
+        FilledButton(
+          onPressed: _confirm,
+          child: Text(l10n.playbackSleepTimerStart),
+        ),
+      ],
+    );
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/log_export_repository.dart';
 
 final logExportRepositoryProvider = Provider<LogExportRepository>(
@@ -27,7 +28,10 @@ final class LogExportController extends Notifier<AsyncValue<String?>> {
         state = AsyncError(
           error is AppFailure
               ? error
-              : const AppFailure(AppFailureKind.storage, '日志导出失败，请稍后重试'),
+              : AppFailure(
+                  AppFailureKind.storage,
+                  CurrentL10n.value.settingsLogExportFailedRetry,
+                ),
           stack,
         );
       }

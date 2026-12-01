@@ -1,0 +1,530 @@
+{
+  "sharedAudioDriverAutoHint": "Tries OpenSL ES, AAudio and AudioTrack in turn.",
+  "sharedAudioDriverOpenSlHint": "Always uses OpenSL ES. You can adjust the performance mode below.",
+  "sharedAudioDriverAAudioHint": "Always uses native Android AAudio output.",
+  "sharedAudioDriverAudioTrackHint": "Always uses system AudioTrack output.",
+  "sharedAudioModeLatencyHint": "Prefers low latency; system audio effects may be limited.",
+  "sharedAudioModeNoneHint": "Allows device audio effects. Try it if the speaker sounds thin on bass.",
+  "sharedAudioModeLatencyEffectsHint": "Balances low latency and system effects, depending on device support.",
+  "sharedAudioModePowerSavingHint": "Prefers saving power and allows system effects.",
+  "sharedAudioModeOpenSlOnlyHint": "Only applies when OpenSL ES is actually in use.",
+  "sharedAudioOutputTitle": "Audio output",
+  "sharedAudioOpenSlModeTitle": "OpenSL ES performance mode",
+  "sharedLevelBadge": "Level {level}",
+  "@sharedLevelBadge": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedVerifyPersonal": "Personal verification",
+  "sharedVerifyOrganization": "Organization verification",
+  "sharedUploaderBadge": "Uploader",
+  "sharedActionInProgress": "In progress",
+  "sharedMoreActions": "More actions",
+  "sharedPlaybackPlayNow": "Play now",
+  "sharedPlaybackResume": "Resume playback",
+  "sharedPlaybackReplay": "Replay",
+  "sharedBack": "Back",
+  "sharedBackToHome": "Back to home",
+  "sharedMorePlaybackOptions": "More playback options",
+  "sharedCommentUnlike": "Unlike comment",
+  "sharedCommentLike": "Like comment",
+  "sharedReply": "Reply",
+  "sharedReplyToComment": "Reply to comment",
+  "sharedMoreCommentActions": "More comment actions",
+  "sharedMentionSearchFailed": "Unable to search users right now",
+  "sharedMentionUser": "@User",
+  "sharedMentionClose": "Close user picker",
+  "sharedMentionSearchHint": "Search username",
+  "sharedErrorTapToRetry": "{error}. Tap to retry",
+  "@sharedErrorTapToRetry": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedMentionNoUsers": "No users found. Try searching a username",
+  "sharedConfirm": "OK",
+  "sharedSaving": "Saving…",
+  "sharedSaveImage": "Save image",
+  "sharedCommentUnpin": "Unpin",
+  "sharedCommentPin": "Pin",
+  "sharedCommentCopyAll": "Copy all",
+  "sharedCommentSave": "Save comment",
+  "sharedCommentReport": "Report",
+  "sharedCommentDelete": "Delete",
+  "sharedCommentCopied": "Comment copied",
+  "sharedCommentCopyFailed": "Copy failed. Please try again",
+  "sharedCommentReportSubmitted": "Report submitted",
+  "sharedCommentPinTitle": "Pin comment",
+  "sharedCommentPinConfirm": "Pin this comment? Any existing uploader-pinned comment will be replaced.",
+  "sharedCommentUnpinned": "Unpinned",
+  "sharedCommentPinned": "Pinned",
+  "sharedCommentDeleteTitle": "Delete comment",
+  "sharedCommentDeleteConfirm": "Delete this comment by @{author}?\n\n{message}",
+  "@sharedCommentDeleteConfirm": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCommentDeleted": "Comment deleted",
+  "sharedReportReasonSpam": "Spam or ads",
+  "sharedReportReasonFlooding": "Flooding",
+  "sharedReportReasonProvoking": "Provoking arguments",
+  "sharedReportReasonPersonalAttack": "Personal attacks",
+  "sharedReportReasonPrivacy": "Privacy violation",
+  "sharedReportReasonIllegal": "Illegal content",
+  "sharedReportReasonPornography": "Pornography",
+  "sharedReportReasonVulgar": "Vulgar content",
+  "sharedReportReasonGamblingFraud": "Gambling or fraud",
+  "sharedReportReasonIllegalLinks": "Illegal external links",
+  "sharedReportReasonPoliticalRumor": "Political rumors",
+  "sharedReportReasonSocialRumor": "Rumors about social events",
+  "sharedReportReasonFalseInfo": "False information",
+  "sharedReportReasonSpoiler": "Spoilers",
+  "sharedReportReasonIrrelevant": "Unrelated to the video",
+  "sharedReportReasonRaffle": "Rule-breaking giveaways",
+  "sharedReportReasonMinors": "Harmful to minors",
+  "sharedReportReasonOther": "Other",
+  "sharedCommentReportTitle": "Report comment",
+  "sharedReportReasonLabel": "Reason",
+  "sharedReportDescriptionRequired": "Additional details (required)",
+  "sharedReportDescriptionOptional": "Additional details (optional)",
+  "sharedReportSubmit": "Submit report",
+  "sharedCommentImageSaved": "Comment image saved to {path}",
+  "@sharedCommentImageSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCommentImageSaveFailed": "Unable to save the comment image. Please try again later",
+  "sharedCommentVideoLink": "Video: {title}",
+  "@sharedCommentVideoLink": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCommentViewImage": "View comment image",
+  "sharedImageLoadFailed": "Failed to load image",
+  "sharedCommentUploaderLiked": "Liked by the uploader",
+  "sharedCommentUploaderReplied": "Replied by the uploader",
+  "sharedCommentPinnedBadge": "Pinned",
+  "sharedCommentDecoration": "Comment decoration",
+  "sharedCommentDecorationFan": "{name}, fan number {number}",
+  "@sharedCommentDecorationFan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedLoginFirst": "Please sign in first",
+  "sharedCannotOpenBrowser": "Unable to open the browser. Please try again later",
+  "sharedCommentImageReadFailed": "Unable to read the image. Please choose a JPG, PNG or GIF image again",
+  "sharedPlayerNotReady": "The player is not ready yet",
+  "sharedCommentsUnavailable": "No comment information",
+  "sharedCommentSortHot": "Hot",
+  "sharedCommentSortLatest": "Latest",
+  "sharedCommentCount": "{count} comments",
+  "@sharedCommentCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCommentsRefresh": "Refresh comments",
+  "sharedBackToComments": "Back to comments",
+  "sharedCommentDetail": "Comment details",
+  "sharedCommentAcknowledgeSend": "I have checked the result; allow sending again",
+  "sharedReplyToUser": "Reply to @{author}",
+  "@sharedReplyToUser": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCancelReply": "Cancel reply",
+  "sharedCommentHintTop": "Post a friendly comment",
+  "sharedCommentHintReply": "Post a friendly reply",
+  "sharedCommentHintSignedOut": "Sign in to join the conversation",
+  "sharedRemoveImage": "Remove image {number}",
+  "@sharedRemoveImage": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedCommentImagesRootOnly": "Images are only supported for top-level comments. Cancel the reply to post",
+  "sharedChooseEmoticon": "Choose emoticon",
+  "sharedCommentAddImages": "Add images (up to 9, 10 MB each)",
+  "sharedInsertPlaybackTime": "Insert current playback time",
+  "sharedSyncToFeed": "Sync to Feed",
+  "sharedPublish": "Post",
+  "sharedSyncToFeedOnPublish": "Will also be shared to Feed when posted",
+  "sharedCommentsLoadFailed": "Unable to load comments right now",
+  "sharedCommentsNoneDisplayable": "The current session returned no displayable comments",
+  "sharedCommentsEmpty": "No comments yet. Start the conversation",
+  "sharedCommentsLimitReached": "Showing 500 comments",
+  "sharedNoMore": "No more",
+  "sharedOriginalComment": "Original comment",
+  "sharedAllReplies": "All replies {count}",
+  "@sharedAllReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedRetryLoad": "Retry loading",
+  "sharedLoadMore": "Load more",
+  "sharedCommentEmoticons": "Comment emoticons",
+  "sharedNoEmoticons": "No emoticons available",
+  "sharedNotPublic": "Not public yet",
+  "sharedViewAllReplies": "{count} replies ›",
+  "@sharedViewAllReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedColorWhite": "White",
+  "sharedColorRed": "Red",
+  "sharedColorOrange": "Orange",
+  "sharedColorAmber": "Amber",
+  "sharedColorGoldenYellow": "Golden yellow",
+  "sharedColorYellow": "Yellow",
+  "sharedColorYellowGreen": "Yellow-green",
+  "sharedColorGreen": "Green",
+  "sharedColorCyan": "Cyan",
+  "sharedColorIndigo": "Indigo",
+  "sharedColorLightBlue": "Light blue",
+  "sharedColorMagenta": "Magenta",
+  "sharedColorDarkGray": "Dark gray",
+  "sharedColorGray": "Gray",
+  "sharedColorPink": "Pink",
+  "sharedColorGold": "Gold",
+  "sharedColorBlue": "Blue",
+  "sharedDanmakuModeBottom": "Bottom",
+  "sharedDanmakuModeTop": "Top",
+  "sharedDanmakuModeScroll": "Scrolling",
+  "sharedColorSemantics": "{label}, #{hex}",
+  "@sharedColorSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "hex": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedDanmakuColorful": "VIP colorful",
+  "sharedDanmakuColorfulVipOnly": "VIP colorful (premium members only)",
+  "sharedDanmakuSendStyle": "Danmaku style",
+  "sharedDanmakuCloseStylePanel": "Close style panel",
+  "sharedDanmakuPosition": "Danmaku position",
+  "sharedDanmakuColor": "Danmaku color",
+  "sharedDanmakuCustomColor": "Custom color",
+  "sharedDanmakuColorCode": "Color code",
+  "sharedDanmakuColorCodeInvalid": "Enter a complete 6-digit color code",
+  "sharedDanmakuPreviewSummary": "Preview · {mode} · {color}",
+  "@sharedDanmakuPreviewSummary": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedDanmakuPreview": "Danmaku preview",
+  "sharedDanmakuColorfulRequiresVip": "VIP colorful danmaku requires an active premium membership. Please choose a regular color",
+  "sharedDone": "Done",
+  "sharedDanmakuStyleSaveFailed": "Failed to save the danmaku style. Please try again",
+  "sharedDanmakuStyleSemantics": "{mode}, {color}",
+  "@sharedDanmakuStyleSemantics": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedDanmakuOffsetRange": "Enter a danmaku offset between -60 and 60 seconds",
+  "sharedDanmakuShow": "Show danmaku",
+  "sharedDanmakuHideScrolling": "Hide scrolling danmaku",
+  "sharedDanmakuArea": "Display area",
+  "sharedDanmakuAreaHint": "The maximum area used from the top. It will not fill the screen when there is little danmaku.",
+  "sharedDanmakuFontScale": "Font scale",
+  "sharedDanmakuSpeed": "Scroll speed",
+  "sharedDanmakuLineSpacing": "Line spacing",
+  "sharedDanmakuLineSpacingHint": "The distance from the bottom of one line to the top of the next. At 0 the lines touch.",
+  "sharedDanmakuOpacity": "Opacity",
+  "sharedDanmakuTopMargin": "Top margin",
+  "sharedDanmakuMaxOnScreen": "On-screen limit (0 = automatic)",
+  "sharedDanmakuUnitItems": " items",
+  "sharedDanmakuMaxOnScreenHint": "Up to 120 on screen at once. The actual number is also limited by the per-second cap, display area and anti-overlap tracks.",
+  "sharedDanmakuMaxPerSecond": "Max per second (0 = unlimited)",
+  "sharedDanmakuFont": "Danmaku font",
+  "sharedSystemFontNamed": "System font: {family}",
+  "@sharedSystemFontNamed": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedDanmakuOffsetSeconds": "Danmaku offset (seconds)",
+  "sharedDanmakuOffsetHint": "Positive delays, negative advances; live streams only support delay",
+  "sharedUnitSeconds": "s",
+  "sharedDanmakuApplyOffset": "Apply danmaku offset",
+  "sharedDanmakuOffsetMinusOne": "-1 s",
+  "sharedDanmakuOffsetPlusOne": "+1 s",
+  "sharedDanmakuOffsetReset": "Reset offset",
+  "sharedDanmakuBold": "Bold text",
+  "sharedDanmakuStyle": "Danmaku style",
+  "sharedDanmakuStyleShadow": "Shadow",
+  "sharedDanmakuStyleStroke": "Outline",
+  "sharedDanmakuStylePlain": "No effect",
+  "sharedDanmakuMergeDuplicates": "Merge duplicate danmaku",
+  "sharedDanmakuBlockLevel": "Block level (0 = off, videos only)",
+  "sharedDanmakuUnitLevel": " lvl",
+  "sharedDanmakuShowVipColor": "Show VIP colorful danmaku",
+  "sharedDanmakuBlockColored": "Block colored danmaku",
+  "sharedDanmakuTop": "Top danmaku",
+  "sharedDanmakuBottom": "Bottom danmaku",
+  "sharedDanmakuKeywordBlockTitle": "Keyword blocking (up to 200 items, 100 characters each)",
+  "sharedDanmakuKeywordBlockHint": "Enter a keyword to block",
+  "sharedDanmakuAddKeyword": "Add keyword",
+  "sharedCollapseBottomBar": "Collapse bottom bar",
+  "sharedExpandBottomBar": "Expand bottom bar",
+  "sharedCollapseSidebar": "Collapse sidebar",
+  "sharedExpandSidebar": "Expand sidebar",
+  "sharedBackToList": "Back to list",
+  "sharedFavoriteOrderRecentlySaved": "Recently saved",
+  "sharedFavoriteOrderMostPlayed": "Most played",
+  "sharedFavoriteOrderRecentlyPublished": "Recently published",
+  "sharedSearchScope": "Search scope",
+  "sharedFavoriteScopeCurrent": "Current folder",
+  "sharedFavoriteScopeAll": "All my favorites",
+  "sharedFavoriteSearchAllHint": "Search all my favorites",
+  "sharedFavoriteSearchFolderHint": "Search videos in this folder",
+  "sharedFavoriteSearchTooltip": "Search favorites",
+  "sharedSortBy": "Sort by ({order})",
+  "@sharedSortBy": {
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedImageLoadingOriginal": "Loading original image…",
+  "sharedImageLoadingPreview": "Loading preview…",
+  "sharedImageViewOriginal": "View original",
+  "sharedRetry": "Retry",
+  "sharedImageOriginalIndexed": "Original image {number}",
+  "@sharedImageOriginalIndexed": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImagePreviewIndexed": "Preview image {number}",
+  "@sharedImagePreviewIndexed": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedImageDecodeFailed": "Failed to decode image",
+  "sharedImageSave": "Save image",
+  "sharedImageSavePreview": "Save preview",
+  "sharedImageCopy": "Copy image",
+  "sharedImageCopyPreview": "Copy preview",
+  "sharedImageFitWindow": "Fit to window",
+  "sharedImageActualSize": "Actual size",
+  "sharedImageZoomOut": "Zoom out",
+  "sharedImageZoomIn": "Zoom in",
+  "sharedImagePrevious": "Previous",
+  "sharedImageNext": "Next",
+  "sharedImageClose": "Close image",
+  "sharedImageDownscaledNotice": "Large images are shown as downscaled previews. Saving and copying use the original",
+  "sharedStateLoading": "Loading…",
+  "sharedStateLoadFailed": "Failed to load. Please try again later",
+  "sharedRefreshList": "Refresh list",
+  "sharedBackToTop": "Back to top",
+  "sharedTop": "Top",
+  "sharedCollapseInfoPanel": "Collapse right info panel",
+  "sharedExpandInfoPanel": "Expand right info panel",
+  "sharedKeySpace": "Space",
+  "sharedShortcutHint": "{label} ({key})",
+  "@sharedShortcutHint": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedLiveBadgeLive": "Live now",
+  "sharedLiveBadgeOffline": "Offline",
+  "sharedLiveBadgeGeneric": "Live",
+  "sharedUserAvatar": "User avatar",
+  "sharedUserAvatarNamed": "Avatar of {name}",
+  "@sharedUserAvatarNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedRateOptionsTitle": "Speed options ({count}/{max})",
+  "@sharedRateOptionsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedRateDelete": "Delete {rate}",
+  "@sharedRateDelete": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedRateAdd": "Add speed",
+  "sharedRateOptionsHint": "Up to 9 options; 0.5x, 1.0x and 2.0x are always kept. Deleting the default speed returns to 1.0x.",
+  "sharedRateInvalid": "Enter 0.25 to 5.0, up to two decimal places",
+  "sharedRateExists": "This speed already exists",
+  "sharedRateFieldLabel": "Playback speed",
+  "sharedRateFieldHint": "For example 1.75",
+  "sharedRateFieldHelper": "0.25 to 5.0, up to two decimal places",
+  "sharedAdd": "Add",
+  "sharedControlsModeTitle": "Player controls interaction",
+  "sharedControlsModeClick": "Click",
+  "sharedControlsModeDynamic": "Dynamic",
+  "sharedControlsModeClickHint": "Click the picture to show or hide the controls. The timer restarts after moving the mouse in the player or using a control, and the controls fade out after 5 seconds of stillness. They stay visible while hovering over them, dragging, typing or with a menu open, and the timer restarts afterward.",
+  "sharedControlsModeDynamicHint": "Controls fade in when the mouse enters or moves, and fade out after 2.5 seconds of stillness or when the mouse leaves the picture. They stay visible while hovering over them, and the timer restarts after moving away. Clicking a video picture plays or pauses; clicking a live picture neither pauses nor toggles the controls.",
+  "sharedFontListUnsupported": "This platform does not provide a list of installed fonts. Use a bundled font or the system default",
+  "sharedFontPick": "Choose system font",
+  "sharedFontPickSubtitle": "Search and preview installed fonts",
+  "sharedFontSearch": "Search fonts",
+  "sharedFontReadFailed": "Failed to read system fonts. Please refresh and try again",
+  "sharedFontSelectedUnavailable": "The selected font is currently unavailable and the system fallback is used. You can choose another",
+  "sharedFontNoMatch": "No matching system fonts",
+  "sharedFontRefreshList": "Refresh font list",
+  "sharedFollowSetGroups": "Set groups",
+  "sharedUnfollow": "Unfollow",
+  "sharedFollowActions": "Follow actions",
+  "sharedProcessing": "Processing",
+  "sharedFollowing": "Following",
+  "sharedFollowRefreshStatus": "Refresh follow status",
+  "sharedFollow": "Follow",
+  "sharedRefreshStatus": "Refresh status",
+  "sharedFollowLoadingStatus": "Loading follow status",
+  "sharedFollowGroupsLoadFailed": "Failed to load groups. Please try again",
+  "sharedFollowGroupsEmpty": "No groups available to set",
+  "sharedSavingShort": "Saving",
+  "sharedSave": "Save",
+  "sharedCountHundredMillion": "{value}×100M",
+  "@sharedCountHundredMillion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCountTenThousand": "{value}×10K",
+  "@sharedCountTenThousand": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCountBillion": "{value}B",
+  "@sharedCountBillion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCountMillion": "{value}M",
+  "@sharedCountMillion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedCountThousand": "{value}K",
+  "@sharedCountThousand": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedVideoCoverSemantics": "Views {views}, danmaku {danmaku}, duration {duration}",
+  "@sharedVideoCoverSemantics": {
+    "placeholders": {
+      "views": {
+        "type": "String"
+      },
+      "danmaku": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedWatchLaterStatusUnavailable": "Unable to read the Watch Later status. Please try again later",
+  "sharedNotInterested": "Not interested",
+  "sharedCancelWatchLater": "Remove from Watch Later",
+  "sharedDeleteRecord": "Delete record",
+  "sharedRemoveFavorite": "Remove from favorites",
+  "sharedWatchLaterAdded": "Added to Watch Later",
+  "sharedAddWatchLater": "Add to Watch Later",
+  "sharedFeedbackNotInterested": "Not interested in this content",
+  "sharedFeedbackFewerRecommendations": "You will see fewer recommendations like this",
+  "sharedUndoing": "Undoing",
+  "sharedUndo": "Undo",
+  "sharedWatchLaterRemoved": "Removed from Watch Later",
+  "sharedWatchLaterSignIn": "Please sign in before using Watch Later",
+  "sharedWatchLaterUncertain": "The result could not be confirmed right now. Refresh the Watch Later list to check, or try again",
+  "sharedWatchLaterRemoveFailed": "Failed to remove. Please try again later",
+  "sharedWatchLaterAddFailed": "Failed to add. Please try again later"
+}

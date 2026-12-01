@@ -2,6 +2,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/l10n.dart';
+
 final class VideoCardFeedback {
   const VideoCardFeedback({this.onUndo, this.busy = false});
   final VoidCallback? onUndo;
@@ -57,7 +59,7 @@ final class VideoCardFeedbackCover extends StatelessWidget {
                   const SizedBox(height: 8),
                 ],
                 Text(
-                  '内容不感兴趣',
+                  context.l10n.sharedFeedbackNotInterested,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
@@ -68,7 +70,7 @@ final class VideoCardFeedbackCover extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '将减少此类内容推荐',
+                  context.l10n.sharedFeedbackFewerRecommendations,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: const Color(0xFFC5C5C5),
@@ -91,7 +93,11 @@ final class VideoCardFeedbackCover extends StatelessWidget {
                       ),
                     )
                   : const Icon(Icons.undo_rounded, size: 15),
-              label: Text(feedback.busy ? '撤销中' : '撤销'),
+              label: Text(
+                feedback.busy
+                    ? context.l10n.sharedUndoing
+                    : context.l10n.sharedUndo,
+              ),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white,
                 disabledForegroundColor: Colors.white54,

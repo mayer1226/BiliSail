@@ -8,6 +8,7 @@ import '../../auth/application/auth_controller.dart';
 import '../domain/live_repository.dart';
 import '../domain/live_chat_repository.dart';
 import '../domain/live_room.dart';
+import '../../../l10n/current_l10n.dart';
 
 final liveRepositoryProvider = Provider<LiveRepository>(
   (ref) => throw UnimplementedError('LiveRepository must be provided by app'),
@@ -302,7 +303,10 @@ class LiveController extends Notifier<LiveState> {
       }
     } catch (_) {
       if (_current(generation, scope, epoch) && version == _roomVersion) {
-        state = state.copyWith(loading: false, roomMessage: '直播间暂时无法加载，请重试');
+        state = state.copyWith(
+          loading: false,
+          roomMessage: CurrentL10n.value.browseLiveRoomLoadFailed,
+        );
       }
     }
   }
@@ -339,7 +343,9 @@ class LiveController extends Notifier<LiveState> {
       if (!write.isCancelled &&
           _current(generation, scope, epoch) &&
           !(error is AppFailure && error.kind == AppFailureKind.cancelled)) {
-        state = state.copyWith(historyMessage: '直播观看记录上报失败');
+        state = state.copyWith(
+          historyMessage: CurrentL10n.value.browseLiveHistoryReportFailed,
+        );
       }
     } finally {
       if (identical(_historyWrite, write)) _historyWrite = null;
@@ -501,8 +507,13 @@ class LiveController extends Notifier<LiveState> {
       if (_active &&
           _current(generation, scope, epoch) &&
           version == _chatVersion) {
-        if (state.chatLoading || state.chatMessage != '历史消息暂时无法更新') {
-          state = state.copyWith(chatLoading: false, chatMessage: '历史消息暂时无法更新');
+        if (state.chatLoading ||
+            state.chatMessage !=
+                CurrentL10n.value.browseLiveChatRefreshFailed) {
+          state = state.copyWith(
+            chatLoading: false,
+            chatMessage: CurrentL10n.value.browseLiveChatRefreshFailed,
+          );
         }
       }
     } finally {
@@ -601,10 +612,13 @@ class LiveController extends Notifier<LiveState> {
       if (_active &&
           _current(generation, scope, epoch) &&
           version == _superChatVersion) {
-        if (state.superChatLoading || state.superChatMessage != '醒目留言暂时无法更新') {
+        if (state.superChatLoading ||
+            state.superChatMessage !=
+                CurrentL10n.value.browseLiveSuperChatRefreshFailed) {
           state = state.copyWith(
             superChatLoading: false,
-            superChatMessage: '醒目留言暂时无法更新',
+            superChatMessage:
+                CurrentL10n.value.browseLiveSuperChatRefreshFailed,
           );
         }
       }
@@ -669,7 +683,8 @@ class LiveController extends Notifier<LiveState> {
                 version == _realtimeVersion) {
               state = state.copyWith(
                 connectionPhase: LiveConnectionPhase.failed,
-                connectionMessage: '实时弹幕暂时无法连接，请重试',
+                connectionMessage:
+                    CurrentL10n.value.browseLiveDanmakuConnectFailed,
               );
             }
           },

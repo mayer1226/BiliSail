@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/responsive_card_grid.dart';
 import '../../../shared/ui/video_card.dart';
 import '../domain/profile_repository.dart';
@@ -59,7 +60,9 @@ final class _ProfileFolderVideoGridState extends State<ProfileFolderVideoGrid> {
             leading: const Icon(Icons.play_disabled),
             title: Text(entry.title),
             subtitle: Text(
-              entry.subtitle.isEmpty ? '该收藏内容不可播放' : entry.subtitle,
+              entry.subtitle.isEmpty
+                  ? context.l10n.profileFolderEntryUnplayable
+                  : entry.subtitle,
             ),
           ),
         );

@@ -12,6 +12,8 @@ import '../../../shared/ui/app_notice.dart';
 import '../domain/shortcut_settings.dart';
 import '../../../core/presentation/keyboard_shortcuts.dart';
 import '../../../domain/playback_rates.dart';
+import '../../../l10n/l10n.dart';
+import 'shortcut_action_label.dart';
 
 class ShortcutSettingsSection extends StatelessWidget {
   const ShortcutSettingsSection({
@@ -39,7 +41,9 @@ class ShortcutSettingsSection extends StatelessWidget {
     try {
       await save(value);
     } catch (_) {
-      if (context.mounted) showAppNotice(context, '设置保存失败，请重试');
+      if (context.mounted) {
+        showAppNotice(context, context.l10n.settingsSaveFailed);
+      }
     }
   }
 
@@ -55,7 +59,7 @@ class ShortcutSettingsSection extends StatelessWidget {
   Widget _binding(BuildContext context, ShortcutAction action) {
     final keys = settings.keysFor(action);
     final label = keys.isEmpty
-        ? '未绑定'
+        ? context.l10n.settingsShortcutUnbound
         : keys
               .map(
                 (key) => shortcutLabel(
@@ -70,13 +74,17 @@ class ShortcutSettingsSection extends StatelessWidget {
         keys.contains('Shift+Meta+Q');
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(action.label),
-      subtitle: Text(usesMacLogoutKey ? '$label\n与 macOS 注销快捷键相同，可改绑' : label),
+      title: Text(action.localized(context.l10n)),
+      subtitle: Text(
+        usesMacLogoutKey
+            ? context.l10n.settingsShortcutMacLogoutHint(label)
+            : label,
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            tooltip: '编辑快捷键',
+            tooltip: context.l10n.settingsShortcutEdit,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => _edit(context, action),
           ),
@@ -96,21 +104,33 @@ class ShortcutSettingsSection extends StatelessWidget {
     children: [
       SwitchListTile.adaptive(
         contentPadding: EdgeInsets.zero,
-        title: const Text('启用快捷键'),
-        subtitle: const Text(
-          '快捷键在应用窗口内生效。输入时保留编辑；明确绑定的标签切换组合键、侧键或 Ctrl / Command 关闭组合仍可操作标签。弹窗隔离底层；图片操作不受总开关影响。',
-        ),
+        title: Text(context.l10n.settingsShortcutEnable),
+        subtitle: Text(context.l10n.settingsShortcutEnableDescription),
         value: settings.enabled,
         onChanged: (value) => _save(context, settings.withEnabled(value)),
       ),
-      for (final issue in settings.issues) Text(issue),
+      for (final issue in settings.issues)
+        Text(switch (issue.kind) {
+          ShortcutIssueKind.invalidKeys =>
+            context.l10n.settingsShortcutIssueInvalid(
+              issue.action?.localized(context.l10n) ?? '',
+            ),
+          ShortcutIssueKind.conflictingKey =>
+            context.l10n.settingsShortcutIssueConflict(issue.key ?? ''),
+        }),
       const _ShortcutDiagnostics(),
-      const ListTile(contentPadding: EdgeInsets.zero, title: Text('标签页与页面')),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(context.l10n.settingsShortcutTabsAndPages),
+      ),
       for (final action in _pageActions.where(settings.supportsAction))
         _binding(context, action),
-      const ListTile(contentPadding: EdgeInsets.zero, title: Text('播放控制')),
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(context.l10n.settingsShortcutPlaybackControls),
+      ),
       _ShortcutSlider(
-        label: '前进 / 后退步长（秒）',
+        label: context.l10n.settingsShortcutSeekStep,
         value: settings.seekSeconds.toDouble(),
         min: 1,
         max: 90,
@@ -119,7 +139,7 @@ class ShortcutSettingsSection extends StatelessWidget {
             _save(context, settings.withPlayback(seekSeconds: value.round())),
       ),
       _ShortcutSlider(
-        label: '长按触发延迟（毫秒）',
+        label: context.l10n.settingsShortcutHoldDelay,
         value: settings.holdDelayMs.toDouble(),
         min: 200,
         max: 1500,
@@ -129,8 +149,8 @@ class ShortcutSettingsSection extends StatelessWidget {
       ),
       ListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('长按临时倍速'),
-        subtitle: const Text('触摸长按视频画面或长按快进键，松开恢复原倍速。'),
+        title: Text(context.l10n.settingsShortcutHoldRate),
+        subtitle: Text(context.l10n.settingsShortcutHoldRateDescription),
         trailing: DropdownButton<double>(
           value: settings.holdRate,
           items: [
@@ -159,7 +179,7 @@ class ShortcutSettingsSection extends StatelessWidget {
               desktopShortcuts: settings.desktopShortcuts,
             ),
           ),
-          child: const Text('恢复默认快捷键'),
+          child: Text(context.l10n.settingsShortcutRestoreDefaults),
         ),
       ),
     ],
@@ -190,7 +210,10 @@ class _ShortcutSliderState extends State<_ShortcutSlider> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        '${widget.label}：${(_drag ?? widget.value).toStringAsFixed(widget.max <= 3 ? 2 : 0)}',
+        context.l10n.settingsShortcutSliderValue(
+          widget.label,
+          (_drag ?? widget.value).toStringAsFixed(widget.max <= 3 ? 2 : 0),
+        ),
       ),
       Slider(
         value: _drag ?? widget.value,
@@ -250,28 +273,44 @@ class _ShortcutEditorState extends State<_ShortcutEditor> {
         .where((key) => key.isNotEmpty);
     final parsed = raw.map(ShortcutSettings.canonicalKey).toList();
     if (parsed.any((key) => key == null)) {
-      setState(() => _error = '键名无效，例如 Space、Ctrl+K、Command+K、MouseBack');
+      setState(() => _error = context.l10n.settingsShortcutInvalidKeyName);
       return;
     }
     final candidate = widget.settings.withKeys(
       widget.action,
       parsed.whereType<String>().toSet().toList(),
     );
-    if (candidate.conflict != null) {
-      setState(() => _error = candidate.conflict);
+    if (candidate.conflictDetail case final conflict?) {
+      setState(
+        () => _error = switch (conflict.kind) {
+          ShortcutConflictKind.invalidName =>
+            context.l10n.settingsShortcutConflictInvalidName(
+              conflict.key ?? '',
+            ),
+          ShortcutConflictKind.inUse =>
+            context.l10n.settingsShortcutConflictInUse(
+              conflict.key ?? '',
+              conflict.action?.localized(context.l10n) ?? '',
+            ),
+        },
+      );
       return;
     }
     try {
       await widget.save(candidate);
       if (mounted) Navigator.pop(context, candidate);
     } catch (_) {
-      if (mounted) setState(() => _error = '设置保存失败，请重试；当前键位尚未生效');
+      if (mounted) {
+        setState(
+          () => _error = context.l10n.settingsShortcutSaveFailedInactive,
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.action.label),
+    title: Text(widget.action.localized(context.l10n)),
     content: SizedBox(
       width: 420,
       child: SingleChildScrollView(
@@ -279,18 +318,16 @@ class _ShortcutEditorState extends State<_ShortcutEditor> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '输入键名，以逗号分隔多个键位；留空解除绑定。鼠标侧键为 MouseBack / MouseForward，也可使用录制按钮。',
-            ),
+            Text(context.l10n.settingsShortcutEditorHint),
             const SizedBox(height: 12),
             TextField(
               controller: _text,
               autofocus: true,
               decoration: InputDecoration(
-                labelText: '快捷键',
+                labelText: context.l10n.settingsShortcutFieldLabel,
                 hintText: widget.settings.useAppleDefaults
-                    ? '例如 Command+W, MouseBack'
-                    : '例如 Ctrl+W, MouseBack',
+                    ? context.l10n.settingsShortcutHintApple
+                    : context.l10n.settingsShortcutHintDefault,
                 errorText: _error,
                 errorMaxLines: 3,
               ),
@@ -298,7 +335,7 @@ class _ShortcutEditorState extends State<_ShortcutEditor> {
             TextButton.icon(
               onPressed: _record,
               icon: const Icon(Icons.keyboard),
-              label: const Text('录制组合键'),
+              label: Text(context.l10n.settingsShortcutRecord),
             ),
           ],
         ),
@@ -307,9 +344,12 @@ class _ShortcutEditorState extends State<_ShortcutEditor> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
-      FilledButton(onPressed: _submit, child: const Text('保存')),
+      FilledButton(
+        onPressed: _submit,
+        child: Text(context.l10n.settingsActionSave),
+      ),
     ],
   );
 }
@@ -352,16 +392,16 @@ class _ShortcutRecorderState extends State<_ShortcutRecorder> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('按下键盘或鼠标侧键'),
+    title: Text(context.l10n.settingsShortcutRecorderTitle),
     content: Text(
       _candidate == null
-          ? '按下键盘按键或鼠标侧键。支持 Ctrl / Alt / Shift / Meta 组合键；侧键在整个应用客户区均可录制。'
-          : '已识别 $_candidate，释放按键后完成录制。',
+          ? context.l10n.settingsShortcutRecorderPrompt
+          : context.l10n.settingsShortcutRecorderRecognized(_candidate!),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.actionCancel),
       ),
     ],
   );
@@ -416,18 +456,22 @@ class _ShortcutDiagnosticsState extends State<_ShortcutDiagnostics> {
     children: [
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('快捷键诊断（本次运行）'),
-        subtitle: const Text('最多保留 256 条输入与分发结果。输入框只记录保护原因，关闭后清空。'),
+        title: Text(context.l10n.settingsShortcutDiagnosticsTitle),
+        subtitle: Text(context.l10n.settingsShortcutDiagnosticsDescription),
         value: _enabled,
         onChanged: _input == null ? null : _toggle,
       ),
       if (_enabled) ...[
-        Text('已捕获 ${_input?.diagnostics.length ?? 0} 条'),
+        Text(
+          context.l10n.settingsShortcutDiagnosticsCaptured(
+            _input?.diagnostics.length ?? 0,
+          ),
+        ),
         for (final entry
             in (_input?.diagnostics.reversed.take(8) ?? <InputTrace<Object>>[]))
           Text(
             '#${entry.sequence} ${(entry.elapsedMicros ?? 0) ~/ 1000}ms ${entry.device.name} ${entry.phase.name} '
-            '${entry.chord ?? "输入保护"} ${entry.fallback ? "物理回退" : "逻辑匹配"} → '
+            '${entry.chord ?? context.l10n.settingsShortcutDiagnosticsInputProtected} ${entry.fallback ? context.l10n.settingsShortcutDiagnosticsFallback : context.l10n.settingsShortcutDiagnosticsLogical} → '
             '${entry.result.command ?? ""} ${entry.result.reason.name} '
             '${entry.result.scope?.name ?? ""} ${entry.result.ownerGeneration ?? ""}'
             '${entry.logicalKeyId == null ? "" : " logical=${entry.logicalKeyId} physical=${entry.physicalKeyId}"}'

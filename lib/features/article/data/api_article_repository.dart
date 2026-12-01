@@ -8,6 +8,7 @@ import '../../../domain/request_cancellation.dart';
 import '../../../domain/user.dart';
 import '../domain/article_document.dart';
 import '../domain/article_repository.dart';
+import '../../../l10n/current_l10n.dart';
 
 final class ApiArticleRepository implements ArticleRepository {
   const ApiArticleRepository(this.client, this.requests);
@@ -58,7 +59,10 @@ final class ApiArticleRepository implements ArticleRepository {
       }, cancellation: cancellation);
     } on AppFailure catch (failure) {
       if (failure.kind == AppFailureKind.notFound) {
-        throw const AppFailure(AppFailureKind.notFound, '专栏不存在或已被删除');
+        throw AppFailure(
+          AppFailureKind.notFound,
+          CurrentL10n.value.browseArticleNotFound,
+        );
       }
       rethrow;
     }
@@ -98,7 +102,10 @@ final class ApiArticleRepository implements ArticleRepository {
       }, cancellation: cancellation);
     } on AppFailure catch (failure) {
       if (failure.kind == AppFailureKind.notFound) {
-        throw const AppFailure(AppFailureKind.notFound, '文集不存在或已被删除');
+        throw AppFailure(
+          AppFailureKind.notFound,
+          CurrentL10n.value.browseArticleListNotFound,
+        );
       }
       rethrow;
     }

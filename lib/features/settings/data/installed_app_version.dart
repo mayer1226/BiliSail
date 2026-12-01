@@ -1,6 +1,7 @@
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/app_update.dart';
 
 Future<AppVersion> loadInstalledAppVersion() async {
@@ -10,7 +11,10 @@ Future<AppVersion> loadInstalledAppVersion() async {
   if (releaseVersion.isNotEmpty) {
     final parsed = AppVersion.tryParse(releaseVersion);
     if (parsed != null) return parsed;
-    throw const AppFailure(AppFailureKind.protocol, '构建版本格式无效');
+    throw AppFailure(
+      AppFailureKind.protocol,
+      CurrentL10n.value.settingsUpdateBuildVersionInvalid,
+    );
   }
   final info = await PackageInfo.fromPlatform().timeout(
     const Duration(seconds: 5),
@@ -19,7 +23,10 @@ Future<AppVersion> loadInstalledAppVersion() async {
     '${info.version}${info.buildNumber.isEmpty ? '' : '+${info.buildNumber}'}',
   );
   if (parsed == null) {
-    throw const AppFailure(AppFailureKind.protocol, '无法读取当前应用版本');
+    throw AppFailure(
+      AppFailureKind.protocol,
+      CurrentL10n.value.settingsUpdateVersionUnreadable,
+    );
   }
   return parsed;
 }

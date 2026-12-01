@@ -7,6 +7,7 @@ import 'package:bili_api/bili_api.dart';
 import '../../../core/network/api_requests.dart';
 import '../../../core/storage/credential_store.dart';
 import '../../../domain/app_failure.dart';
+import '../../../l10n/current_l10n.dart';
 import '../domain/auth_repository.dart';
 import '../domain/app_session_credentials.dart';
 import '../domain/password_sms_auth_repository.dart';
@@ -86,7 +87,10 @@ class SessionRepository
     )
     action,
   ) async {
-    const cancelled = AppFailure(AppFailureKind.cancelled, '登录已取消');
+    final cancelled = AppFailure(
+      AppFailureKind.cancelled,
+      CurrentL10n.value.accountLoginCancelled,
+    );
     final flow = _passwordSms;
     if (flow == null ||
         !identical(flow.attempt, attempt) ||
@@ -96,7 +100,10 @@ class SessionRepository
     }
     if (!_clock().isBefore(flow.deadline)) {
       cancelSignIn();
-      throw const AppFailure(AppFailureKind.timeout, '登录已超时，请重新打开');
+      throw AppFailure(
+        AppFailureKind.timeout,
+        CurrentL10n.value.accountLoginTimedOut,
+      );
     }
     flow.busy = true;
     _emit(const AuthState(status: AuthStatus.authenticating));
@@ -180,35 +187,43 @@ class SessionRepository
         throw cancelled;
       }
       if (error.endpointId == 'app_login_captcha') {
-        throw const AppFailure(
+        throw AppFailure(
           AppFailureKind.protocol,
-          '登录验证码暂时不可用，请重新发起登录或使用扫码登录',
+          CurrentL10n.value.accountCaptchaUnavailable,
         );
       }
       if (error.endpointId == 'app_login_captcha_type') {
-        throw const AppFailure(
+        throw AppFailure(
           AppFailureKind.protocol,
-          '当前人机验证类型暂不可用，请使用扫码登录或官网登录',
+          CurrentL10n.value.accountCaptchaTypeUnavailable,
         );
       }
       if (error.category == ApiFailureCategory.authentication) {
         throw AppFailure(
           AppFailureKind.authentication,
           switch (error.businessCode) {
-            -629 => '账号或密码错误，请重新输入',
-            -626 => '账号不存在，请检查输入',
-            1006 => '短信验证码错误，请重新输入',
-            _ => '登录未完成，请检查输入后重试（${error.businessCode ?? 0}）',
+            -629 => CurrentL10n.value.accountWrongCredentials,
+            -626 => CurrentL10n.value.accountNotFound,
+            1006 => CurrentL10n.value.accountSmsCodeWrong,
+            _ => CurrentL10n.value.accountLoginIncompleteCode(
+              '${error.businessCode ?? 0}',
+            ),
           },
         );
       }
       throw mapApiFailure(error);
     } on ArgumentError {
-      throw const AppFailure(AppFailureKind.protocol, '请检查账号、密码或验证码格式');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.accountInputFormatInvalid,
+      );
     } on AppFailure {
       rethrow;
     } catch (_) {
-      throw const AppFailure(AppFailureKind.protocol, '登录未完成，或无法安全保存登录信息，请重试');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.accountLoginIncompleteSecure,
+      );
     } finally {
       flow.busy = false;
       if (flow.generation == _generation && !_current.isSignedIn) {
@@ -278,7 +293,10 @@ class SessionRepository
         countryCode = flow.countryCode,
         captchaKey = flow.smsKey;
     if (phone == null || countryCode == null || captchaKey == null) {
-      throw const AppFailure(AppFailureKind.protocol, '请先获取短信验证码');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.accountGetSmsFirst,
+      );
     }
     return flow.protocol.sms(
       countryCode: countryCode,
@@ -299,9 +317,9 @@ class SessionRepository
     if (!flow.captchaRefreshable ||
         flow.captcha == null ||
         flow.captchaRefreshes >= 1) {
-      throw const AppFailure(
+      throw AppFailure(
         AppFailureKind.protocol,
-        '验证码配置已失效，请重新发起登录或使用扫码登录',
+        CurrentL10n.value.accountCaptchaConfigExpired,
       );
     }
     flow.captchaRefreshes++;
@@ -320,7 +338,10 @@ class SessionRepository
     if (proof == null) flow.captchaRefreshes = 0;
     final url = flow.verification;
     if (url == null) {
-      throw const AppFailure(AppFailureKind.protocol, '请重新发起登录');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.accountRestartLogin,
+      );
     }
     flow.smsKey = null;
     if (proof == null) {
@@ -330,7 +351,10 @@ class SessionRepository
     }
     final captcha = flow.captcha;
     if (captcha == null) {
-      throw const AppFailure(AppFailureKind.protocol, '请重新完成人机验证');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.accountRedoCaptcha,
+      );
     }
     return flow.protocol.sendVerificationSms(
       url: url,
@@ -348,7 +372,10 @@ class SessionRepository
   ) => _passwordSmsOperation(attempt, (flow, context, device) {
     final url = flow.verification, key = flow.smsKey;
     if (url == null || key == null) {
-      throw const AppFailure(AppFailureKind.protocol, '请先获取短信验证码');
+      throw AppFailure(
+        AppFailureKind.protocol,
+        CurrentL10n.value.accountGetSmsFirst,
+      );
     }
     return flow.protocol.verifyPhone(
       url: url,
@@ -477,20 +504,24 @@ class SessionRepository
               avatarUrl: decoded['avatarUrl'] is String
                   ? Uri.tryParse(decoded['avatarUrl'] as String)
                   : null,
-              message: '已恢复本地会话，联网后将重新验证权限',
+              message: CurrentL10n.value.accountSessionRestoredOffline,
               appSessionAvailable: _hasApp,
             ),
           );
           return;
         }
         api.cookieJar.clear();
-        _emit(const AuthState(message: '暂时无法验证本地会话，请稍后重试'));
+        _emit(
+          AuthState(message: CurrentL10n.value.accountSessionVerifyUnavailable),
+        );
       }
     } catch (_) {
       if (generation != _generation) return;
       api.cookieJar.clear();
       _scope = 'guest';
-      _emit(const AuthState(message: '无法读取安全存储，已使用游客模式；登录信息未写入普通文件'));
+      _emit(
+        AuthState(message: CurrentL10n.value.accountSecureStorageUnavailable),
+      );
     }
   }
 
@@ -534,9 +565,9 @@ class SessionRepository
             _emit(AuthState(status: AuthStatus.waitingConfirm, qrUri: qr.url));
           case ApiQrStatus.expired:
             _emit(
-              const AuthState(
+              AuthState(
                 status: AuthStatus.expired,
-                message: '二维码已过期，请刷新',
+                message: CurrentL10n.value.accountQrExpired,
               ),
             );
             return;
@@ -574,7 +605,10 @@ class SessionRepository
       }
       if (generation == _generation) {
         _emit(
-          const AuthState(status: AuthStatus.expired, message: '二维码已过期，请刷新'),
+          AuthState(
+            status: AuthStatus.expired,
+            message: CurrentL10n.value.accountQrExpired,
+          ),
         );
       }
     } on ApiFailure catch (error) {
@@ -590,9 +624,9 @@ class SessionRepository
     } catch (_) {
       if (generation == _generation) {
         _emit(
-          const AuthState(
+          AuthState(
             status: AuthStatus.failed,
-            message: '登录未完成，请重试；无法安全保存凭据时不会保留登录',
+            message: CurrentL10n.value.accountLoginIncompleteNoSave,
           ),
         );
       }
@@ -831,18 +865,18 @@ class SessionRepository
     } on FormatException {
       if (generation == _generation) {
         _emit(
-          const AuthState(
+          AuthState(
             status: AuthStatus.failed,
-            message: '未取得有效的网页登录会话，请重试或使用扫码登录',
+            message: CurrentL10n.value.accountWebSessionInvalid,
           ),
         );
       }
     } catch (_) {
       if (generation == _generation) {
         _emit(
-          const AuthState(
+          AuthState(
             status: AuthStatus.failed,
-            message: '登录未完成，请重试；无法安全保存凭据时不会保留登录',
+            message: CurrentL10n.value.accountLoginIncompleteNoSave,
           ),
         );
       }
@@ -883,10 +917,16 @@ class SessionRepository
     try {
       await _credentialOperation(credentials.delete);
       if (cleanupFailed) {
-        _emit(const AuthState(message: '已退出登录，但部分会话资源清理失败，请重试'));
+        _emit(
+          AuthState(message: CurrentL10n.value.accountSignedOutCleanupFailed),
+        );
       }
     } catch (_) {
-      _emit(const AuthState(message: '本次会话已退出，但系统凭据删除失败，请重试退出后再关闭应用'));
+      _emit(
+        AuthState(
+          message: CurrentL10n.value.accountSignedOutCredentialDeleteFailed,
+        ),
+      );
     }
   }
 

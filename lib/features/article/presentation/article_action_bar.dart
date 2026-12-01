@@ -9,6 +9,7 @@ import '../../auth/application/auth_controller.dart';
 import '../../dynamic/application/dynamic_actions_controller.dart';
 import '../application/article_provider.dart';
 import '../domain/article_document.dart';
+import '../../../l10n/l10n.dart';
 
 class ArticleActionBar extends ConsumerWidget {
   const ArticleActionBar({
@@ -97,7 +98,7 @@ class ArticleActionBar extends ConsumerWidget {
               child: Row(
                 children: [
                   button(
-                    '转发',
+                    context.l10n.browseShare,
                     Icons.shortcut,
                     actions?.repostCount ?? stats?.forwards,
                     post == null ||
@@ -112,7 +113,9 @@ class ArticleActionBar extends ConsumerWidget {
                           ),
                   ),
                   button(
-                    saved == true ? '取消收藏' : '收藏',
+                    saved == true
+                        ? context.l10n.browseUnfavorite
+                        : context.l10n.browseFavorite,
                     saved == true ? Icons.star : Icons.star_border,
                     savedCount,
                     saved == null || address == null || favorite?.busy == true
@@ -129,17 +132,17 @@ class ArticleActionBar extends ConsumerWidget {
                     selected: saved == true,
                   ),
                   button(
-                    '评论',
+                    context.l10n.browseComment,
                     Icons.chat_bubble_outline,
                     document.commentCount ?? stats?.comments,
                     onComments,
                   ),
                   button(
                     actions?.likeUncertain == true
-                        ? '刷新点赞状态'
+                        ? context.l10n.browseRefreshLikeState
                         : liked == true
-                        ? '取消点赞'
-                        : '点赞',
+                        ? context.l10n.browseUnlike
+                        : context.l10n.browseLike,
                     liked == true ? Icons.thumb_up : Icons.thumb_up_outlined,
                     actions?.likeCount ?? stats?.likes,
                     post == null ||

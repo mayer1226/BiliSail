@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/dynamic_post.dart';
 import '../../../domain/user.dart';
 import '../../../domain/video.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/ui/dynamic_post_interactions.dart';
 import '../../../shared/ui/network_avatar.dart';
 import '../../../shared/ui/app_cover_image.dart';
@@ -205,7 +206,9 @@ class _ProfileSectionContentState extends State<ProfileSectionContent> {
         title: entry.title,
         subtitle: entry.subtitle,
         coverUrl: entry.coverUrl,
-        label: widget.section == ProfileSection.bangumi ? '追番' : '追剧',
+        label: widget.section == ProfileSection.bangumi
+            ? context.l10n.profileLibraryBangumi
+            : context.l10n.profileLibraryDrama,
         onTap: seasonId != null && widget.onOpenSeason != null
             ? () => widget.onOpenSeason?.call(seasonId)
             : null,
@@ -213,8 +216,11 @@ class _ProfileSectionContentState extends State<ProfileSectionContent> {
     }
     final scheme = Theme.of(context).colorScheme;
     final label = switch (entry.kind) {
-      ProfileEntryKind.folder => '收藏夹',
-      _ => entry.collection?.isSeries == true ? '系列' : '合集',
+      ProfileEntryKind.folder => context.l10n.profileFolderLabel,
+      _ =>
+        entry.collection?.isSeries == true
+            ? context.l10n.profileSeriesLabel
+            : context.l10n.profileCollectionLabel,
     };
     final VoidCallback? open = switch (entry.kind) {
       ProfileEntryKind.folder => () => widget.onOpenFolder(entry),
@@ -287,7 +293,9 @@ class _ProfileSectionContentState extends State<ProfileSectionContent> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    entry.count == null ? '视频数量未知' : '${entry.count} 个视频',
+                    entry.count == null
+                        ? context.l10n.profileVideoCountUnknown
+                        : context.l10n.profileVideoCount(entry.count!),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall
@@ -321,7 +329,11 @@ class _ProfileSectionContentState extends State<ProfileSectionContent> {
         child: ListTile(
           leading: const Icon(Icons.play_disabled),
           title: Text(entry.title),
-          subtitle: Text(entry.subtitle.isEmpty ? '该收藏内容不可播放' : entry.subtitle),
+          subtitle: Text(
+            entry.subtitle.isEmpty
+                ? context.l10n.profileFolderEntryUnplayable
+                : entry.subtitle,
+          ),
         ),
       );
     }
@@ -340,7 +352,11 @@ class _ProfileSectionContentState extends State<ProfileSectionContent> {
         child: ListTile(
           leading: const Icon(Icons.folder_outlined),
           title: Text(entry.title),
-          subtitle: Text(entry.count == null ? '视频数量未知' : '${entry.count} 个视频'),
+          subtitle: Text(
+            entry.count == null
+                ? context.l10n.profileVideoCountUnknown
+                : context.l10n.profileVideoCount(entry.count!),
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => widget.onOpenFolder(entry),
         ),
@@ -378,13 +394,13 @@ class _ProfileSectionContentState extends State<ProfileSectionContent> {
             if (video != null)
               TextButton(
                 onPressed: () => widget.onOpenVideo?.call(video),
-                child: Text('播放 ${video.title}'),
+                child: Text(context.l10n.profilePlayTitle(video.title)),
               ),
             TextButton(
               onPressed: () => widget.onOpenLink(
                 Uri.https('t.bilibili.com', '/${entry.id}'),
               ),
-              child: const Text('查看原动态'),
+              child: Text(context.l10n.profileViewOriginalPost),
             ),
           ],
         ),

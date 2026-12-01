@@ -41,6 +41,7 @@ import '../domain/pgc_repository.dart';
 import '../domain/pgc_playback_sequence.dart';
 import 'pgc_episode_panel.dart';
 import 'pgc_follow_button.dart';
+import '../../../l10n/l10n.dart';
 
 typedef PgcPlayerBuilder = Widget Function(
   BuildContext context,
@@ -93,7 +94,9 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
   ({PgcSeasonId season, bool expanded})? _descriptionOverride;
   ContentLink? _contentLink;
 
-  String get _kind => widget.course ? '课程' : '影视';
+  String _kind(BuildContext context) => widget.course
+      ? context.l10n.browsePgcKindCourse
+      : context.l10n.browsePgcKindFilm;
 
   bool get _infoVisible =>
       _infoVisibilityOverride ?? !widget.autoCollapseSidebar;
@@ -243,17 +246,23 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
     final tab = _tab ?? 0;
     if (_locator.seasonId == null && _locator.episodeId == null) {
       return StateView.empty(
-        message: widget.course ? '缺少课程或课时编号' : '缺少剧集或作品编号',
+        message: widget.course
+            ? context.l10n.browsePgcMissingCourseId
+            : context.l10n.browsePgcMissingSeasonId,
       );
     }
     final state = ref.watch(pgcControllerProvider(_locator));
     final season = state.season;
     if (season == null) {
       if (state.loading) {
-        return StateView.loading(message: '正在加载$_kind详情…');
+        return StateView.loading(
+          message: context.l10n.browsePgcLoadingDetail(_kind(context)),
+        );
       }
       return StateView.error(
-        message: state.message ?? '$_kind详情暂时无法加载',
+        message:
+            state.message ??
+            context.l10n.browsePgcDetailUnavailable(_kind(context)),
         onAction: () =>
             ref.read(pgcControllerProvider(_locator).notifier).load(),
       );
@@ -304,7 +313,7 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
                         onPressed: () => ref
                             .read(pgcControllerProvider(_locator).notifier)
                             .load(),
-                        child: const Text('重试'),
+                        child: Text(context.l10n.browseRetry),
                       ),
                     ],
                   ),
@@ -332,12 +341,14 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
                         labels: [
                           Text(
                             PlaybackSplitLayout.infoBelowOf(context)
-                                ? (widget.course ? '课时' : '选集')
-                                : '简介',
+                                ? (widget.course
+                                      ? context.l10n.browsePgcLessons
+                                      : context.l10n.browsePgcEpisodes)
+                                : context.l10n.browsePgcSynopsis,
                           ),
                           if (widget.commentsBuilder != null &&
                               selected != null)
-                            const Text('评论'),
+                            Text(context.l10n.browseComment),
                         ],
                         itemKey: (tab) =>
                             ValueKey('pgc-tab-${tab == 0 ? '简介' : '评论'}'),
@@ -466,7 +477,9 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
                         player: player,
                         info: info,
                         toggleInfo: _toggleInfo,
-                        toggleTooltip: showInfo ? '收起$_kind信息' : '展开$_kind信息',
+                        toggleTooltip: showInfo
+                            ? context.l10n.browsePgcCollapseInfo(_kind(context))
+                            : context.l10n.browsePgcExpandInfo(_kind(context)),
                       ),
                 ),
           );
@@ -495,7 +508,9 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
               : PlaybackInfoPlaceholder(
                   child: episode == null
                       ? StateView.empty(
-                          message: widget.course ? '这门课程暂无课时' : '这个作品暂无可选择的剧集',
+                          message: widget.course
+                              ? context.l10n.browsePgcNoLessonsInCourse
+                              : context.l10n.browsePgcNoSelectableEpisodes,
                           icon: widget.course
                               ? Icons.school_outlined
                               : Icons.movie_outlined,
@@ -503,7 +518,7 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
                       : StateView.empty(
                           message: episode.unavailableReason,
                           icon: Icons.lock_outline,
-                          actionLabel: '登录已购账号',
+                          actionLabel: context.l10n.browsePgcSignInPurchased,
                           onAction:
                               widget.course &&
                                   !episode.available &&
@@ -573,7 +588,7 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
     VoidCallback toggleInfo,
   ) {
     return PopupMenuButton<String>(
-      tooltip: '更多$_kind操作',
+      tooltip: context.l10n.browsePgcMoreActions(_kind(context)),
       onSelected: (action) {
         if (action == 'download') {
           widget.onDownload?.call(season, episode);
@@ -595,11 +610,23 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
       },
       itemBuilder: (context) => [
         if (widget.onDownload != null)
-          const PopupMenuItem(value: 'download', child: Text('下载剧集')),
-        PopupMenuItem(value: 'refresh', child: Text('刷新$_kind详情')),
+          PopupMenuItem(
+            value: 'download',
+            child: Text(context.l10n.browsePgcDownloadEpisodes),
+          ),
+        PopupMenuItem(
+          value: 'refresh',
+          child: Text(context.l10n.browsePgcRefreshDetail(_kind(context))),
+        ),
         if (episode != null || _locator.seasonId != null)
-          const PopupMenuItem(value: 'copy', child: Text('复制播放链接')),
-        PopupMenuItem(value: 'collapse', child: Text('收起$_kind信息')),
+          PopupMenuItem(
+            value: 'copy',
+            child: Text(context.l10n.browsePgcCopyLink),
+          ),
+        PopupMenuItem(
+          value: 'collapse',
+          child: Text(context.l10n.browsePgcCollapseInfo(_kind(context))),
+        ),
       ],
     );
   }
@@ -607,9 +634,13 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
   Future<void> _copyLink(BuildContext context, String url) async {
     try {
       await Clipboard.setData(ClipboardData(text: url));
-      if (context.mounted) showAppNotice(context, '链接已复制');
+      if (context.mounted) {
+        showAppNotice(context, context.l10n.browseLinkCopied);
+      }
     } on PlatformException {
-      if (context.mounted) showAppNotice(context, '复制失败，请重试');
+      if (context.mounted) {
+        showAppNotice(context, context.l10n.browseCopyFailed);
+      }
     }
   }
 
@@ -667,7 +698,11 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
         ),
         if (season.instructor case final instructor?) ...[
           const SizedBox(height: 5),
-          _stat(context, Icons.school_outlined, '讲师 · $instructor'),
+          _stat(
+            context,
+            Icons.school_outlined,
+            context.l10n.browsePgcInstructor(instructor),
+          ),
         ],
         if ((below || widget.course) && selected != null) ...[
           const SizedBox(height: 4),
@@ -690,19 +725,23 @@ final class _PgcScreenState extends ConsumerState<PgcScreen> {
               _stat(
                 context,
                 Icons.play_circle_outline,
-                '${compactCount(count)}播放',
+                context.l10n.browsePlays(compactCount(count)),
               ),
             if (season.danmakuCount case final int count)
               _stat(
                 context,
                 Icons.chat_bubble_outline,
-                '${compactCount(count)}弹幕',
+                context.l10n.browsePgcDanmakuCount(compactCount(count)),
               ),
             if (season.followCount case final int count)
-              _stat(context, Icons.favorite_border, '${compactCount(count)}追番'),
+              _stat(
+                context,
+                Icons.favorite_border,
+                context.l10n.browsePgcFollowCount(compactCount(count)),
+              ),
             if (season.rating case final double rating)
               Text(
-                '${rating.toStringAsFixed(1)}分',
+                context.l10n.browsePgcRating(rating.toStringAsFixed(1)),
                 style: text.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
@@ -768,9 +807,9 @@ final class _PgcDescription extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (text.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.only(top: 8),
-        child: Text('暂无简介'),
+        child: Text(context.l10n.browsePgcNoSynopsis),
       );
     }
     return Column(
@@ -796,7 +835,11 @@ final class _PgcDescription extends StatelessWidget {
               expanded ? Icons.expand_less : Icons.expand_more,
               size: 16,
             ),
-            label: Text(expanded ? '收起' : '展开'),
+            label: Text(
+              expanded
+                  ? context.l10n.browseCollapse
+                  : context.l10n.browseExpand,
+            ),
           ),
         ),
       ],
@@ -871,7 +914,7 @@ final class _PgcRelatedSeasonsState extends State<_PgcRelatedSeasons> {
                     const Divider(height: 1),
                     const SizedBox(height: 18),
                     Text(
-                      '${widget.season.title}系列',
+                      context.l10n.browsePgcSeriesTitle(widget.season.title),
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
                     const SizedBox(height: 12),

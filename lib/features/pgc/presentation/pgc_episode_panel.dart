@@ -6,6 +6,7 @@ import '../../../shared/ui/smooth_scroll_behavior.dart';
 import '../../../shared/ui/scroll_boundary_handoff.dart';
 import '../../../shared/ui/video_card.dart' show durationLabel;
 import '../domain/pgc_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// A bounded episode viewport keeps long seasons cheap to lay out.
 final class PgcEpisodePanel extends StatefulWidget {
@@ -127,13 +128,15 @@ final class _PgcEpisodePanelState extends State<PgcEpisodePanel> {
               children: [
                 Expanded(
                   child: Text(
-                    '${widget.season.course ? '课程目录' : '选集'} (${currentIndex < 0 ? 0 : currentIndex + 1}/${widget.season.episodes.length})',
+                    '${widget.season.course ? context.l10n.browsePgcCourseCatalog : context.l10n.browsePgcEpisodes} (${currentIndex < 0 ? 0 : currentIndex + 1}/${widget.season.episodes.length})',
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
                 IconButton(
                   key: const ValueKey('pgc-episode-view'),
-                  tooltip: _grid ? '切换为列表' : '切换为网格',
+                  tooltip: _grid
+                      ? context.l10n.browseSwitchToList
+                      : context.l10n.browseSwitchToGrid,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => setState(() {
                     _grid = !_grid;
@@ -146,7 +149,9 @@ final class _PgcEpisodePanelState extends State<PgcEpisodePanel> {
                 ),
                 IconButton(
                   key: const ValueKey('pgc-episode-order'),
-                  tooltip: _descending ? '切换为正序' : '切换为倒序',
+                  tooltip: _descending
+                      ? context.l10n.browseSwitchToAscending
+                      : context.l10n.browseSwitchToDescending,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => setState(() {
                     _descending = !_descending;
@@ -248,7 +253,11 @@ final class _PgcEpisodePanelState extends State<PgcEpisodePanel> {
             ] else
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Text(widget.season.course ? '暂无课时' : '暂无剧集'),
+                child: Text(
+                  widget.season.course
+                      ? context.l10n.browsePgcNoLessons
+                      : context.l10n.browsePgcNoEpisodes,
+                ),
               ),
           ],
         ),
